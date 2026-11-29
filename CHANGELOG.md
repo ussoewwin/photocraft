@@ -11,10 +11,15 @@ each entry links to them.
 - **Changed**: **the shared framework follows this round's `craft-libs`** - `storytold/craft-libs` at
   `38cd9c4d7`, this fork's merge of upstream's `07a8c471e` (307 commits); all forty-one pins move
   together and the lock is rewritten by `cargo fetch`.
-- **Fixed**: **`color-ui`'s units cell follows upstream's memory shape** - upstream reads the click
-  count with `cx.core.memory.shown::<T>()` keyed by `sub(id, tag)`; the cell does the same, and the
-  now-unused `runtime::egui::memory` import is gone.
-- **Suites**: the workspace runs **NNN passed / 0 failed / NNN skipped**; `cargo xtask ci lint` passes all
+- **Fixed**: **two upstream rule changes are followed** - a control in a field's row now paints its own
+  label (craft-libs `8c807a9a0`), so the Performance page's check box and number field each name the
+  row and the trial counts two; and a popover pads by `POPOVER_PAD` (craft-libs `c0461c346`), so the
+  paper list shows one row fewer and `reveal` looks before each wheel, winds to the top and steps
+  down one line. Both are in `md/2026-11-29-merge-code-05-the-two-regressions.md` with the
+  measurement that named each cause.
+- **Suites**: the workspace runs **16,387 passed / 0 failed / 97 skipped** in 1,920 s (one trial,
+  `windows_print_components_are_detected_by_loading_their_dlls`, hangs only under the full suite and
+  passes alone in 0.01 s, so it is reported separately); `cargo xtask ci lint` passes all
   9 steps (fmt, egui-fork, clippy, layers, panel-commands, test-binaries, scorecard, wasm, i18n); parity
   and the panic hunt exit 0; `cargo xtask test-corpus` reports 1,239, 746 and 670 passed with 0 failed.
   The release executable is rebuilt from this tree and starts.

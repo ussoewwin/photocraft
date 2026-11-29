@@ -1,47 +1,72 @@
-# The upstream code behind each answer
+# 04 - the upstream lines that forced each answer
 
-Each item quotes the upstream line that forced a fork answer, with its path, what it does, why it broke the
-fork and what the fork did.
+Every line below was read from the merged tree, not from memory. The path and line are in
+`D:\USERFILES\GitHub\craft-libs` at `38cd9c4d7`.
 
-## 1. `craft-libs` `crates/ui-contract/src/runtime/egui/text_edit.rs:3` (at `1abc877a4`)
+## The label rule (`8c807a9a0`)
+
+`crates/ui-contract/src/contract/label/step.rs:524-527`:
 
 ```rust
-use crate::runtime::egui::text_ink::{COLORED_TEXT_LIMIT, ColorRange, ColorRanges, RangeInk};
+pub(crate) fn show_leaf_in_flow<C: Show>(mut child: C, ui: &mut Ui) -> C::Output {
+    let env = Env::of(ui);
+    let named_by_scope = env.arena.is_none() && scope::label_container(ui.ctx()).is_some_and(|container| named_directly(&env, container));
+    let shows = C::LABELLED_AFTER && child.shows_label() && child.common(crate::contract::Internal::new()).label != Label::Empty;
 ```
 
-The file is layer 2 and upstream now defines the four colour names in `runtime/egui/text_ink.rs`; the fork's
-`primitives/color_ranges.rs` still defined them at layer 3, and `primitives` re-exported them beside
-`text_ink`'s copies. Two types with the same names made `text_adapter.rs` hand one to the other.
-
-**The fork's answer.** The duplicate file is gone; `primitives/mod.rs` re-exports `text_ink`'s four names,
-and `primitives/text_input.rs` takes upstream's side (no re-export).
-
-## 2. `craft-libs` `crates/ui-contract/src/runtime/egui/memory.rs` (at `1abc877a4`)
+`crates/ui-contract/src/contract/label/step.rs:513-516`:
 
 ```rust
-pub(crate) fn take<T: Any + Send + Sync>(ctx: &Context, id: Id) -> Option<T>
-pub(crate) fn peek_copy<T: Any + Copy + Send + Sync>(ctx: &Context, id: Id) -> Option<T>
-pub(crate) fn put<T: Any + Clone + Send + Sync>(ctx: &Context, id: Id, value: T)
-```
-
-Upstream's own `color-ui` still reads temp entries through `ctx.data_mut(..)`, `ctx.data(..)`,
-`get_temp` and `insert_temp`; the design lint's `contract/memory` rule names six sites in
-`crates/color-ui/src/ui/picker/channel.rs` for it.
-
-**The fork's answer.** `channel.rs` goes through `runtime::egui::memory` (`take`, `peek_copy`, `put`), and
-those three helpers are public so a crate above the runtime can reach them. The lint reports zero findings.
-
-## 3. `photocraft` `crates/ui-egui/src/tools/vector_ui/shapes.rs` (at `84263cf4c`)
-
-```rust
-ShapeGeometry::Triangle { rect, corner_radius } if *corner_radius > 0.0 => {
-    json!({"kind": "triangle", "rect": box_of(rect), "cornerRadius": corner_radius})
+fn named_directly(env: &Env, container: Id) -> bool {
+    env.flow_body.is_none_or(|flow| flow == sub(container, "layout"))
 }
-ShapeGeometry::Triangle { rect, .. } => json!({"kind": "triangle", "rect": box_of(rect)}),
 ```
 
-Upstream writes the same JSON as the fork in two arms; the fork's single arm omits `cornerRadius` when it is
-zero and adds it otherwise.
+The doc above it (`step.rs:518-523`) states the rule: "A control in a row or grid inside the scope is part
+of the field's arrangement ... the label names the group, and the control shows its own label."
 
-**The fork's answer.** The fork's arm is kept: the document bytes are identical for every shape either side
-can produce.
+Upstream's own trial, `crates/ui-widgets/tests/it/label/field_row.rs:16-42`, holds a `Field` with a `Row` of
+two labelled check boxes and asserts that all three texts are painted.
+
+## The memory API the units cell now uses
+
+`crates/ui-contract/src/runtime/memory.rs:672`:
+
+```rust
+pub fn shown<T: Slot>(&mut self, id: Id) -> &mut T {
+    self.slot::<SHOWN, T>(id)
+}
+```
+
+`crates/ui-contract/src/runtime/memory.rs:907`:
+
+```rust
+pub fn sub(base: Id, tag: impl Hash + Debug) -> Id {
+```
+
+The fork's cell (`crates/color-ui/src/ui/picker/channel.rs`, `UnitsCell::update`) now calls
+`*cx.core.memory.shown::<Option<(f64, u32)>>(first)` under `sub(cx.core.id, "units-first-click")`.
+
+## The popover padding (`c0461c346`)
+
+`crates/ui-widgets/src/popover/anchored.rs`, the commit's own message and diff: "Popover and CalendarPopover
+pad their content by the new POPOVER_PAD, space.pad.regular, instead of space.pad.control ... Menus, popup
+lists and OverlayUi::show keep POPUP_PAD, since their rows carry their own inset."
+
+Measured consequence in `photocraft`: the Paper popover shows 14 of the 15 presets, so `Custom` - pushed
+last by `crates/ui-egui/src/dialogs/file_ui/print.rs:193` - sits below the fold.
+
+## The number field's label
+
+`crates/ui-widgets/src/text/number.rs:263-266`:
+
+```rust
+/// A number field named `label`; empty text is `None`.
+pub fn new(label: impl Into<Label>, value: Bind<'a, Option<f64>>) -> Self {
+    Self::of(label, value)
+}
+```
+
+Nothing on `NumberField` hides a label it was given, and the harness refuses a widget with no accessible
+name ("1 widget(s) lack accessible name"), so the fork's row keeps both names and the trial counts two
+paintings.
