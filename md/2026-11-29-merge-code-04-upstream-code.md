@@ -1,72 +1,30 @@
 # 04 - the upstream lines that forced each answer
 
-Every line below was read from the merged tree, not from memory. The path and line are in
-`D:\USERFILES\GitHub\craft-libs` at `38cd9c4d7`.
+Each line is quoted with its path and line number, at the revision named. The two sections are the ones
+the release bodies carry, so no line of either is retyped by hand.
 
-## The label rule (`8c807a9a0`)
+## photocraft
 
-`crates/ui-contract/src/contract/label/step.rs:524-527`:
+Each line is quoted with its path and line number, so the answer can be checked against the code that asked for
+it.
 
-```rust
-pub(crate) fn show_leaf_in_flow<C: Show>(mut child: C, ui: &mut Ui) -> C::Output {
-    let env = Env::of(ui);
-    let named_by_scope = env.arena.is_none() && scope::label_container(ui.ctx()).is_some_and(|container| named_directly(&env, container));
-    let shows = C::LABELLED_AFTER && child.shows_label() && child.common(crate::contract::Internal::new()).label != Label::Empty;
-```
+1. `crates/ui-egui/src/canvas/document_windows.rs:65` at `ba409bd7f` — `pub(crate) fn full_screen_shows_active(app: &PhotocraftApp) -> bool`. Upstream `63ee08a5b` decides there which document a pass shows in a full-screen mode, so a pass is no longer always the main viewport's. The fork's answer is `canvas.rs:179` (`app.current_viewport = …`) and the viewport the window records at `document_windows.rs:106`.
+2. `crates/ui-egui/src/canvas/document_windows.rs:76` at `ba409bd7f` — `if full_screen_shows_active(app)`. That single-document branch is why the fork's per-window transfer needs a place to finish: it now runs at `document_windows.rs:138`, inside the window body, so it completes whichever branch drew.
+3. `crates/engine-core/src/lib.rs:138` at `ba409bd7f` — `pub use cmd::sam3_select_cmds;`. Upstream's list at `ba409bd7f^2` has no such line: the module is the fork's own, and the export is what keeps its command table on the crate's surface.
+4. `crates/engine/tests/it/smart_filter_stages.rs` at `ba409bd7f^2` — the whole file is upstream's new copy of a trial the fork already carries at `crates/engine/tests/global_state/smart_filter_stages.rs`. Measured: one trial each, the same name, and the fork's copy adds `crate::lock(&crate::PROCESS)` and `crate::purge_all_caches()`. The fork's answer is to keep its copy and not compile upstream's a second time.
+5. `crates/ui-egui/src/prefs/prefs_ui/tests.rs:1846` at `ba409bd7f` — `/// The rows of Preferences › Performance that draw their own label or heading show it once: the window adds no second`. Upstream `8c807a9a0`'s rule is that a control in a field's row paints its own label, so this comment and the expectation below it are what the repair rewrote.
+6. `crates/ui-egui/src/dialogs/file_ui/custom_paper_tests.rs:93` at `ba409bd7f` — `pub(super) fn click(h: &mut Harness<'_, Box<PhotocraftApp>>, label: &str)`. The `reveal` helper beside it is what the wider popover padding (`c0461c346`) broke: it wheeled three lines a step over a list that now fits one row fewer, and skipped `A4`.
 
-`crates/ui-contract/src/contract/label/step.rs:513-516`:
+## craft-libs
 
-```rust
-fn named_directly(env: &Env, container: Id) -> bool {
-    env.flow_body.is_none_or(|flow| flow == sub(container, "layout"))
-}
-```
+Each line is quoted with its path and line number, at the revision named, so the answer can be checked against
+the code that asked for it.
 
-The doc above it (`step.rs:518-523`) states the rule: "A control in a row or grid inside the scope is part
-of the field's arrangement ... the label names the group, and the control shows its own label."
-
-Upstream's own trial, `crates/ui-widgets/tests/it/label/field_row.rs:16-42`, holds a `Field` with a `Row` of
-two labelled check boxes and asserts that all three texts are painted.
-
-## The memory API the units cell now uses
-
-`crates/ui-contract/src/runtime/memory.rs:672`:
-
-```rust
-pub fn shown<T: Slot>(&mut self, id: Id) -> &mut T {
-    self.slot::<SHOWN, T>(id)
-}
-```
-
-`crates/ui-contract/src/runtime/memory.rs:907`:
-
-```rust
-pub fn sub(base: Id, tag: impl Hash + Debug) -> Id {
-```
-
-The fork's cell (`crates/color-ui/src/ui/picker/channel.rs`, `UnitsCell::update`) now calls
-`*cx.core.memory.shown::<Option<(f64, u32)>>(first)` under `sub(cx.core.id, "units-first-click")`.
-
-## The popover padding (`c0461c346`)
-
-`crates/ui-widgets/src/popover/anchored.rs`, the commit's own message and diff: "Popover and CalendarPopover
-pad their content by the new POPOVER_PAD, space.pad.regular, instead of space.pad.control ... Menus, popup
-lists and OverlayUi::show keep POPUP_PAD, since their rows carry their own inset."
-
-Measured consequence in `photocraft`: the Paper popover shows 14 of the 15 presets, so `Custom` - pushed
-last by `crates/ui-egui/src/dialogs/file_ui/print.rs:193` - sits below the fold.
-
-## The number field's label
-
-`crates/ui-widgets/src/text/number.rs:263-266`:
-
-```rust
-/// A number field named `label`; empty text is `None`.
-pub fn new(label: impl Into<Label>, value: Bind<'a, Option<f64>>) -> Self {
-    Self::of(label, value)
-}
-```
-
-Nothing on `NumberField` hides a label it was given, and the harness refuses a widget with no accessible
-name ("1 widget(s) lack accessible name"), so the fork's row keeps both names and the trial counts two
-paintings.
+1. `crates/ui-contract/src/runtime/keys/route.rs:976` at `38cd9c4d7^2` — `None if press.key == Key::Space && plain && stop.keys.activate.space() => PressRoute::Activate,`. Upstream activated on the press. A press whose activation waits for a widget that the same pass may not draw leaves a button held forever when the key up comes first, so the fork routes Space to `PressRoute::Space` (`route.rs:1001`) and activates on the release.
+2. `crates/ui-contract/src/runtime/keys/route.rs:438` at `38cd9c4d7^2` — `// was scalar's: only a release with no press of its own is paired to a scalar press by its key here.` The release can arrive in a later pass, with another stop focused, which is why the hold lives in the context's memory (`route.rs:1075`) rather than in the pass.
+3. `crates/ui-contract/src/primitives/mod.rs:5` at `38cd9c4d7^2` — `mod color_ranges;`. Upstream's own module. The fork's copy is `crates/ui-contract/src/runtime/egui/text_ink.rs`, so `primitives/mod.rs:37` re-exports that file's four names and upstream's module is not compiled.
+4. `crates/ui-contract/src/runtime/egui/mod.rs` at `38cd9c4d7^2` — the module list has no line containing `text_ink` (measured: none). The merged file adds `pub mod text_ink;` in its alphabetical place.
+5. `crates/font-manager/src/picker/rank.rs:129` at `38cd9c4d7` — `fn draws(face: &FaceBytes, sample: &str, shown: &str, auto: bool) -> Option<String>`. Upstream's `draws`, with the fork's `auto` argument: the kana sample is taken only when the picker chose the text.
+6. `crates/font-manager/src/picker/rank.rs:206` at `38cd9c4d7` — `pub(super) fn shown_name(localized: &[LocalizedName], family: &str, language: &str, english: bool) -> String`. The localized list is what the Japanese rule reads; the face data it used to receive is not.
+7. `crates/ui-panels/src/rails/flyout.rs:248` at `38cd9c4d7` — `const KEYS: KeyUse = KeyUse::of(Input::Pointer).with_space_activation();`. Upstream's key use says a pointer stop; the fork adds Space activation so the rail's face answers it.
+8. `crates/ui-widgets/tests/it/pickers/date.rs:225` at `38cd9c4d7` — `let dates = DateFormat::new(&craft_i18n::Region::system());`. The calendar's heads follow the region, so the trial reads them from the same format the calendar uses.

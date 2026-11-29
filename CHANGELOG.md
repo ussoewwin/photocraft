@@ -6,8 +6,8 @@ each entry links to them.
 ## Version 1.4.6
 
 - **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main` at
-  `e0b1d8ff5` (85 commits, 55 of them non-merge, over `4e0f32ad0`, merged as `ba409bd7f`): 276 files,
-  +4,196 / -139,929 lines. No file conflicted.
+  `e0b1d8ff5` (85 commits, 55 of them non-merge, over `4e0f32ad0`, merged as `ba409bd7f`): 75 files,
+  +3,877 / -110 lines. No file conflicted.
 - **Changed**: **the shared framework follows this round's `craft-libs`** - `storytold/craft-libs` at
   `38cd9c4d7`, this fork's merge of upstream's `07a8c471e` (307 commits); all forty-one pins move
   together and the lock is rewritten by `cargo fetch`.
