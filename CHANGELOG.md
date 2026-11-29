@@ -3,6 +3,33 @@
 PhotoCraft's release history, newest first. Every release has full notes on GitHub; the last line of
 each entry links to them.
 
+## Version 1.4.5
+
+- **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main` at
+  `84263cf4c` (100 commits over `c30e3d397`, merged as `cef38949b`), with three conflicted files: the
+  pins and the lock take upstream's side, and the shape writer keeps the fork's single arm, which writes
+  the same JSON and omits a zero corner radius.
+- **Changed**: **the shared framework follows this round's `craft-libs`** - `storytold/craft-libs` at
+  `af4e8181e`, the revision upstream pins; it is an ancestor of this fork's `craft-libs` `c3216f029`, so
+  the forty-one pins resolve against the merge cut beside this release.
+- **Fixed**: **the framework's moved colour types are followed** - `craft-libs` now defines
+  `COLORED_TEXT_LIMIT`, `RangeInk`, `ColorRange` and `ColorRanges` in `runtime/egui/text_ink.rs`; the
+  duplicate definitions in `primitives` are gone and the re-export comes from the new home, so the
+  adapter hands one type to one type.
+- **Fixed**: **`color-ui`'s picker reads context data through the runtime** - the units cell's
+  double-click count goes through `runtime::egui::memory`'s `take`, `peek_copy` and `put` instead of
+  `ctx.data_mut(..)`, `get_data(..)`-style pairs; the design lint's `contract/memory` rule had named six
+  sites and now reports none.
+- **Checked**: **nothing was lost in the merge** - the files that differ from both parents are explained
+  hunk by hunk in `md/2026-11-29-merge-code-02-photocraft.md`, and the two merges' isolation test is in
+  `md/2026-11-29-merge-code-00-index.md`.
+- **Suites**: the workspace runs **16,296 passed / 0 failed / 96 skipped**; `cargo xtask ci lint` passes
+  all 9 steps; parity and the panic hunt exit 0; `cargo xtask test-corpus` reports 1,239, 746 and 670
+  passed with 0 failed. The release executable is rebuilt from this tree and starts.
+- **Written down**: `md/2026-11-29-merge-code-00-index.md` links the five documents, the upstream
+  inventory of 1,384 and 100 commits included.
+- See [Release Notes v1.4.5](https://github.com/ussoewwin/photocraft/releases/tag/v1.4.5) for details.
+
 ## Version 1.4.4
 
 - **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main`
