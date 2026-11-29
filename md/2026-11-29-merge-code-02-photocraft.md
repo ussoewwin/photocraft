@@ -3,15 +3,15 @@
 PhotoCraft follows `storytold/photocraft` `main` at `e0b1d8ff5` (85 commits over `4e0f32ad0`, 55 of them
 non-merge, merged as `ba409bd7f`: 75 files, +3,877 / −110, no conflict) on the framework at
 `storytold/craft-libs` `07a8c471e` (307 commits, 161 non-merge, merged as `38cd9c4d7`, released as `v1.1.4`),
-pinned in 41 entries of `Cargo.toml` at `38cd9c4d7016847c1a84f28b01fb82fca00eab51`. One repair commit
-`020468674` follows the merge. Every feature this fork carries is kept: Quick Selection, LaMa Cleaner, SAM3
-Selection, the drag of a layer between floating document windows, the Japanese font rules the framework keeps,
-and the refused-Move bookkeeping.
+pinned in 41 entries of `Cargo.toml` at `38cd9c4d7016847c1a84f28b01fb82fca00eab51`. A repair commit
+`020468674` follows the merge and is filed as 7 and 8 below. Every feature this fork carries is kept: Quick
+Selection, LaMa Cleaner, SAM3 Selection, the drag of a layer between floating document windows, the Japanese
+font rules the framework keeps, and the refused-Move bookkeeping.
 
 ## What's Changed
 
-- **The application rides the current official upstream**: `e0b1d8ff5`, 85 commits over `4e0f32ad0` (55 non-merge),
-  75 files, +3,877 / −110, merged as `ba409bd7f` with no conflict.
+- **The application rides the current official upstream**: `storytold/photocraft` `main` at `e0b1d8ff5`,
+  85 commits over `4e0f32ad0` (55 non-merge), 75 files, +3,877 / −110, merged as `ba409bd7f` with no conflict.
 - **The framework follows this round's craft-libs**: 41 pins in `Cargo.toml` move from `af4e8181e` to
   `38cd9c4d7016847c1a84f28b01fb82fca00eab51` (`88dee52c4`), and `Cargo.lock` takes 95 new revisions; two
   entries keep their old revision on purpose (`craft-pcraft-format`, `craft-ipp`).
@@ -30,12 +30,12 @@ and the refused-Move bookkeeping.
 
 ## The code the release carries
 
-Six files differ from both parents of merge `ba409bd7f`: each is code the fork keeps that upstream does not have
-in that form. Three files are the repair commit `020468674`, the third of them `CHANGELOG.md` (the entry this
-release carries). Each file below carries its role, the diff verbatim, one numbered item per hunk, and the
-check that catches a revert.
+Six files differ from both parents of merge `ba409bd7f`: each is code the fork keeps that upstream does not
+have in that form. Two more are the repair `020468674` (its third file is `CHANGELOG.md`, the entry this
+release carries). Each file below carries its role, the diff verbatim, one item per hunk, and the check that
+catches a revert.
 
-### `ATTRIBUTION.md`
+## 1. `ATTRIBUTION.md`
 
 **Role.** the table of every third-party asset the application carries, with its title, author, source and licence.
 
@@ -73,8 +73,7 @@ index 8e6c9f562..e88ae1410 100644
 
 **If this were reverted / how it is checked.** `git show HEAD:ATTRIBUTION.md | rg -c 'logo\.png|i18n/fork'` answers 2, and `Test-Path logo.png`, `Test-Path crates/ui-egui/i18n/fork/ja/photocraft.tsv` answer True: the rows name files that exist. A revert drops them from the table without failing a command of its own, which is why the count is the check.
 
-
-### `Cargo.lock`
+## 2. `Cargo.lock`
 
 **Role.** the resolved dependency graph, one entry per crate and revision.
 
@@ -94,6 +93,19 @@ index eac136add..2b2284814 100644
  dependencies = [
   "craft-automation",
   "craft-behavior",
+@@ -1406,7 +1406,7 @@ dependencies = [
+ [[package]]
+ name = "craft-affinity"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=af4e8181e69dd26d6f3537b881dd78ec466d374d#af4e8181e69dd26d6f3537b881dd78ec466d374d"
++source = "git+https://github.com/storytold/craft-libs?rev=38cd9c4d7016847c1a84f28b01fb82fca00eab51#38cd9c4d7016847c1a84f28b01fb82fca00eab51"
+ dependencies = [
+  "crc32fast",
+  "flate2",
+@@ -1427,7 +1427,7 @@ dependencies = [
+ [[package]]
+ name = "craft-appkit"
+ version = "0.1.0"
 … the other 90 hunks, each one pin's `source` line
 ```
 
@@ -105,8 +117,7 @@ index eac136add..2b2284814 100644
 
 **If this were reverted / how it is checked.** `cargo fetch` after the pin edit, then `git status --short Cargo.lock` empty: a hand edit or a missing entry shows as a modified lock, and the suite then builds from that resolution.
 
-
-### `crates/engine-core/src/lib.rs`
+## 3. `crates/engine-core/src/lib.rs`
 
 **Role.** the crate's public surface: one `pub use` per command module, so a module the list loses is a module no host can reach.
 
@@ -133,8 +144,7 @@ index 728198dc9..6be39b92c 100644
 
 **If this were reverted / how it is checked.** `cargo check -p photocraft-engine-core` and `cargo nextest run -p photocraft-ui-egui -E 'test(/sam3/)'`: without the line, `photocraft_engine_core::sam3_select_cmds` is unresolved and the SAM3 command never reaches the registry.
 
-
-### `crates/engine/tests/it/main.rs`
+## 4. `crates/engine/tests/it/main.rs`
 
 **Role.** the module list of the engine's integration-trial binary: a module absent here is a trial file not compiled.
 
@@ -161,8 +171,7 @@ index a6ad878f9..e94fb2a65 100644
 
 **If this were reverted / how it is checked.** `cargo nextest run -p photocraft-engine --test global_state -E 'test(/smart_filter_stages/)'` runs the fork's copy, 1 trial. The line's absence is a compile-time fact of the `it` binary, so a revert shows in the next build.
 
-
-### `crates/ui-egui/src/canvas.rs`
+## 5. `crates/ui-egui/src/canvas.rs`
 
 **Role.** the canvas view: one pass over the document's viewport, and what the canvas shows follows the pointer.
 
@@ -189,8 +198,7 @@ index 6703f383f..b51679faf 100644
 
 **If this were reverted / how it is checked.** `cargo nextest run -p photocraft-ui-egui -E 'test(/canvas/)'` and `test(/layer_transfer/)`: the viewport the field holds is what `document_windows.rs` compares on close.
 
-
-### `crates/ui-egui/src/canvas/document_windows.rs`
+## 6. `crates/ui-egui/src/canvas/document_windows.rs`
 
 **Role.** the floating document windows: their title bars, their canvases, and what happens when one closes.
 
@@ -243,15 +251,9 @@ index c61c2dbeb..9f1c3e84d 100644
 
 **If this were reverted / how it is checked.** `cargo nextest run -p photocraft-ui-egui -E 'test(/layer_transfer/)'`: the transfer trials drive two windows and a close, and the refused-Move trial names the bookkeeping the fourth hunk clears.
 
-## The repair commit `020468674`
+## 7. `crates/ui-egui/src/prefs/prefs_ui/tests.rs` (the repair `020468674`)
 
-`020468674` is three files, +52 / −9: `CHANGELOG.md` (the entry this release carries) and the two trials below.
-Upstream's new rules are what made them red, both trials assert behaviour the product still has, so the trials
-were brought to the new rules and the product code was left alone.
-
-### `crates/ui-egui/src/prefs/prefs_ui/tests.rs`
-
-**Role.** the trials of the Preferences window, including the Performance page's self-labelled rows.
+**Role.** the trials of the Preferences window, including the Performance page's self-labelled rows. This section is the repair `020468674`.
 
 **The diff, verbatim** (`git show 020468674 -- crates/ui-egui/src/prefs/prefs_ui/tests.rs`):
 
@@ -288,10 +290,9 @@ index 29936a01d..1e692f81c 100644
 
 **If this were reverted / how it is checked.** `cargo nextest run -p photocraft-ui-egui -E 'test(self_labelled_performance_rows_show_their_label_once)'`: 1 trial, red without the second hunk (measured this round: `left: 2, right: 1`).
 
+## 8. `crates/ui-egui/src/dialogs/file_ui/custom_paper_tests.rs` (the repair `020468674`)
 
-### `crates/ui-egui/src/dialogs/file_ui/custom_paper_tests.rs`
-
-**Role.** the trials of the New Document dialog's paper list, with the helper that wheels the list to a row before clicking it.
+**Role.** the trials of the New Document dialog's paper list, with the helper that wheels the list to a row before clicking it. This section is the repair `020468674`.
 
 **The diff, verbatim** (`git show 020468674 -- crates/ui-egui/src/dialogs/file_ui/custom_paper_tests.rs`):
 
@@ -369,40 +370,84 @@ index 0cfd0be5c..875b0f6ad 100644
 
 ## Upstream lines that forced each answer
 
-Each line is quoted with its path and line number, so the answer can be checked against the code that asked for
-it.
+### `crates/ui-egui/src/canvas/document_windows.rs:62-68` (at `e0b1d8ff5`)
 
-1. `crates/ui-egui/src/canvas/document_windows.rs:65` at `ba409bd7f` — `pub(crate) fn full_screen_shows_active(app: &PhotocraftApp) -> bool`. Upstream `63ee08a5b` decides there which document a pass shows in a full-screen mode, so a pass is no longer always the main viewport's. The fork's answer is `canvas.rs:179` (`app.current_viewport = …`) and the viewport the window records at `document_windows.rs:106`.
-2. `crates/ui-egui/src/canvas/document_windows.rs:76` at `ba409bd7f` — `if full_screen_shows_active(app)`. That single-document branch is why the fork's per-window transfer needs a place to finish: it now runs at `document_windows.rs:138`, inside the window body, so it completes whichever branch drew.
-3. `crates/engine-core/src/lib.rs:138` at `ba409bd7f` — `pub use cmd::sam3_select_cmds;`. Upstream's list at `ba409bd7f^2` has no such line: the module is the fork's own, and the export is what keeps its command table on the crate's surface.
-4. `crates/engine/tests/it/smart_filter_stages.rs` at `ba409bd7f^2` — the whole file is upstream's new copy of a trial the fork already carries at `crates/engine/tests/global_state/smart_filter_stages.rs`. Measured: one trial each, the same name, and the fork's copy adds `crate::lock(&crate::PROCESS)` and `crate::purge_all_caches()`. The fork's answer is to keep its copy and not compile upstream's a second time.
-5. `crates/ui-egui/src/prefs/prefs_ui/tests.rs:1846` at `ba409bd7f` — `/// The rows of Preferences › Performance that draw their own label or heading show it once: the window adds no second`. Upstream `8c807a9a0`'s rule is that a control in a field's row paints its own label, so this comment and the expectation below it are what the repair rewrote.
-6. `crates/ui-egui/src/dialogs/file_ui/custom_paper_tests.rs:93` at `ba409bd7f` — `pub(super) fn click(h: &mut Harness<'_, Box<PhotocraftApp>>, label: &str)`. The `reveal` helper beside it is what the wider popover padding (`c0461c346`) broke: it wheeled three lines a step over a list that now fits one row fewer, and skipped `A4`.
+```rust
+/// Screen Mode With Menu Bar and Full Screen Mode while every open document floats (#16846). The windows are not
+/// shown then, and they keep their places and sizes, so Standard Screen Mode floats them again where they were. A mix
+/// of docked and floating documents keeps the windows.
+pub(crate) fn full_screen_shows_active(app: &PhotocraftApp) -> bool {
+    app.ui.view.screen_mode != ScreenMode::Standard
+        && !app.ui.document_windows.floating.is_empty()
+        && app.session.active().is_some()
+```
+
+Upstream `63ee08a5b` decides here which document a full-screen mode shows, and says the windows keep their places while they are not shown. A pass is therefore no longer always the main viewport's. **The fork's answer.** `canvas.rs:179` records the viewport the canvas drew in, and `document_windows.rs:106` keeps the window's own for the close branch.
+
+### `crates/ui-egui/src/canvas/document_windows.rs:75-77` (at `e0b1d8ff5`)
+
+```rust
+pub fn extra_windows(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+    if full_screen_shows_active(app) {
+        return;
+```
+
+The whole window pass returns early while a full-screen mode shows the active document. **The fork's answer.** The per-window layer transfer finishes inside the window body (`document_windows.rs:138`), so it completes whichever branch drew, and the early return skips no state.
+
+### `crates/engine-core/src/lib.rs:136-140` (at `e0b1d8ff5`)
+
+```rust
+pub use cmd::print_cmds;
+pub use cmd::render_cmds;
+pub use cmd::sample_cmds;
+pub use cmd::select_extra_cmds;
+pub use cmd::selection_cmds;
+```
+
+Upstream's re-export list runs from `sample_cmds` to `selection_cmds` with no `sam3_select_cmds` between them: the module is the fork's own. **The fork's answer.** The line stays at `lib.rs:138`, so the command table reaches every host.
+
+### `crates/engine/tests/it/smart_filter_stages.rs:1-4` (at `e0b1d8ff5`)
+
+```rust
+//! One integration-test process keeps the global smart filter stage cache isolated from parallel
+//! unit tests, so these tests can tell a cached stage from a re-render.
+use std::sync::Arc;
+```
+
+Upstream's new copy of the trial. **The fork's answer.** The fork runs the same trial, with the same name, from `crates/engine/tests/global_state/smart_filter_stages.rs`, where it takes the process lock and purges the caches; the `it` module list drops upstream's copy so the trial is not compiled twice.
+
+### `crates/ui-egui/src/prefs/prefs_ui/tests.rs:1838-1840` (at `e0b1d8ff5`)
+
+```rust
+/// The rows of Preferences › Performance that draw their own label or heading show it once: the window adds no second
+/// "Rendering mode" beside the select's own, and no "Memory usage (MB)" beside the Memory Usage heading. Memory Usage
+/// Percent's check box shows no text, so the window's label is its only one.
+```
+
+The comment states the old rule: the check box shows no text, so the window's label is the only one. Upstream `8c807a9a0` gives a control in a field's row its own label back. **The fork's answer.** The repair rewrites this comment and counts the words twice; the row's code is unchanged, because an unnamed control fails the harness.
 
 ## What Was Checked
 
-- `cargo xtask ci lint`: 9 of 9 slices pass — `fmt`, `egui-fork`, `clippy`, `layers`, `panel-commands`,
-  `test-binaries`, `scorecard`, `wasm`, `i18n`.
-- `cargo xtask parity`: exit 0.
-- `panic_hunt`: exit 0, 1 trial.
-- `cargo xtask test-corpus`: 1,239 / 746 / 670 trials pass, 0 failed.
-- the workspace suite (`cargo nextest run --workspace`, `CARGO_BUILD_JOBS=4`, 4 test threads): **16,387 passed,
-  0 failed, 97 skipped**, 1,920 s. `photocraft-engine-core cmd::print_cmds::tests::windows_print_components_are_detected_by_loading_their_dlls`
-  ran apart: it writes a two-byte `MZ` stub named `Windows.Data.Pdf.dll` and asks the loader to load it, which
-  makes Windows show a modal box that waits for a click; alone it passes in 0.01 s, and inside the suite it
-  stops there.
-- `cargo check --workspace --all-targets`: 0 errors, 8 min 26 s, no repair needed after the merge.
-- the release exe: `photocraft.exe` 326,026,240 B (SHA-256 `D88FF7B2CDA011C3…`), `photocraft-cli.exe`
-  137,338,368 B, `photocraft.pdb` 22,818,816 B, `photocraft_cli.pdb` 11,300,864 B; built in 3,191 s, started
-  once, window title `PhotoCraft`, 0 processes left behind.
+- `cargo check --workspace --all-targets`: 0 errors (8 min 26 s), no repair needed after the merge.
+- `cargo xtask ci lint`: all 9 steps passed (fmt, egui-fork, clippy, layers, panel-commands,
+  test-binaries, scorecard, wasm, i18n).
+- `cargo xtask parity` exit 0; the panic hunt **1 passed**; `cargo xtask test-corpus` 1,239, 746 and
+  670 passed, 0 failed.
+- The workspace: **16,387 tests, 16,387 passed, 97 skipped, 0 failed** (1,920 s). One trial ran apart:
+  `photocraft-engine-core cmd::print_cmds::tests::windows_print_components_are_detected_by_loading_their_dlls`
+  writes a two-byte `MZ` stub named `Windows.Data.Pdf.dll` and asks the loader to load it, which makes Windows
+  show a modal box that waits for a click; alone it passes in 0.01 s.
+- The release executable is rebuilt from this tree (3,191 s), starts, and shows its `PhotoCraft` window; no
+  product process is left running. `photocraft.exe` 326,026,240 B, `photocraft-cli.exe` 137,338,368 B.
+- `git rev-list --count HEAD..upstream/main` is 0 after the merge; `git status --porcelain` is empty.
 
 ## What this does not prove
 
-- The suite ran on Windows, one repository at a time, 4 test threads. The macOS and Linux paths of the changed
-  code were not run here.
+- The suite ran on Windows, one repository at a time, 4 test threads. The macOS and Linux paths of the
+  changed code were not run here.
 - The printing trial named above did not run inside the suite; its pass is the measured single run.
 - `Cargo.lock` proves the resolution this tree builds with, not that every crate builds on another toolchain.
-- Upstream's `crates/engine/tests/it/smart_filter_stages.rs` is not carried. Measured: one trial, the same name,
-  and the fork's copy is the one with the process lock. Nothing here proves upstream will not add a second trial
-  to its copy in a later round.
+- Upstream's `crates/engine/tests/it/smart_filter_stages.rs` is not carried. Measured: one trial, the same
+  name, and the fork's copy is the one with the process lock. Nothing here proves upstream will not add a
+  second trial to its copy in a later round.
 - The 90 lock hunks not reproduced above are derived, not read line by line.

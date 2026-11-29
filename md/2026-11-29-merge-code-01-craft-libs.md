@@ -1,40 +1,44 @@
 # 01 - craft-libs: the merge, and the code the release carries
 
-craft-libs follows `storytold/craft-libs` `main` at `07a8c471e` (307 commits over `19c98d6f5`, 161 of them
-non-merge, merged as `38cd9c4d7`: 260 files, +12,742 / −1,274) and keeps this fork's own rules on top of it.
-Two files conflicted (`CHANGELOG.md` and the colour picker's units cell), and one repair commit `54f86174b`
-follows the merge. The fork's Japanese font rules — the kana sample, the Japanese family names in a Japanese
-interface, the CJK name markers, the private-use and empty-outline rules — are carried across upstream's new
-`FontScript::EastAsian`, and Space activation now happens on the release so it survives a focus that moved
+# craft-libs v1.1.4
+
+The framework follows `storytold/craft-libs` `main` at `07a8c471e`, 307 commits over `19c98d6f5` (161 of them
+non-merge), merged as `38cd9c4d7`; a repair commit `54f86174b` follows it and is filed as 15 below. Two files
+conflicted (`CHANGELOG.md` and the colour picker's units cell) and both keep both sides' work: the changelog
+puts upstream's `Unreleased` above the fork's releases, and the units cell reads the click count through the
+runtime's own memory. The fork's Japanese font rules are carried across upstream's new
+`FontScript::EastAsian`, and Space activation now happens on the release, so it survives a focus that moved
 between the press and the key up.
 
 ## What's Changed
 
-- **The framework rides the current official upstream**: `07a8c471e`, 307 commits over `19c98d6f5` (161 non-merge),
-  260 files, +12,742 / −1,274, merged as `38cd9c4d7`. Two files conflicted and both keep both sides' work.
-- **The colour types keep one home**: `COLORED_TEXT_LIMIT`, `ColorRange`, `ColorRanges` and `RangeInk` are
-  re-exported from `runtime::egui::text_ink`, and upstream's second copy under `primitives/` is not carried —
-  two files of the same four types made two distinct types.
-- **The Japanese font rules are carried across upstream's new script**: a face that draws あいうえお gets the
-  kana sample (unless the host named its own preview text), a `ja` interface lists Japanese families in
-  Japanese whatever the English-names preference says, and the CJK name markers classify 明朝 / ゴシック /
+- **`main` at `07a8c471e`.** 307 commits over `19c98d6f5`, 161 of them non-merge, merged as `38cd9c4d7`:
+  260 files, +12,742 / −1,274. Two files conflicted and each keeps both sides' work.
+  `git rev-list --count HEAD..upstream/main` is 0 after it.
+- **The colour types keep one home.** `COLORED_TEXT_LIMIT`, `RangeInk`, `ColorRange` and `ColorRanges` are
+  re-exported from `runtime::egui::text_ink`; upstream's second copy under `primitives/` is not carried,
+  because two files of the same four types made two distinct types and `text_adapter.rs` handed one to the
+  other (`E0308`).
+- **The Japanese font rules are carried across upstream's new script.** A face that draws あいうえお gets
+  the kana sample unless the host named its own preview text; a `ja` interface lists Japanese families in
+  Japanese whatever the English-names preference says; and the CJK name markers classify 明朝 / ゴシック /
   教科書体 / 行書体 and the foundry Song stems while leaving `WindSong` and `Pop Script` alone.
-- **A face is a drawn face only if a glyph draws**: a CFF face whose CharString is empty no longer counts as
-  having the character, and private-use icons are not used as a sample's fallback.
-- **Space activates on the release**: the press holds the stop, the release activates it — as a mouse click
-  does — even when the focus moved in between, and an auto-repeat neither creates nor replaces a hold.
-- **A rail flyout answers Space**: the face runs its command as a tap does and opens no flyout.
+- **A face is a drawn face only if a glyph draws.** A CFF face whose CharString is empty no longer counts
+  as having the character, and private-use icons are not used as a sample's fallback.
+- **Space activates on the release.** The press holds the stop and the release activates it, as a mouse
+  click does, even when the focus moved in between; an auto-repeat neither creates nor replaces a hold, and
+  the rail's flyout button answers Space by running its command as a tap does.
 - **The repair `54f86174b`** removes the unused import the merge left in the units cell and opens the
   changelog at `v1.1.4`.
 
 ## The code the release carries
 
-Fourteen files differ from both parents of merge `38cd9c4d7`: each is code the fork keeps that upstream does not
-have in that form. One more file is the repair commit `54f86174b`, whose second file is `CHANGELOG.md` (the
-entry this release carries). Each file below carries its role, the diff verbatim, one numbered item per hunk,
-and the check that catches a revert.
+Fourteen files differ from both parents of merge `38cd9c4d7`: each is code the fork keeps that upstream does
+not have in that form. One more file is the repair `54f86174b`, whose second file is `CHANGELOG.md` (the entry
+this release carries). Each file below carries its role, the diff verbatim, one item per hunk, and the check
+that catches a revert.
 
-### `CHANGELOG.md`
+## 1. `CHANGELOG.md`
 
 **Role.** the release history: one `## vX.Y.Z` heading per release with its date, the upstream commit it rode, and what it changed.
 
@@ -67,20 +71,6 @@ index c2e322855..fad04cc5e 100644
 +- **`color-ui`'s picker goes through the runtime.** Its units cell read context data with
 +  `ctx.data_mut(..)`, `ctx.data(..)`, `get_temp` and `insert_temp`; six `contract/memory` findings. It now
 +  calls `runtime::egui::memory`'s `take`, `peek_copy` and `put`, which are public for the crates above the
-+  contract; the design lint reports zero findings.
-+- **The printer listing keeps its checked form.** The fork's `printers_via_checked` stays, taking
-+  upstream's `Clock` and returning `None` when the spooler did not answer, so a failed listing is still
-+  not read as a system without printers.
-+- **Measured:** `cargo check --workspace --all-targets` finishes with no error; `cargo fmt --all -- --check`
-+  is clean; `cargo clippy --workspace --all-targets -- -D warnings` passes (the vendor crates' warnings
-+  aside); `craft-design-lint`'s workspace trial reports zero findings; the workspace runs **20,445 passed
-+  / 0 failed / 62 skipped**.
-+
-+## v1.1.2
-+
-+- **Release Notes:** [GitHub Release v1.1.2](https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.2)
-+
-+### 2026-11-28 - `main` at `51fcc3b04`, the Coloured-Text Ink at Its Own Layer
 … the rest of the block, the fork's released versions, newest first
 ```
 
@@ -90,8 +80,7 @@ index c2e322855..fad04cc5e 100644
 
 **If this were reverted / how it is checked.** `git show HEAD:CHANGELOG.md | Select-String '^## '` answers `## v1.1.4`, `## Unreleased`, `## v1.1.3`, …: the order is the check, and the release gate reads the same headings.
 
-
-### `crates/color-ui/src/ui/picker/channel.rs`
+## 2. `crates/color-ui/src/ui/picker/channel.rs`
 
 **Role.** the colour picker's channel rows, including the units cell that counts a double click on its number field.
 
@@ -134,8 +123,7 @@ index 53411dd79..3b2e71065 100644
 
 **If this were reverted / how it is checked.** `cargo clippy -p craft-color-ui --all-targets -- -D warnings`: without the repair it answers `error: unused import: craft_ui::runtime::egui::memory`; with it, clean. Two blank lines pass every check, which is why they are recorded rather than measured.
 
-
-### `crates/font-manager/src/picker.rs`
+## 3. `crates/font-manager/src/picker.rs`
 
 **Role.** the picker's public face: the font classes, the preview size, and the codec a row uses to show a family.
 
@@ -174,10 +162,9 @@ index 45ab39f1d..c7f384c34 100644
 1. adds `FontClass::classify(family, family_class, panose, fixed_pitch)`, which forwards to `rank::classify`: a host or a trial can ask the class of a name without building a catalog.
 2. passes `&info.localized` to `shown_name` instead of the whole `Info`: the function needs the localized names and the language only, and the Japanese rule below reads nothing else.
 
-**If this were reverted / how it is checked.** `cargo nextest run -p craft-font-manager`: the crate's trials, including `classifies_japanese_and_cjk_families` through this entry point. A revert makes that trial unresolved at compile time.
+**If this were reverted / how it is checked.** `cargo nextest run -p craft-font-manager`: the crate's trials, including `classifies_japanese_and_cjk_families` through this entry point. A revert of the first hunk makes that trial unresolved at compile time.
 
-
-### `crates/font-manager/src/picker/rank.rs`
+## 4. `crates/font-manager/src/picker/rank.rs`
 
 **Role.** how a family is classified (class, PANOSE, weight) and what a row's sample says, which is where this fork's Japanese rules live.
 
@@ -491,8 +478,7 @@ index 5955c4c5e..aa7023a2c 100644
 
 **If this were reverted / how it is checked.** `cargo nextest run -p craft-font-manager`: the crate's trials. `classifies_japanese_and_cjk_families` is the one that names each name in the table above, and `a_japanese_interface_lists_japanese_family_names` names the interface rule; a revert of the markers turns the first red with the name it misread.
 
-
-### `crates/font-manager/src/picker/rows.rs`
+## 5. `crates/font-manager/src/picker/rows.rs`
 
 **Role.** the picker's rows: which text each sample draws, and the banner that follows the hovered row.
 
@@ -605,8 +591,7 @@ index 3c54d291f..9dbddd72a 100644
 
 **If this were reverted / how it is checked.** `cargo nextest run -p craft-font-manager`: the picker's row trials. A revert that drops `auto` makes the kana sample replace a host's own text, which the crate's trials for host rows name.
 
-
-### `crates/font-manager/tests/it/picker.rs`
+## 6. `crates/font-manager/tests/it/picker.rs`
 
 **Role.** the picker's integration trials: they drive the public API the way a host does.
 
@@ -660,10 +645,9 @@ index 9f830a4b4..5e2cd0e38 100644
 
 1. adds `classifies_japanese_and_cjk_families` through `FontClass::classify`: the Japanese names (明朝, ゴシック, メイリオ, 行書体, 楷書体, 教科書体, ﾎﾟｯﾌﾟ体, 等幅) and the edges the markers must not swallow (`WindSong` is no serif, `STSong`/`STZhongsong`/`FZFangSong-Z02` are, `Pop Script` stays Script, `Xhei Script` stays Script, `SimHei` is a sans).
 
-**If this were reverted / how it is checked.** `cargo nextest run -p craft-font-manager --test it`: 1 trial in this hunk; it names each edge so a marker reordered turns it red with the name.
+**If this were reverted / how it is checked.** `cargo nextest run -p craft-font-manager --test it`: 1 trial in this hunk; it names each edge, so a marker reordered turns it red with the name.
 
-
-### `crates/ui-contract/src/primitives/mod.rs`
+## 7. `crates/ui-contract/src/primitives/mod.rs`
 
 **Role.** the primitives module: what a component draws with, and where the shared types are exported from.
 
@@ -701,8 +685,7 @@ index 91e5b45f3..cf7a53659 100644
 
 **If this were reverted / how it is checked.** `cargo check -p craft-ui-contract`: the re-export is what `runtime/egui/text_edit.rs` and the text widgets import; a revert leaves both names unresolved.
 
-
-### `crates/ui-contract/src/runtime/egui/mod.rs`
+## 8. `crates/ui-contract/src/runtime/egui/mod.rs`
 
 **Role.** the egui runtime's module list: the one place the runtime's submodules are made public.
 
@@ -729,8 +712,7 @@ index 4e43041ab..976432536 100644
 
 **If this were reverted / how it is checked.** `cargo check -p craft-ui-contract`: without the line the re-export in `primitives` cannot resolve.
 
-
-### `crates/ui-contract/src/runtime/egui/text_edit.rs`
+## 9. `crates/ui-contract/src/runtime/egui/text_edit.rs`
 
 **Role.** the one caller of egui's text editing, and the coloured ranges it paints.
 
@@ -757,8 +739,7 @@ index f8f890a09..5f9135dcb 100644
 
 **If this were reverted / how it is checked.** `cargo check -p craft-ui-contract`; `cargo nextest run -p craft-ui-contract --test it -E 'test(/text/)'` names the editing trials.
 
-
-### `crates/ui-contract/src/runtime/keys.rs`
+## 10. `crates/ui-contract/src/runtime/keys.rs`
 
 **Role.** the key batch a pass carries: presses, releases, chords and the IME's edits.
 
@@ -789,8 +770,7 @@ index c9ab92e36..963ff2f9f 100644
 
 **If this were reverted / how it is checked.** `cargo nextest run -p craft-ui-contract --test it -E 'test(/keys|activation/)'`: the activation trials drive a press in one pass and a release in the next.
 
-
-### `crates/ui-contract/src/runtime/keys/route.rs`
+## 11. `crates/ui-contract/src/runtime/keys/route.rs`
 
 **Role.** key routing: which stop a press belongs to, what it activates, and how a release pairs with it.
 
@@ -947,8 +927,7 @@ index adf878984..77ca561bb 100644
 
 **If this were reverted / how it is checked.** `cargo nextest run -p craft-ui-contract --test it -E 'test(/activation|keys/)'`: the activation trials press Space, move the focus, release, and assert one activation; a revert activates on the press instead, which those trials name.
 
-
-### `crates/ui-contract/tests/it/runtime/mod.rs`
+## 12. `crates/ui-contract/tests/it/runtime/mod.rs`
 
 **Role.** the module list of the runtime's integration-trial binary.
 
@@ -972,8 +951,7 @@ index c30407d52..5438aa2e5 100644
 
 **If this were reverted / how it is checked.** `cargo nextest run -p craft-ui-contract --test it`: without the line the activation trials are not compiled, and the count drops.
 
-
-### `crates/ui-panels/src/rails/flyout.rs`
+## 13. `crates/ui-panels/src/rails/flyout.rs`
 
 **Role.** the rail's flyout button: the face that runs a tool's command and opens its flyout.
 
@@ -1020,8 +998,7 @@ index 4f95ab1e6..fa2676876 100644
 
 **If this were reverted / how it is checked.** `cargo nextest run -p craft-ui-panels`: the rail's trials. Without `KEYS` the button asks for no Space, so Space reaches the canvas instead of running the tool.
 
-
-### `crates/ui-widgets/tests/it/pickers/date.rs`
+## 14. `crates/ui-widgets/tests/it/pickers/date.rs`
 
 **Role.** the date picker's trials: parsing at a precision, and moving across month and year edges.
 
@@ -1063,14 +1040,9 @@ index 620c89691..7f8ae364a 100644
 
 **If this were reverted / how it is checked.** `cargo nextest run -p craft-ui-widgets --test it -E 'test(/date/)'`: `today_is_centred_and_clear_waits_for_a_value` is the trial; on a Japanese-locale machine the old form fails and this one passes.
 
-## The repair commit `54f86174b`
+## 15. `crates/color-ui/src/ui/picker/channel.rs` (the repair `54f86174b`)
 
-`54f86174b` is two files, +22 / −1: `CHANGELOG.md` (the `## v1.1.4` block above `## Unreleased`, which the
-release reads) and the units cell below.
-
-### `crates/color-ui/src/ui/picker/channel.rs`
-
-**Role.** the colour picker's channel rows, including the units cell.
+**Role.** the same units cell as 2, seen through the repair commit. This section is the repair `54f86174b`.
 
 **The diff, verbatim** (`git show 54f86174b -- crates/color-ui/src/ui/picker/channel.rs`):
 
@@ -1097,35 +1069,80 @@ index 3b2e71065..2fdba4aee 100644
 
 ## Upstream lines that forced each answer
 
-Each line is quoted with its path and line number, at the revision named, so the answer can be checked against
-the code that asked for it.
+### `crates/ui-contract/src/runtime/keys/route.rs:974-977` (at `07a8c471e`)
 
-1. `crates/ui-contract/src/runtime/keys/route.rs:976` at `38cd9c4d7^2` — `None if press.key == Key::Space && plain && stop.keys.activate.space() => PressRoute::Activate,`. Upstream activated on the press. A press whose activation waits for a widget that the same pass may not draw leaves a button held forever when the key up comes first, so the fork routes Space to `PressRoute::Space` (`route.rs:1001`) and activates on the release.
-2. `crates/ui-contract/src/runtime/keys/route.rs:438` at `38cd9c4d7^2` — `// was scalar's: only a release with no press of its own is paired to a scalar press by its key here.` The release can arrive in a later pass, with another stop focused, which is why the hold lives in the context's memory (`route.rs:1075`) rather than in the pass.
-3. `crates/ui-contract/src/primitives/mod.rs:5` at `38cd9c4d7^2` — `mod color_ranges;`. Upstream's own module. The fork's copy is `crates/ui-contract/src/runtime/egui/text_ink.rs`, so `primitives/mod.rs:37` re-exports that file's four names and upstream's module is not compiled.
-4. `crates/ui-contract/src/runtime/egui/mod.rs` at `38cd9c4d7^2` — the module list has no line containing `text_ink` (measured: none). The merged file adds `pub mod text_ink;` in its alphabetical place.
-5. `crates/font-manager/src/picker/rank.rs:129` at `38cd9c4d7` — `fn draws(face: &FaceBytes, sample: &str, shown: &str, auto: bool) -> Option<String>`. Upstream's `draws`, with the fork's `auto` argument: the kana sample is taken only when the picker chose the text.
-6. `crates/font-manager/src/picker/rank.rs:206` at `38cd9c4d7` — `pub(super) fn shown_name(localized: &[LocalizedName], family: &str, language: &str, english: bool) -> String`. The localized list is what the Japanese rule reads; the face data it used to receive is not.
-7. `crates/ui-panels/src/rails/flyout.rs:248` at `38cd9c4d7` — `const KEYS: KeyUse = KeyUse::of(Input::Pointer).with_space_activation();`. Upstream's key use says a pointer stop; the fork adds Space activation so the rail's face answers it.
-8. `crates/ui-widgets/tests/it/pickers/date.rs:225` at `38cd9c4d7` — `let dates = DateFormat::new(&craft_i18n::Region::system());`. The calendar's heads follow the region, so the trial reads them from the same format the calendar uses.
+```rust
+        None if press.key == Key::Enter && stop.keys.activate.enter() && (plain || !commands::binds_scoped(ctx, &chord)) => PressRoute::Activate,
+        None if press.key == Key::Enter && !press.mods.cmd && !press.mods.ctrl => PressRoute::Intent(Intent::Submit),
+        None if press.key == Key::Space && plain && stop.keys.activate.space() => PressRoute::Activate,
+        None if press.key == Key::Tab && plain && stop.keys.keep == focus::KeepKeys::Tab => PressRoute::Intent(Intent::Tab),
+```
+
+Upstream activates on the press. A press whose activation waits for a widget the same pass may not draw leaves a button held forever when the key up comes first. **The fork's answer.** `PressRoute::Space` holds the stop (`route.rs:1060`) and the pass that brings the release activates it (`route.rs:25`).
+
+### `crates/ui-contract/src/runtime/keys/route.rs:438` (at `07a8c471e`)
+
+```rust
+            // was scalar's: only a release with no press of its own is paired to a scalar press by its key here.
+```
+
+The release is paired to a press by its key, and it can arrive in a later pass. **The fork's answer.** The hold lives in the context's memory, keyed per viewport (`route.rs:1075`), not in the pass, so the release finds the stop that took the press with another stop focused.
+
+### `crates/ui-contract/src/primitives/mod.rs:5,39` (at `07a8c471e`)
+
+```rust
+pub mod backdrop;
+mod color_ranges;
+mod content;
+```
+
+Upstream defines the four colour types here and re-exports them. **The fork's answer.** The module is `runtime/egui/text_ink.rs`; `primitives/mod.rs:37` re-exports that file's names, and upstream's `primitives/color_ranges.rs` is not carried.
+
+### `crates/ui-contract/src/runtime/egui/mod.rs:34-38` (at `07a8c471e`)
+
+```rust
+#[cfg(feature = "testing")]
+pub(crate) mod surface;
+pub mod text_edit;
+pub mod text_layout;
+pub mod textures;
+```
+
+The runtime's module list, with no `text_ink` in it. **The fork's answer.** `pub mod text_ink;` is added in its alphabetical place, so `primitives` can re-export it.
+
+### `crates/font-manager/src/picker/rank.rs:217-220` (at `07a8c471e`)
+
+```rust
+    let japanese = face.code_pages[0] & JIS_CODE_PAGE != 0 || ranges & JAPANESE_RANGES != 0 || japanese_name(face);
+    let thai = ['\u{0E01}', '\u{0E32}'].into_iter().all(&mapped);
+    let scripts = [(FontScript::Latin, latin), (FontScript::EastAsian, east_asian), (FontScript::Japanese, japanese), (FontScript::Thai, thai)];
+    Some(scripts.into_iter().filter_map(|(script, covered)| covered.then_some(script)).collect())
+```
+
+Upstream now reports `FontScript::EastAsian` beside Latin, Japanese and Thai. **The fork's answer.** The script set is kept and the fork's own rules sit on top of it: the kana sample (`rank.rs:71`, `:137`), the Japanese interface rule (`:206`), and the CJK name markers in `classify`.
+
+### `crates/ui-contract/src/contract/container.rs:170` (at `07a8c471e`)
+
+```rust
+pub const POPOVER_PAD: Pad = Pad::Regular;
+```
+
+The popover's padding, widened in this range by `c0461c346`. In this repository it changes what a popover pads; in PhotoCraft it left the paper list one row shorter, which is repair 8 of that release. **The fork's answer.** Nothing here: the constant is upstream's.
 
 ## What Was Checked
 
-- `cargo check --workspace --all-targets`: 0 errors, 5 min 33 s, no repair needed after the merge.
-- `cargo fmt --all -- --check`: clean.
-- `cargo clippy --workspace --all-targets -- -D warnings`: passes.
-- `craft-design-lint`: 28 of 28, `mapped_crates_have_no_findings` reports 0 findings.
-- the workspace suite (`cargo nextest run --workspace`, `CARGO_BUILD_JOBS=4`, 4 test threads): **20,797 passed,
-  0 failed, 67 skipped**, 1,240 s.
-- `craft-ipc discovery::dir::tests::resolve_points_at_a_private_craft_dir` needs `LOCALAPPDATA`: it fails
-  without it and passes with it set (both measured).
+- `cargo check --workspace --all-targets`: 0 errors (5 min 33 s), no repair needed after the merge.
+- `cargo fmt --all -- --check` exit 0; `cargo clippy --workspace --all-targets -- -D warnings` passes;
+  `craft-design-lint` reports 28 of 28 and `mapped_crates_have_no_findings` 0 findings.
+- The workspace: **20,797 tests, 20,797 passed, 67 skipped, 0 failed** (1,240 s).
+- `git rev-list --count HEAD..upstream/main` is 0 after the merge; `git status --porcelain` is empty.
 
 ## What this does not prove
 
+- Upstream's own CI is upstream's evidence; this release ran this workspace's suites.
 - The suite ran on Windows. The macOS and Linux paths of the key routing and the text ink were not run here.
 - The Japanese rules are read from the parser and the trials' names, not from every installed Japanese face on
-  this machine: the trials name the classes, and a face whose name matches none of the markers stays
-  unclassified.
+  this machine: a face whose name matches none of the markers stays unclassified.
 - `Cargo.lock` is not part of this merge: craft-libs is the workspace itself.
-- The changelog's `## Unreleased` block is upstream's text, copied as it arrived; this release does not claim
-  anything about it.
+- The changelog's `## Unreleased` block is upstream's text, copied as it arrived; this release claims nothing
+  about it.
