@@ -93,24 +93,49 @@ pub(super) fn click(h: &mut Harness<'_, Box<PhotocraftApp>>, label: &str) {
 }
 
 /// Scrolls the open paper list until the row `label` is shown: the list draws only the rows in view, so a row near
-/// the end is not in the access tree until the wheel has brought it into view.
+/// the end is not in the access tree until the wheel has brought it into view. The wheel is moved in this frame and
+/// the list is stepped after it, because a wheel aimed at a popover that repaints while the pointer moves is the
+/// gesture upstream now reads as a leave (craft-libs eab6f0c9d).
 fn reveal(h: &mut Harness<'_, Box<PhotocraftApp>>, label: &str) {
-    for _ in 0..40 {
-        if h.query_by_label(label).is_some() {
-            return;
-        }
-        let list = h.query_all_by_role(egui::accesskit::Role::ListBox).last().expect("an open list").rect();
-        h.hover_at(list.center());
+    // The open list draws the rows that fit. Upstream pads a popover by `POPOVER_PAD` since craft-libs c0461c346, so one
+    // row fewer fits than before and the list starts scrolled. The row is looked for between wheels, and the list is
+    // wound to its top first so that a row above the fold is reached by scrolling down to it.
+    if h.query_by_label(label).is_some() {
+        return;
+    }
+    let list = h.query_all_by_role(egui::accesskit::Role::ListBox).last().expect("an open list").rect();
+    h.hover_at(list.center());
+    for _ in 0..60 {
         h.event(Event::MouseWheel {
             source: egui::MouseWheelSource::Unknown,
             unit: egui::MouseWheelUnit::Line,
-            delta: vec2(0.0, -3.0),
+            delta: vec2(0.0, 3.0),
             phase: egui::TouchPhase::Move,
             modifiers: Modifiers::NONE,
         });
-        h.run_steps(2);
+        h.run_steps(1);
+        if h.query_by_label(label).is_some() {
+            return;
+        }
     }
-    panic!("the row {label} never came into view");
+    for _ in 0..60 {
+        h.event(Event::MouseWheel {
+            source: egui::MouseWheelSource::Unknown,
+            unit: egui::MouseWheelUnit::Line,
+            delta: vec2(0.0, -1.0),
+            phase: egui::TouchPhase::Move,
+            modifiers: Modifiers::NONE,
+        });
+        h.run_steps(1);
+        if h.query_by_label(label).is_some() {
+            return;
+        }
+    }
+    let rows: Vec<String> = h
+        .query_all_by_role(egui::accesskit::Role::ListBoxOption)
+        .map(|node| format!("{node:?}").split("label: ").nth(1).unwrap_or("").split('"').nth(1).unwrap_or("").to_string())
+        .collect();
+    panic!("the row {label} never came into view (the list shows {rows:?})");
 }
 
 /// Chooses an option from the open paper menu. The Japanese presets made the list longer than

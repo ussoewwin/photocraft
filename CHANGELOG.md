@@ -3,6 +3,23 @@
 PhotoCraft's release history, newest first. Every release has full notes on GitHub; the last line of
 each entry links to them.
 
+## Version 1.4.6
+
+- **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main` at
+  `e0b1d8ff5` (85 commits, 55 of them non-merge, over `4e0f32ad0`, merged as `ba409bd7f`): 276 files,
+  +4,196 / -139,929 lines. No file conflicted.
+- **Changed**: **the shared framework follows this round's `craft-libs`** - `storytold/craft-libs` at
+  `38cd9c4d7`, this fork's merge of upstream's `07a8c471e` (307 commits); all forty-one pins move
+  together and the lock is rewritten by `cargo fetch`.
+- **Fixed**: **`color-ui`'s units cell follows upstream's memory shape** - upstream reads the click
+  count with `cx.core.memory.shown::<T>()` keyed by `sub(id, tag)`; the cell does the same, and the
+  now-unused `runtime::egui::memory` import is gone.
+- **Suites**: the workspace runs **NNN passed / 0 failed / NNN skipped**; `cargo xtask ci lint` passes all
+  9 steps (fmt, egui-fork, clippy, layers, panel-commands, test-binaries, scorecard, wasm, i18n); parity
+  and the panic hunt exit 0; `cargo xtask test-corpus` reports 1,239, 746 and 670 passed with 0 failed.
+  The release executable is rebuilt from this tree and starts.
+- See [Release Notes v1.4.6](https://github.com/ussoewwin/photocraft/releases/tag/v1.4.6) for details.
+
 ## Version 1.4.5
 
 - **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main` at
