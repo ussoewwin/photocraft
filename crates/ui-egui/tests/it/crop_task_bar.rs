@@ -258,10 +258,10 @@ fn with_tiled_documents_the_bar_sits_on_the_active_tile() {
     h.event(egui::Event::PointerMoved(at));
     h.run_steps(2);
     button(&mut h, at, true);
+    h.run_steps(1);
     assert_eq!(h.state().session.active_index(), Some(0), "the click activates the first tile");
-    if let Some(b) = bar(&h) {
-        assert!((b.center().x - centres[0]).abs() < 100.0, "the bar is on the first tile, not {} (the second)", b.center().x);
-    }
+    let b = bar(&h).expect("the bar shows");
+    assert!((b.center().x - centres[0]).abs() < 100.0, "the bar is on the first tile, not {} (tiles at {centres:?})", b.center().x);
     button(&mut h, at, false);
 }
 

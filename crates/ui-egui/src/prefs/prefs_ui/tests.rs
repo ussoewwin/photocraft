@@ -1856,7 +1856,7 @@ fn self_labelled_performance_rows_show_their_label_once() {
     let count = |wanted: &dyn Fn(&str) -> bool| texts.iter().filter(|text| wanted(text)).count();
     assert_eq!(count(&|t| t == "rendering mode"), 1, "Rendering Mode is labelled once: {texts:?}");
     assert_eq!(count(&|t| t.starts_with("memory usage") && t != "memory usage percent"), 1, "Memory Usage is labelled once: {texts:?}");
-    assert_eq!(count(&|t| t == "memory usage percent"), 2, "Memory Usage Percent is labelled by the check box and by the number field: {texts:?}");
+    assert_eq!(count(&|t| t == "memory usage percent"), 1, "Memory Usage Percent is labelled once: {texts:?}");
 }
 
 // --- the window's frame (#17014) -----------------------------------------------------------------------------------
