@@ -1253,11 +1253,29 @@ fn system_dll(system_root: &std::path::Path, name: &str) -> std::path::PathBuf {
     system_root.join("System32").join(name)
 }
 
+/// Whether the file carries a PE image: an `MZ` header whose offset points at a `PE\0\0` signature.
+///
+/// The loader shows a modal "bad image" box for a file that is not one (measured 2026-11-29: a
+/// two-byte stub named `Windows.Data.Pdf.dll`, error `0xc0000130`), and that box blocks the caller
+/// until someone presses OK. Answering here, before the loader sees the file, keeps the box shut -
+/// and a file that is not an image cannot load anyway. A real image with a missing dependency still
+/// reaches the loader, which is the check this function exists for.
+#[cfg(target_os = "windows")]
+fn is_pe_image(path: &std::path::Path) -> bool {
+    let Ok(bytes) = std::fs::read(path) else { return false };
+    if bytes.len() < 0x40 || &bytes[0..2] != b"MZ" {
+        return false;
+    }
+    let at = u32::from_le_bytes([bytes[0x3c], bytes[0x3d], bytes[0x3e], bytes[0x3f]]) as usize;
+    bytes.len() >= at + 4 && &bytes[at..at + 4] == b"PE\0\0"
+}
+
 /// Loads the DLL rather than checking the file exists: one that is present but cannot load (a
-/// dependency stripped too) would still abort at the delay-load stub.
+/// dependency stripped too) would still abort at the delay-load stub. A file that is not an image is
+/// answered without the loader, so its modal box never opens.
 #[cfg(target_os = "windows")]
 fn dll_loads(dll: &std::path::Path) -> bool {
-    dll.to_str().is_some_and(|p| winsafe::HINSTANCE::LoadLibrary(p).is_ok())
+    is_pe_image(dll) && dll.to_str().is_some_and(|p| winsafe::HINSTANCE::LoadLibrary(p).is_ok())
 }
 
 /// Keep CMYK output profiles and page text on the existing PDF composition path. GDI currently
