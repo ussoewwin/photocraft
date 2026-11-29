@@ -1811,6 +1811,7 @@ fn painted_texts(h: &egui_kittest::Harness<'static, Box<PhotocraftApp>>) -> Vec<
         match shape {
             egui::Shape::Text(text) => out.push((text.galley.text().trim_end_matches(':').to_owned(), text.galley.rect.translate(text.pos.to_vec2()))),
             egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| collect(shape, out)),
+            egui::Shape::PaintChunk(shapes) => shapes.iter().map(|clipped| &clipped.shape).for_each(|shape| collect(shape, out)),
             _ => {}
         }
     }
@@ -1846,8 +1847,7 @@ fn the_interface_page_lists_appearance_presentation_then_options_on_one_label_co
 
 /// The rows of Preferences › Performance that draw their own label or heading show it once: the window adds no second
 /// "Rendering mode" beside the select's own, and no "Memory usage (MB)" beside the Memory Usage heading. Memory Usage
-/// Percent's check box and its number field sit in a row inside the labelled field, and upstream has a control in a
-/// row show its own label (craft-libs 8c807a9a0), so those two words are painted twice: once by each control.
+/// Percent's check box supplies its label, so the window adds none.
 #[test]
 fn self_labelled_performance_rows_show_their_label_once() {
     let (_, files) = app_with_store();
