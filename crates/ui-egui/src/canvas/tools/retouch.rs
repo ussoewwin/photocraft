@@ -293,7 +293,7 @@ impl CanvasTool for RetouchTool<'_> {
             return crate::canvas::cursor_policy::object_selection_cursor(bar, cx.precise());
         }
         let badge = self.scope.with_app(|app| match self.tool {
-            Tool::ObjectSelection | Tool::Sam3Select => {
+            Tool::Sam3Select => {
                 let mods = press.map_or(cx.mods, |(_, mods)| mods);
                 tool_feedback::selection_op(self.tool, app.ui.selection_mode, mods, tool_feedback::has_selection(app)).badge()
             }

@@ -526,6 +526,7 @@ impl CanvasTool for PaintTool<'_> {
         state.drag.cancel(&self.probe, reason, cx);
         self.scope.with_app(|app| {
             drop_stroke(app, &mut state);
+            state.bucket = None;
             with_resize(app, |r, app| r.cancel(app, cx));
             // A cancelled right-press (Escape) ends the HUD whoever opened it; the held button's release is then no gesture.
             crate::color_hud::close(&mut app.ui);
