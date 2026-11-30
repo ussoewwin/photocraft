@@ -357,6 +357,18 @@ block the merge kept; the combination is equal to neither parent.
 
 **The check.** `git diff 3cd1ffbb7^2 HEAD -- .github/workflows/sonarcloud.yml` shows the group line only.
 
+### 6a. Corrected by v1.4.9
+
+Section 6 records the merge as it landed: the fork's own badge computation stayed, upstream's
+`quick_selection_badge` had no caller, and the merge deleted it. That answer was wrong - it kept a fork copy
+beside an upstream function that does the same job.
+
+v1.4.9 (commit `f0583dfe2`) restores upstream's `quick_selection_badge` in `cursor_policy.rs` and calls it from
+`brush_cursor.rs`. Upstream's own body returns `Subtract` for ⌥ only and keeps the plain ring for ⇧; the fork's
+rule (the options bar's mode, #11837, so ⇧ shows + as well) is carried inside that one function. So the place and
+the call shape are upstream's, the extra rule is the fork's, and there is one implementation. Measured: clippy 0,
+the twelve `test(quick_selection)` trials pass, the workspace suite 16,725 passed / 0 failed / 96 skipped.
+
 ## What is not quoted
 
 - Upstream's own test bodies and helper functions that the fork did not touch. They are upstream's work and

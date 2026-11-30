@@ -1803,3 +1803,8 @@ index 8379ac8ac..e06bad7a6 100644
 2. the `shape.create` params carry `cornerRadius` when it is above zero, the command's own field name.
 
 **If this were reverted / how it is checked.** `cargo nextest run -p photocraft-ui-egui -E 'test(vector_ui) or test(rectangle_menu)'` fails on the rounded triangle, and `shape.create` loses `cornerRadius`.
+
+> Correction, 2026-12-01: `quick_selection_badge` exists in the tree again. v1.4.9 restored upstream's function
+> in `cursor_policy.rs` and calls it from `brush_cursor.rs`, with the fork's bar rule inside it. The sentence
+> above records what that round did, not what the tree holds now.
+

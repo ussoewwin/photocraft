@@ -529,7 +529,8 @@ index f8146d102..8689a54e8 100644
 ```
 
 **What each hunk does.**
-1. `quick_selection_badge` is removed. Upstream still has it, but the fork replaced its use: `crates/ui-egui/src/tools/brush_cursor.rs` computes the badge from `tool_feedback::bar_mode` and the live modifiers and passes it to `BrushCursor::badge`. With the function restored, `cargo clippy -D warnings` failed with `function 'quick_selection_badge' is never used` (measured in the first gate run after the merge).
+1. `quick_selection_badge` is removed. **(v1.4.9 put it back: see `The v1.4.9 follow-up` below; that
+   function holds the fork's rule now, so this line records the merge's repair, not the current tree.)** Upstream still has it, but the fork replaced its use: `crates/ui-egui/src/tools/brush_cursor.rs` computes the badge from `tool_feedback::bar_mode` and the live modifiers and passes it to `BrushCursor::badge`. With the function restored, `cargo clippy -D warnings` failed with `function 'quick_selection_badge' is never used` (measured in the first gate run after the merge).
 
 **If this were reverted / How it is checked.** Restoring it fails the clippy step of `cargo xtask ci lint` with the dead-code error above.
 ### `crates/ui-egui/src/canvas/tools/retouch.rs`
