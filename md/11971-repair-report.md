@@ -324,3 +324,10 @@ The audit showed that, compared with the original PR #11971 (`f230070e14`) befor
 - `cargo xtask layers`: **26 crates, no layering violations**
 - commit: `7e12ff2dd9` (author/committer: `ussoewwin <136552381+ussoewwin@users.noreply.github.com>`)
 - push: `220519bcb1..7e12ff2dd9` -> `origin/feat/move-tool-selection-drag-transfer` done
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `crates/engine/src/cmd/edit_cmds.rs` -> `crates/engine-core/src/cmd/edit_cmds.rs`
+> - `crates/engine/src/cmd/layer_multi_cmds/selection.rs` -> `crates/engine-core/src/cmd/layer_multi_cmds/selection.rs`
+> - `crates/engine/src/session/layers.rs` -> `crates/engine-core/src/session/layers.rs`
+

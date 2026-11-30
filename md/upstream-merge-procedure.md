@@ -561,3 +561,10 @@ space and list what remains and why.
 - [ ] No temporary logs, probes, or backup directories left anywhere
 - [ ] Merge commit plus separate repair commits, correct author identity, nothing pushed or
       published without instruction
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `crates/engine/src/cmd/retouch_cmds.rs` -> `crates/engine-paint/src/cmd/retouch_cmds.rs`
+> - `crates/engine/src/cmd/retouch_cmds/lama_cleaner.rs` -> `crates/engine-paint/src/cmd/retouch_cmds/lama_cleaner.rs`
+> - `crates/engine/src/prefs.rs` -> `crates/engine-core/src/prefs.rs`
+

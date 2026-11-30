@@ -237,3 +237,8 @@ Measured: the plugin tests pass (5 lib + 6 bin), all of them (2026-11-16).
 | `049063b90` | LaMa Cleaner runs on the GPU and keeps its model loaded — the EP chain (CUDA→DirectML→CPU) and the `--serve` resident worker |
 | `85c1b5a1c` | Fix LaMa cleaner warm-up contention, bin\x64 toolkit paths and resident error handling — the warm-up contention, the `bin\<ver>\x64` layouts, and the `Unavailable` / `Failed` split |
 | `b14e2651a` | Make the LaMa CUDA path work without the toolkit on PATH — the folder-wide DLL preload and the run-time lazy provider degradation |
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `crates/engine/src/cmd/retouch_cmds/lama_cleaner.rs` -> `crates/engine-paint/src/cmd/retouch_cmds/lama_cleaner.rs`
+

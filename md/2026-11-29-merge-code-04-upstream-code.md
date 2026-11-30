@@ -28,3 +28,8 @@ the code that asked for it.
 6. `crates/font-manager/src/picker/rank.rs:206` at `38cd9c4d7` — `pub(super) fn shown_name(localized: &[LocalizedName], family: &str, language: &str, english: bool) -> String`. The localized list is what the Japanese rule reads; the face data it used to receive is not.
 7. `crates/ui-panels/src/rails/flyout.rs:248` at `38cd9c4d7` — `const KEYS: KeyUse = KeyUse::of(Input::Pointer).with_space_activation();`. Upstream's key use says a pointer stop; the fork adds Space activation so the rail's face answers it.
 8. `crates/ui-widgets/tests/it/pickers/date.rs:225` at `38cd9c4d7` — `let dates = DateFormat::new(&craft_i18n::Region::system());`. The calendar's heads follow the region, so the trial reads them from the same format the calendar uses.
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `crates/engine/tests/it/smart_filter_stages.rs` -> `crates/engine/tests/global_state/smart_filter_stages.rs`
+

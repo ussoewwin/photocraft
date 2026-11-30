@@ -396,3 +396,8 @@ Automated tools (such as `photocraft_sync_mcp_server.py`) performing upstream sy
    - Automated scripts must never run `cargo xtask craftlibs off` before compiling release binaries (`photocraft.exe`). Doing so produces an unpatched binary compiled from the upstream pin that silently loses Space key Hand tool isolation and CJK typography.
 5. **Pre-Push Quality Gates**:
    - Automated sync must verify all 6 pillars via the MSVC x64 test suite (`craft-ui-contract`, `craft-ui-canvas`, `craft-ui-widgets`, `craft-ui-panels`, `craft-font-manager`, `craft-print`, `craft-psd`, `craft-zip`) before pushing to `fork:next`.
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `crates/ui-patterns/src/action/button.rs` -> `crates/ui-widgets/src/buttons/button.rs`
+

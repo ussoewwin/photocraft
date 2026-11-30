@@ -451,3 +451,9 @@ The comment states the old rule: the check box shows no text, so the window's la
   name, and the fork's copy is the one with the process lock. Nothing here proves upstream will not add a
   second trial to its copy in a later round.
 - The 90 lock hunks not reproduced above are derived, not read line by line.
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `crates/engine/tests/it/smart_filter_stages.rs` -> `crates/engine/tests/global_state/smart_filter_stages.rs`
+> - `crates/ui-egui/src/text/egui_fonts.rs` -> no such file: the font plumbing moved into the framework; no `egui_fonts.rs` remains
+

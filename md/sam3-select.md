@@ -251,3 +251,8 @@ M4 record: the UI-wiring regression set `canvas:: hold_keys:: tool_feedback marq
 - **One slot**: the resident worker is one per process. A mismatch in exe / pack / data_dir rebuilds it immediately.
 - **Timeout**: 180 seconds (`REPLY_TIMEOUT`). It includes the first pack load.
 - The ONNX + `ort` configuration (up to PLAN Revision 4) was retired: it eliminated the difficulty of dynamic control flow, the roughly 2.5 GB intermediate `.onnx`, and the version dependency on the external cuDNN / provider DLL (the Revision 5 decision).
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `crates/engine/src/cmd/sam3_select_cmds.rs` -> `crates/engine-core/src/cmd/sam3_select_cmds.rs`
+

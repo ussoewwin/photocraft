@@ -143,3 +143,8 @@ Windows system fallback chains provide seamless rendering across:
 2. **Binary Verification**:
    - Built optimized production release binary `photocraft.exe`.
    - Validated font picker display with Windows native Japanese fonts.
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `crates/ui-egui/src/text/font_preview.rs` -> no such file: the framework migration (#15449) removed it
+

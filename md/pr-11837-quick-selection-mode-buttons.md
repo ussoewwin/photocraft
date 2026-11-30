@@ -1436,3 +1436,8 @@ Nothing else needs to know about the reset. The field is not journaled and not p
 A detail about `reset!` worth recording: the lists are not exhaustive over the struct, they are exhaustive over *the tool's* fields. `Tool::QuickSelection` lists its two (`enhance_edge`, `quick_selection_mode`); `Tool::MagicWand` lists `tolerance, anti_alias, contiguous`; fields shared by all tools (the brush size, the sample-all-layers toggles) are reset by their own paths. That is why the reset for a tool is a short list and why a new field for a tool must be added here deliberately - the compiler cannot tell whether a field belongs to a tool.
 
 The order of the list also serves as the answer to "which fields does this tool own": a reader looking at the line sees exactly the two, and `quick_selection_mode` being second says it was added later than `enhance_edge`, which is the same order the struct declares. If the struct order ever changed, this line would be the second place to update, and a reviewer would see the two adjacent.
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `crates/ui-egui/src/egui_fonts.rs` -> no such file: `f44e18d6f` moved the text modules under `text/`, and no `egui_fonts.rs` remains
+

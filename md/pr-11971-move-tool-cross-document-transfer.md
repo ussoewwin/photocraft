@@ -2867,3 +2867,11 @@ The invariant this hunk completes is symmetric: `begin_with_layer` sets `layer_b
 No behaviour is added by this line on its own; it is the half of the guard that makes the other half (the comparison in `finish` and `check_arranged_drag`) reliable.
 
 One thing this arm does not do is notify the transfer: if a release both ends a marquee and completes a transfer, the marquee's `Up` clears `move_viewport` *after* `layer_transfer::finish` has already read it, because `finish` runs at the end of the frame (canvas/tabs.rs) while the marquee's `Up` runs during input handling. The order is: input events, marquee `Up` (clears the fields), then the frame's `finish` - which sees no transfer to complete, because the transfer is stored in the context and is not cleared by the marquee. So the two states are independent, and each clears its own.
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `crates/engine/src/cmd/edit_cmds.rs` -> `crates/engine-core/src/cmd/edit_cmds.rs`
+> - `crates/engine/src/cmd/float_cmds.rs` -> `crates/engine-core/src/cmd/float_cmds.rs`
+> - `crates/engine/src/cmd/layer_copy_cmds.rs` -> `crates/engine-core/src/cmd/layer_copy_cmds.rs`
+> - `crates/engine/src/cmd/layer_copy_cmds/tests.rs` -> `crates/engine-core/src/cmd/layer_copy_cmds/tests.rs`
+

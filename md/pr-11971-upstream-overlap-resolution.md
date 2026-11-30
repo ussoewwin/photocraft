@@ -213,3 +213,11 @@ git diff upstream/main...origin/feat/move-tool-selection-drag-transfer -- crates
 - `cargo xtask layers` (26 crates, 0 violations) and `cargo fmt --all -- --check` exit 0.
 - The PR branch is pushed to `origin/feat/move-tool-selection-drag-transfer`, merged into `main`, and pushed
   to `origin/main`.
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `crates/engine/src/cmd/edit_cmds.rs` -> `crates/engine-core/src/cmd/edit_cmds.rs`
+> - `crates/engine/src/cmd/float_cmds.rs` -> `crates/engine-core/src/cmd/float_cmds.rs`
+> - `crates/engine/src/cmd/layer_copy_cmds.rs` -> `crates/engine-core/src/cmd/layer_copy_cmds.rs`
+> - `crates/engine/src/cmd/pick_cmds.rs` -> `crates/engine-paint/src/cmd/pick_cmds.rs`
+

@@ -192,3 +192,9 @@ cmd /c "call ""C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxili
 - The fork-only features (SAM 3.1, LaMa Cleaner, Japanese i18n, the #12339 flush fix) work and their tests are green.
 - All the commands of step 5 pass.
 - After the user's approval, `main` is updated, and #11971 is integrated separately once it is complete.
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `crates/engine/src/cmd.rs` -> `crates/engine-core/src/cmd.rs`
+> - `crates/engine/src/cmd/retouch_cmds.rs` -> `crates/engine-paint/src/cmd/retouch_cmds.rs`
+
