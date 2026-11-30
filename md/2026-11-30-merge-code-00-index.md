@@ -89,7 +89,7 @@ cd D:\USERFILES\GitHub\photocraft ; cargo xtask ci lint ; cargo xtask parity
 |---|---|---|---|
 | 01 | `2026-11-30-merge-code-01-craft-libs.md` | 20,157 B | 416 lines |
 | 02 | `2026-11-30-merge-code-02-photocraft.md` | 31,468 B | 645 lines |
-| 03 | `2026-11-30-merge-code-03-upstream-inventory.md` | 17,531 B | 247 lines |
+| 03 | `2026-11-30-merge-code-03-upstream-inventory.md` | 18,483 B | 261 lines |
 | 04 | `2026-11-30-merge-code-04-upstream-code.md` | 19,559 B | 374 lines |
 
 Sizes are measured at generation time with `Get-Item <file> | Select-Object Length` and
