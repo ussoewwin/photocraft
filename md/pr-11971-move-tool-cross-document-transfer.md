@@ -2874,4 +2874,5 @@ One thing this arm does not do is notify the transfer: if a release both ends a 
 > - `crates/engine/src/cmd/float_cmds.rs` -> `crates/engine-core/src/cmd/float_cmds.rs`
 > - `crates/engine/src/cmd/layer_copy_cmds.rs` -> `crates/engine-core/src/cmd/layer_copy_cmds.rs`
 > - `crates/engine/src/cmd/layer_copy_cmds/tests.rs` -> `crates/engine-core/src/cmd/layer_copy_cmds/tests.rs`
+> - `crates/ui-egui/src/canvas/tool_input.rs` -> no such file: the `tool_input` function is in `crates/ui-egui/src/control/dispatch.rs`
 

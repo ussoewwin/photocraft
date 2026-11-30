@@ -455,5 +455,5 @@ The comment states the old rule: the check box shows no text, so the window's la
 > Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
 > document was written against; what the tree holds now:
 > - `crates/engine/tests/it/smart_filter_stages.rs` -> `crates/engine/tests/global_state/smart_filter_stages.rs`
-> - `crates/ui-egui/src/text/egui_fonts.rs` -> no such file: the font plumbing moved into the framework; no `egui_fonts.rs` remains
+> - `crates/ui-egui/src/text/egui_fonts.rs` -> no such file: the text modules are now `crates/ui-egui/src/text/cjk_fonts.rs`, `crates/ui-egui/src/text/installed_fonts.rs` and `crates/ui-egui/src/text/served_fonts.rs`
 

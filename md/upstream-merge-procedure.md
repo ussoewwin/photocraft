@@ -567,4 +567,7 @@ space and list what remains and why.
 > - `crates/engine/src/cmd/retouch_cmds.rs` -> `crates/engine-paint/src/cmd/retouch_cmds.rs`
 > - `crates/engine/src/cmd/retouch_cmds/lama_cleaner.rs` -> `crates/engine-paint/src/cmd/retouch_cmds/lama_cleaner.rs`
 > - `crates/engine/src/prefs.rs` -> `crates/engine-core/src/prefs.rs`
+> - `crates/codecs/src/codecs/tiff/decode.rs` -> `crates/image-codecs/src/codecs/tiff/decode.rs` (craft-libs; the `codecs` crate is now `image-codecs`)
+> - `crates/ui-egui/src/canvas/tool_input.rs` -> no such file: the `tool_input` function is in `crates/ui-egui/src/control/dispatch.rs`
+> - `crates/ui-egui/src/text/font_preview.rs` -> no such file: the framework migration (#15449) removed it; the type font preview is now `crates/ui-egui/src/tools/type_font_preview.rs`
 
