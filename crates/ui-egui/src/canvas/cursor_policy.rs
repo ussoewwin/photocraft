@@ -62,6 +62,17 @@ pub(crate) fn click_tool_cursor(tool: Tool, precise: bool) -> Option<Cursor> {
     }
 }
 
+/// The mark at the centre of Quick Selection's ring with `mods` held: the options bar's own mode
+/// decides it (this fork's New / Add / Subtract bar, #11837), so ⇧ adds and ⌥ subtracts while a
+/// selection exists (#16822). Any other tool has none.
+pub(crate) fn quick_selection_badge(app: &PhotocraftApp, mods: Mods) -> Option<CursorBadge> {
+    if app.ui.tool != Tool::QuickSelection {
+        return None;
+    }
+    let bar = super::tool_feedback::bar_mode(app, Tool::QuickSelection);
+    super::tool_feedback::selection_op(Tool::QuickSelection, bar, mods, super::tool_feedback::has_selection(app)).badge()
+}
+
 /// Object Selection's pointer (#12865): a crosshair centred on the hotspot with a small dotted
 /// rectangle at its lower right, the same with ⇧, ⌥ or ⇧⌥ held (the keys still add, subtract and
 /// intersect, but draw no + / − / ×). The options bar's own mode (`bar_badge`, #12853) keeps the
