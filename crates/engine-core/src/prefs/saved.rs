@@ -104,9 +104,11 @@ pub fn parse_prefs_json(s: &str) -> std::result::Result<(SavedPrefs, Vec<Invalid
 }
 
 /// [`parse_prefs_json`] as the settings store's legacy import calls it
-/// (`craft::settings::LegacyFile::parse`): the file's bytes in, the values reset as the store's
+/// (`craft::settings::LegacyFile::parse`): the ordered files in, the values reset as the store's
 /// section errors out.
-pub fn parse_legacy_prefs(files: &[craft::settings::migrate::LegacyInput<'_>]) -> std::result::Result<(SavedPrefs, Vec<craft::settings::SectionError>), String> {
+pub fn parse_legacy_prefs(
+    files: &[craft::settings::migrate::LegacyInput<'_>],
+) -> std::result::Result<(SavedPrefs, Vec<craft::settings::SectionError>), String> {
     let [Ok(Some(bytes))] = files else { return Err("missing or unreadable legacy preferences".into()) };
     let text = std::str::from_utf8(bytes).map_err(|e| format!("preferences: {e}"))?;
     let (saved, invalid) = parse_prefs_json(text)?;
