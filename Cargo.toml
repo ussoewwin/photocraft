@@ -23,6 +23,7 @@ photocraft-doc = { path = "crates/doc" }
 photocraft-ops = { path = "crates/ops" }
 craft-plist = { git = "https://github.com/storytold/craft-libs", rev = "36ec57161deb5b1d9f0e076ffe9fe5d6c7bc9840" }
 craft-psd = { git = "https://github.com/storytold/craft-libs", rev = "36ec57161deb5b1d9f0e076ffe9fe5d6c7bc9840" }
+craft-nightly = { git = "https://github.com/storytold/craft-libs", rev = "36ec57161deb5b1d9f0e076ffe9fe5d6c7bc9840" }
 photocraft-codecs = { package = "craft-image-codecs", git = "https://github.com/storytold/craft-libs", rev = "36ec57161deb5b1d9f0e076ffe9fe5d6c7bc9840" }
 photocraft-formats = { package = "craft-file-formats", git = "https://github.com/storytold/craft-libs", rev = "36ec57161deb5b1d9f0e076ffe9fe5d6c7bc9840", features = ["raster-codecs", "pdf", "svg", "ora", "kra", "xcf", "pdn", "raw", "psd", "affinity", "pcraft"] }
 photocraft-raw = { path = "crates/raw" }

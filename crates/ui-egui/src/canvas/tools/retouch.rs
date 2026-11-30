@@ -272,10 +272,10 @@ impl CanvasTool for RetouchTool<'_> {
         }
     }
 
-    /// The crosshair with the badge of what the gesture does: Object Selection's operation
-    /// (`tool_feedback::selection_op`), and for Patch and Content-Aware Move the patch drag or the
-    /// outline's operation (`tool_feedback::patch_badge`). A gesture keeps what its press decided. Where an Object
-    /// Selection press would drag the outline, and while it does, the marquee's move cursor.
+    /// Object Selection's own pointer (`cursor_policy::object_selection_cursor`: no badge for the keys, #12865), and
+    /// for Patch and Content-Aware Move the crosshair with the badge of the patch drag or the outline's operation
+    /// (`tool_feedback::patch_badge`). A gesture keeps what its press decided. Where an Object Selection press would
+    /// drag the outline, and while it does, the marquee's move cursor.
     fn cursor(&self, cx: &ToolContext<'_>) -> Cursor {
         {
             let mut state = self.state.borrow_mut();
@@ -287,6 +287,11 @@ impl CanvasTool for RetouchTool<'_> {
         let state = self.state.borrow();
         let press = state.press.as_ref().map(|p| (p.start, p.modifiers));
         let at = cx.pointer.as_ref().map(|pointer| doc_point(pointer, cx));
+        if self.tool == Tool::ObjectSelection {
+            // No + / − / × for ⇧, ⌥ or ⇧⌥ (#12865): only the options bar's own mode shows.
+            let bar = self.scope.with_app(|app| tool_feedback::selection_op(Tool::ObjectSelection, app.ui.selection_mode, Mods::NONE, true).badge());
+            return crate::canvas::cursor_policy::object_selection_cursor(bar, cx.precise());
+        }
         let badge = self.scope.with_app(|app| match self.tool {
             Tool::ObjectSelection | Tool::Sam3Select => {
                 let mods = press.map_or(cx.mods, |(_, mods)| mods);
