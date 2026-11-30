@@ -236,3 +236,8 @@ index 000000000..613b645b1
 The isolated pins stay as they are: `crates/engine-core`'s `craft-pcraft-format` and
 `crates/ipp`'s `craft-ipp` name `3eb5b528b` in their own `Cargo.toml`, commented as isolated
 pins, so `Cargo.lock` holds three references to that revision.
+
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `design/exceptions/craft-draw/transform_box.toml` -> no such file: upstream removed the site and its exception
+> - `design/exceptions/craft-ui-patterns/preferences.toml` -> design/layers/craft-ui-patterns/preferences.toml

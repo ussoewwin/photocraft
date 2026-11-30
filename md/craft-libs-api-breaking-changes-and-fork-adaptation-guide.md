@@ -441,3 +441,6 @@ VERIFICATION_CRATES = [
 - The newest breaking item is `crates/menu/src/mac.rs`: upstream's AppKit rebuild retry keeps `std::time::Instant` behind a `contract/motion` marker and registers it in `design/exceptions/craft-menu/crate.toml`. The fork's own marker and `design/exceptions/craft-menu/mac.toml` were a duplicate of that entry and were removed; `design-lint` reports 28/28 with one entry.
 - `Prompt::layer_role` is `#[prop(vis = "pub(super)")]` upstream; the fork's plain `#[prop]` is superseded by it, and the hand-written setter stays gone.
 
+> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
+> document was written against; what the tree holds now:
+> - `design/exceptions/craft-menu/mac.toml` -> no such file: upstream removed the site and its exception

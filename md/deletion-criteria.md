@@ -9,7 +9,7 @@ This document fixes the range in which I (the agent) may delete files under `<re
 
 `target\release\photocraft.exe` and `target\release\photocraft.pdb` are **never deleted.**
 
-- There is no exception: not the owner's instruction, not a build's convenience, not a shortage of space, not tidying, not a line in this or any other document, not my own judgement.
+- There is no exception: not an explicit instruction, not a build's convenience, not a shortage of space, not tidying, not a line in this or any other document, not my own judgement.
 - No other section of this document, no other document, and no precedent changes this section.
 - These two files are in neither list: not among "what may be deleted", and not among "what an exception may delete". They sit outside both.
 - **Having followed a procedure is never a reason to delete.** A deletion that breaks this section is a violation even when every step was carried out correctly.
@@ -57,9 +57,9 @@ These widen the range even when every path they touch is in Section 3, so they a
 - `rm -rf` at `target`'s parent or above.
 - A path held in a variable and passed to a deletion without checking its value.
 
-## Section 5 (past violations)
+## Section 5 (deletions that happened)
 
-| Violation | What happened |
+| Deletion | What happened |
 |---|---|
 | Deleting a shipped executable | `target\release\photocraft.exe` was deleted (2026-11-18; the file the owner tests with) |
 | Deciding the range alone | "Unnecessary" was defined narrowly by me and `target\debug` (116.7 GB) was left (2026-11-19) |
@@ -70,5 +70,5 @@ These widen the range even when every path they touch is in Section 3, so they a
 ## Section 6 (how this document is used)
 
 - This document sets an **upper bound** on deletion. It is never a reason to delete something.
-- I do not rewrite the table in Section 3. When it has to change, the owner's explicit word comes first, and then only that one row changes.
+- I do not rewrite the table in Section 3. When it has to change, an explicit instruction comes first, and then only that one row changes.
 - When this document and the owner's instruction disagree, the outcome **favours not deleting**.

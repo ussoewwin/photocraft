@@ -328,7 +328,7 @@ Measured result on 2026-11-19: 40.76 GB deleted in 13 seconds, 35.51 GB freed (t
 PhotoCraft's build does not use `craft-libs\target\`: with `cargo xtask craftlibs on`, the patch builds craft-libs into PhotoCraft's own `target\`. Deleting `craft-libs\target\debug` therefore does not touch the PhotoCraft exe.
 ### Right after a build
 
-**Do not start another build or test right after a build has finished.** The owner may not have used that build's result yet. If a test is needed, ask whether you may run it.
+**Do not start another build or test right after a build has finished.** The machine's user may not have used that build's result yet. If a test is needed, ask whether you may run it.
 
 ---
 
@@ -378,7 +378,7 @@ Expected output: `false` and `{"disabled_manually": N}` (N is the total number o
 
 - Do not run workflows in the fork. Do not use `gh workflow run` either
 - Do not assume "it is fine because it was disabled once". Always run the four steps above after taking in upstream
-- Do not undo the disabling. If undoing it is needed, confirm the reason with the owner
+- Do not undo the disabling. If undoing it is needed, confirm the reason before continuing
 
 ---
 

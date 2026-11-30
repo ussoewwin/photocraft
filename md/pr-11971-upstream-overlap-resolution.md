@@ -19,7 +19,7 @@ tree on 2026-11-18; the commands that produced them are in §7 so the next run c
 | Merge base | `01a5b5a389` (#15449, "PhotoCraft on the craft UI framework") |
 | `git diff --stat upstream/main <PR>` (two-dot) | 15 files, **+1464 / −120** |
 | `git diff --stat upstream/main...<PR>` (three-dot) | 13 files, **+1464 / −50** |
-| Deletions outside `crates/` (two-dot only) | 70 lines — `AGENTS.md` (1) and `Cargo.toml` (69): upstream's newest commit (`7cbc2b85e3`), which the PR branch has not merged yet |
+| Deletions outside `crates/` (two-dot only) | 70 lines — the workspace rules file (1) and `Cargo.toml` (69): upstream's newest commit (`7cbc2b85e3`), which the PR branch has not merged yet |
 | Deletions inside `crates/` | **50 lines** — 36 lines of avoidable overlap/relocation churn (§4.1) + 14 lines of required in-place extensions (§4.2) |
 | Working tree `target\wt-pr11971` | clean, head `7e12ff2dd9` |
 
@@ -105,8 +105,8 @@ files (`crates/ui-egui/src/panels/layer_transfer/tests.rs` +610,
 ## 5. Procedure
 
 1. **Take upstream's newest commit.** Merge `upstream/main` (`7cbc2b85e3`) into the PR branch in
-   `target\wt-pr11971`. This clears the 70 `AGENTS.md` / `Cargo.toml` deletions in the two-dot diff and
-   keeps the conflict count at 0. Verify with `git diff --stat upstream/main <PR>`: the `AGENTS.md` and
+   `target\wt-pr11971`. This clears the 70 rules-file / `Cargo.toml` deletions in the two-dot diff and
+   keeps the conflict count at 0. Verify with `git diff --stat upstream/main <PR>`: the rules file and
    `Cargo.toml` lines disappear.
 2. **Apply the §4.1 cleanups file by file:**
    - `crates/engine/src/cmd/float_cmds.rs`: keep `pub fn is_mask` in its original upstream slot (line 48),
@@ -142,7 +142,7 @@ files (`crates/ui-egui/src/panels/layer_transfer/tests.rs` +610,
 | `cargo test --lib -- layer_transfer move_tool` | **51 passed / 0 failed** (`layer_transfer` 32 + `move_tool` 19) |
 | `cargo xtask layers` | **OK: 26 crates, no layering violations** |
 | `cargo fmt --all -- --check` | **exit 0** (clean) |
-| `git diff --stat upstream/main <PR>` | 13 files changed (no `AGENTS.md` or `Cargo.toml`), crate-side deletions reduced from 50 to the ~14 required in-place modification lines (§4.2) |
+| `git diff --stat upstream/main <PR>` | 13 files changed (no rules file or `Cargo.toml`), crate-side deletions reduced from 50 to the ~14 required in-place modification lines (§4.2) |
 
 All test commands on Windows run with Visual Studio 2022 `vcvars64.bat`, `CRAFT_I18N_REQUIRED=1`,
 `CRAFT_I18N_DIR=<local drive>\GitHub\craft-i18n`, and `CRAFT_FONTS_DIR=<repository>\craft-fonts`.
@@ -220,4 +220,5 @@ git diff upstream/main...origin/feat/move-tool-selection-drag-transfer -- crates
 > - `crates/engine/src/cmd/float_cmds.rs` -> `crates/engine-core/src/cmd/float_cmds.rs`
 > - `crates/engine/src/cmd/layer_copy_cmds.rs` -> `crates/engine-core/src/cmd/layer_copy_cmds.rs`
 > - `crates/engine/src/cmd/pick_cmds.rs` -> `crates/engine-paint/src/cmd/pick_cmds.rs`
+> - `crates/engine/src/cmd/layer_copy_cmds/tests.rs` -> crates/engine-core/src/cmd/layer_copy_cmds/tests.rs
 

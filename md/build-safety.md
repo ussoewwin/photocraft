@@ -7,7 +7,7 @@ binary that silently lacks the fixes it is supposed to contain, and reporting it
 
 The same mistake was made multiple times. A release build was started with the local `craft-libs` patch
 removed from `.cargo/config.toml`, so cargo built the **pinned** revision instead of the checkout the
-fixes live in. The binary came out looking fine — right size, right time — and the bug the owner had
+fixes live in. The binary came out looking fine — right size, right time — and the bug that was reported
 already reported came back with it (Space opening the File menu again, the menu bar click aborting the
 process). Nothing in the build output said so.
 
@@ -34,9 +34,9 @@ building release binaries.
    deliverable. Deleting the exe costs a full rebuild and cannot be undone.
 6. **Never report a build as finished without measuring it**: the exe's timestamp and size, and the
    `Finished` line from the log.
-7. **Never start another build or a test run right after one finished.** The owner may not have used
+7. **Never start another build or a test run right after one finished.** The machine's user may not have used
    the result yet.
-8. **Never run the app or the tests the owner said he would run.** Hand over the exe and the paths.
+8. **Never run the app or the tests the user said they would run.** Hand over the exe and the paths.
 
 ## The gate
 
