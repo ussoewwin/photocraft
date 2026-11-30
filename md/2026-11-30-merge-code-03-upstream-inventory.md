@@ -222,6 +222,20 @@ git -C <repo> diff -U0 <range-start> upstream/main -- <path>
 The registered release bodies: `release-notes-v1.1.6.md` (14,427 B) in `craft-libs\target\`,
 `release-notes-v1.4.8.md` (20,669 B) and `release-notes-v1.4.9.md` (4,724 B) in `photocraft\target\`.
 
+### The v1.4.9 body repaired (the next round, as the rule requires)
+
+The v1.4.9 body went out with one blank line missing: the empty line before `## The code the release
+carries` was lost when the notes file was rebuilt line by line, so the heading met the bullet above it.
+The readback compared the body with that file and agreed - both carried the same defect - so the readback
+could not catch it; only looking at the page did.
+
+The repair is a later round's work, as the published-body rule requires: `gh release edit v1.4.9
+--notes-file <notes>` with the blank line restored. Measured after it: body 4,630 characters, equal to the
+notes file, `draft=false`, `prerelease=false`, the tag still `b371abfb7` naming `2af088752`.
+
+The skill records the lesson under `Known failure signatures`: a body edited line by line loses the blank
+lines between blocks, so the notes file is fixed with whole-file replacements before it is published.
+
 ## What this does not prove
 
 - The suites prove the tree compiles and its tests pass on this machine (Windows, MSVC 14.52, Rust as
