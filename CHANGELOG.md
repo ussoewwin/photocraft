@@ -3,6 +3,32 @@
 PhotoCraft's release history, newest first. Every release has full notes on GitHub; the last line of
 each entry links to them.
 
+## Version 1.4.7
+
+- **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main` at
+  `71bc74229` (221 commits, 119 of them non-merge, over `e0b1d8ff5`, merged as `9360eb141`): 212 files,
+  +9,397 / -547 lines. Four files conflicted (`Cargo.toml`, `Cargo.lock`, and two trial files) and each
+  keeps both sides' work.
+- **Changed**: **the shared framework follows this round's `craft-libs`** - `storytold/craft-libs` at
+  `5710be272`, this fork's merge of upstream's `582a88f06` (485 commits), released as `v1.1.5`; all forty-one
+  pins move together, the lock is rewritten by `cargo fetch`, and the `[patch.crates-io]` table takes
+  upstream's egui revision `14c39fed1`. Two lock entries keep their old revision on purpose
+  (`craft-ipp`, `craft-pcraft-format`).
+- **Changed**: **the fork's tools stay reachable** - `Tool::ALL` is 72 (upstream's 70 with `Sam3Select` and
+  `LamaCleaner`), both sit on the default toolbar, and `sam3_select_cmds` is still exported.
+- **Fixed**: **the two trials the merge turned red are answered by measurement** - the Performance row paints
+  its percent label once (upstream's own expectation at `71bc74229`), and the tiled task bar is read after the
+  frame the press lands in, with the bar required instead of silently optional. Neither product rule changed.
+- **Fixed**: **the printing-DLL trial no longer hangs** - the loader is asked only for a file that carries a
+  PE image, so a two-byte stub answers instead of opening Windows' "bad image" box. The trial now runs inside
+  the full suite.
+- **Suites**: the workspace runs **16,627 passed / 0 failed / 96 skipped** in 1,468 s; `cargo xtask ci lint`
+  passes all 9 steps (fmt, egui-fork, clippy, layers, panel-commands, test-binaries, scorecard, wasm, i18n);
+  parity and the panic hunt exit 0; `cargo xtask test-corpus` reports 1,267, 746 and 670 passed with 0 failed.
+  The release executables are rebuilt from this tree (`photocraft.exe` 326,306,816 B, `photocraft-cli.exe`
+  91,148,288 B) and both start.
+- See [Release Notes v1.4.7](https://github.com/ussoewwin/photocraft/releases/tag/v1.4.7) for details.
+
 ## Version 1.4.6
 
 - **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main` at
