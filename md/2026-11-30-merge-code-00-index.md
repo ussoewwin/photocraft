@@ -14,6 +14,23 @@ each answer.
 Upstream's own code is **not** reproduced: 196 commits would be a copy of `storytold`'s repositories. The
 commits are listed in full in document 03, and upstream is quoted only where it meets the fork, in document 04.
 
+## Follow-up release: v1.4.9 (the same day)
+
+The merge's release v1.4.8 carried the fork's own Quick Selection badge alongside upstream's
+`quick_selection_badge`. The duplicate was removed afterwards, in commit `f0583dfe2`, and released as
+**v1.4.9** (tag object `b371abfb7` on `2af088752`, body 4,707 characters,
+https://github.com/ussoewwin/photocraft/releases/tag/v1.4.9).
+
+| measured | value |
+|---|---|
+| clippy (`photocraft-ui-egui`, `-D warnings`) | exit 0 |
+| `test(quick_selection)` | 12 run, 12 passed, 5,242 skipped |
+| workspace suite | 16,725 run, 16,725 passed, 0 failed, 96 skipped (2,223 s) |
+| `cargo xtask ci lint` | all 9 steps passed |
+| release binaries | `photocraft.exe` 326,372,864 B; `photocraft-cli.exe` 137,140,736 B; both start |
+
+Document 02 records the two files this release touched, under `The v1.4.9 follow-up`.
+
 ## The documents
 
 | # | document | what it holds |
@@ -71,8 +88,8 @@ cd D:\USERFILES\GitHub\photocraft ; cargo xtask ci lint ; cargo xtask parity
 | # | file | bytes | lines |
 |---|---|---|---|
 | 01 | `2026-11-30-merge-code-01-craft-libs.md` | 20,157 B | 416 lines |
-| 02 | `2026-11-30-merge-code-02-photocraft.md` | 27,766 B | 578 lines |
-| 03 | `2026-11-30-merge-code-03-upstream-inventory.md` | 16,681 B | 233 lines |
+| 02 | `2026-11-30-merge-code-02-photocraft.md` | 31,468 B | 645 lines |
+| 03 | `2026-11-30-merge-code-03-upstream-inventory.md` | 17,531 B | 247 lines |
 | 04 | `2026-11-30-merge-code-04-upstream-code.md` | 19,559 B | 374 lines |
 
 Sizes are measured at generation time with `Get-Item <file> | Select-Object Length` and

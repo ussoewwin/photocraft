@@ -559,6 +559,73 @@ index 3181270e8..ffb7921a9 100644
 
 **If this were reverted / How it is checked.** With both names in the arm, Object Selection's badge would be computed twice; the arm is unreachable for it, so the check is the compiler's unreachable-pattern-free build plus `object_selection_cursor_tests`.
 
+## The v1.4.9 follow-up
+
+### `crates/ui-egui/src/canvas/cursor_policy.rs` and `crates/ui-egui/src/tools/brush_cursor.rs`
+
+**Role.** The cursor rules the tools share, and the brush tools' cursor built from them.
+
+**The diff, verbatim** (`v1.4.8` -> `v1.4.9`, commit `f0583dfe2`):
+
+```diff
+diff --git a/crates/ui-egui/src/canvas/cursor_policy.rs b/crates/ui-egui/src/canvas/cursor_policy.rs
+index 8689a54e8..68654d215 100644
+--- a/crates/ui-egui/src/canvas/cursor_policy.rs
++++ b/crates/ui-egui/src/canvas/cursor_policy.rs
+@@ -62,6 +62,17 @@ pub(crate) fn click_tool_cursor(tool: Tool, precise: bool) -> Option<Cursor> {
+     }
+ }
+ 
++/// The mark at the centre of Quick Selection's ring with `mods` held: the options bar's own mode
++/// decides it (this fork's New / Add / Subtract bar, #11837), so ⇧ adds and ⌥ subtracts while a
++/// selection exists (#16822). Any other tool has none.
++pub(crate) fn quick_selection_badge(app: &PhotocraftApp, mods: Mods) -> Option<CursorBadge> {
++    if app.ui.tool != Tool::QuickSelection {
++        return None;
++    }
++    let bar = super::tool_feedback::bar_mode(app, Tool::QuickSelection);
++    super::tool_feedback::selection_op(Tool::QuickSelection, bar, mods, super::tool_feedback::has_selection(app)).badge()
++}
++
+ /// Object Selection's pointer (#12865): a crosshair centred on the hotspot with a small dotted
+ /// rectangle at its lower right, the same with ⇧, ⌥ or ⇧⌥ held (the keys still add, subtract and
+ /// intersect, but draw no + / − / ×). The options bar's own mode (`bar_badge`, #12853) keeps the
+diff --git a/crates/ui-egui/src/tools/brush_cursor.rs b/crates/ui-egui/src/tools/brush_cursor.rs
+index 709f8fed4..0bbae7545 100644
+--- a/crates/ui-egui/src/tools/brush_cursor.rs
++++ b/crates/ui-egui/src/tools/brush_cursor.rs
+@@ -143,13 +143,8 @@ pub(crate) fn cursor(app: &PhotocraftApp, cx: &ToolContext<'_>) -> Cursor {
+     }
+     let centre = crate::canvas::cursor_policy::brush_tip_centre(tool, option, prefs.show_crosshair_in_brush_tip);
+     let painting = crate::canvas::paint_tool::stroking(app).is_some();
+-    let badge = (tool == Tool::QuickSelection)
+-        .then(|| {
+-            let mods = crate::canvas::paint_tool::stroking(app).map_or(cx.mods, |s| s.live);
+-            let bar = crate::tool_feedback::bar_mode(app, tool);
+-            crate::tool_feedback::selection_op(tool, bar, mods, crate::tool_feedback::has_selection(app)).badge()
+-        })
+-        .flatten();
++    let held = crate::canvas::paint_tool::stroking(app).map_or(cx.mods, |s| s.live);
++    let badge = crate::canvas::cursor_policy::quick_selection_badge(app, held);
+     // The framework's Standard cursor is the tool's icon.
+     let icon = crate::icons::tool_icon(tool);
+     let brush = &app.session.tools.brush;
+```
+
+**What each hunk does.**
+
+1. `cursor_policy` gains `quick_selection_badge(app, mods)`: it returns `None` unless the tool is
+   Quick Selection, then takes the options bar's own mode (`bar_mode`, the fork's New / Add / Subtract
+   bar, #11837) and `has_selection`, and returns `selection_op(...).badge()`. This is upstream's name and
+   call shape with the fork's rule inside it.
+2. `brush_cursor` drops its inline seven-line block (the same computation) and calls that function with the
+   live modifiers `stroking(app).map_or(cx.mods, |s| s.live)`.
+
+**If this were reverted / How it is checked.** Reverting restores the duplicate: two places computing the
+same badge, which is what the round was told to remove. The values are identical - the same predicate, the
+same three arguments, the same `badge()` call - and the twelve `test(quick_selection)` trials pass
+(measured: 12 run, 12 passed).
+
 ## What is not proven here
 
 - Upstream's own commits are listed in `2026-11-30-merge-code-03-upstream-inventory.md`, not reproduced.

@@ -209,6 +209,19 @@ git -C <repo> diff -U0 <range-start> upstream/main -- <path>
 # then compare every '+' line with the merged file, minus the lines that also appear as '-'
 ```
 
+### The v1.4.9 follow-up
+
+| step | command | result |
+|---|---|---|
+| clippy | `cargo clippy -p photocraft-ui-egui --all-targets -- -D warnings` | exit 0 |
+| the badge's trials | `cargo nextest run -p photocraft-ui-egui -E 'test(quick_selection)' --test-threads 4` | 12 run, 12 passed, 5,242 skipped |
+| workspace suite | `cargo nextest run --workspace --no-fail-fast --test-threads 4` | 16,725 passed, 0 failed, 96 skipped, 2,223 s |
+| gates | `cargo xtask ci lint` | all 9 steps passed |
+| the upstream-line audit, after the change | 91 files upstream changed | 1 file (`Cargo.toml`, the 43 pins); the fork's own changes lost: 0 of 212 |
+
+The registered release bodies: `release-notes-v1.1.6.md` (14,427 B) in `craft-libs\target\`,
+`release-notes-v1.4.8.md` (20,669 B) and `release-notes-v1.4.9.md` (4,724 B) in `photocraft\target\`.
+
 ## What this does not prove
 
 - The suites prove the tree compiles and its tests pass on this machine (Windows, MSVC 14.52, Rust as
