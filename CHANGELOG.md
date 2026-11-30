@@ -3,6 +3,32 @@
 PhotoCraft's release history, newest first. Every release has full notes on GitHub; the last line of
 each entry links to them.
 
+## Version 1.4.8
+
+- **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main` at
+  `006b03388` (135 commits, 76 of them non-merge, over `71bc74229`, merged as `3cd1ffbb7`): 91 files,
+  +3,111 / -995 lines. Four files conflicted (`Cargo.toml`, `Cargo.lock`,
+  `crates/ui-egui/src/canvas/paint_tool.rs`, `crates/ui-egui/src/canvas/tools/retouch.rs`) and each keeps both
+  sides' work.
+- **Changed**: **the shared framework follows this round's `craft-libs`** - `storytold/craft-libs` at
+  `36ec57161`, this fork's merge of upstream's `f6aeb6b15` (61 commits), released as `v1.1.6`; all forty-one pins
+  move together (`338dbbc8d`), the lock is rewritten by `cargo fetch`, and the `[patch.crates-io]` table takes
+  upstream's egui revision `14c39fed1`.
+- **Changed**: **the Paint Bucket fills on its release** (#17744) - `PaintState` carries upstream's `bucket`
+  beside the fork's Quick Selection `drag`, the press stores the point and the release runs the fill at that
+  point; a cancelled press clears it (repair `dd7241826`).
+- **Changed**: **Object Selection gets its own cursor** (#12865) - `object_selection_cursor` and its rings arrive
+  with the `CursorBadge` import the merged file was missing; the badge match narrows to `Tool::Sam3Select`, and
+  the fork's Quick Selection badge stays where the fork put it, in `brush_cursor.rs`.
+- **Fixed**: **the Eraser keeps Pressure for Size and Pressure for Opacity across Reset Tool** (#17700).
+- **Changed**: **the fork's tools stay reachable** - `Sam3Select` and `LamaCleaner` keep their toolbar slots and
+  `sam3_select_cmds` is still exported.
+- **Measured:** `cargo xtask ci lint` passes all 9 steps (fmt, egui-fork, clippy, layers, panel-commands,
+  test-binaries, scorecard, wasm, i18n); parity and the panic hunt exit 0; the workspace **16,725 passed /
+  0 failed / 96 skipped** in 1,548 s, one GPU trial passing on its second attempt
+  (`canvas::gpu_canvas::edge_gpu_tests`). The release executables are rebuilt from this tree.
+- See [Release Notes v1.4.8](https://github.com/ussoewwin/photocraft/releases/tag/v1.4.8) for details.
+
 ## Version 1.4.7
 
 - **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main` at
