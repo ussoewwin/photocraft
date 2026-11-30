@@ -278,7 +278,7 @@ Delete scratch files and every build cache — the test binaries are not artefac
 
 ### When disk is tight
 
-First delete the "to delete" items above — including `target\debug` on both sides. That is where the tens of gigabytes are. If that is still not enough, **ask the owner whether `target\release` may be deleted**. The exe is the artefact, so never delete it on your own judgement.
+First delete the "to delete" items above — including `target\debug` on both sides. That is where the tens of gigabytes are. If that is still not enough, **ask whether `target\release` may be deleted**. The exe is the artefact, so never delete it on your own judgement.
 
 ```powershell
 # measure what takes how much

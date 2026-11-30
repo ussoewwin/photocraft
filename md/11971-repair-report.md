@@ -227,7 +227,7 @@ it may not survive a power loss or crash: アクセスが拒否されました�
 
 ### 12.2 `photocraft-automation::rpc::tests::render_to_file_and_base64`
 It cannot be fixed by a code change (`%TEMP%` durability check gives `os error 5`).
-Options: (a) the test tolerates a durability-check failure, (b) fix the execution environment. **Both change what the test means, so the owner's decision is needed**.
+Options: (a) the test tolerates a durability-check failure, (b) fix the execution environment. **Both change what the test means, so the decision is the caller's to make**.
 
 ### 12.3 Checking the remaining work
 - `cargo test --lib -- layer_transfer` all green — **done** (2026-11-18 addendum session. 32/0, §13)
@@ -292,7 +292,7 @@ Because `cargo test` **stops at the first failing target**, the measurement in �
 - The one remaining case in #11971: **none** (32/32 green, pushed, PR is MERGEABLE)
 - `cargo xtask layers`: not run (the diff is only one ui-egui test file)
 - Updating the PR body: not done (the current body needs checking)
-- The one automation case / the existing failures in ui-egui and engine / the Windows clippy dead code: outside the scope of #11971. The only decision pending from §12.2 is the one automation case (it cannot be fixed in code. The two choices `(a) the test tolerates a durability-check failure` / `(b) fix the execution environment` change what the test means, so the owner's decision is needed).
+- The one automation case / the existing failures in ui-egui and engine / the Windows clippy dead code: outside the scope of #11971. The only decision pending from §12.2 is the one automation case (it cannot be fixed in code. The two choices `(a) the test tolerates a durability-check failure` / `(b) fix the execution environment` change what the test means, so the decision is the caller's to make).
 - The plan document `md/essential-integration-plan-15449.md` is managed by another AI and therefore **not edited**. Material for updating it is recorded in §11 of `md/handover-2026-11-18.md`.
 
 

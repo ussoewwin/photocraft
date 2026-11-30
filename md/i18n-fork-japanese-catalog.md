@@ -63,7 +63,7 @@ plain row had to keep the word the submenu needs.
 
 Three separate reasons, all of which had to be removed:
 
-1. The Japanese rows lived in `storytold/craft-i18n`, a repository the fork's owner has no write
+1. The Japanese rows lived in `storytold/craft-i18n`, a repository the fork has no write
    access to. Anything edited in a local copy of it was a local scratch file.
 2. `crates/ui-egui/build.rs` had exactly one input for catalogs: the checkout named by
    `CRAFT_I18N_DIR`. With it unset the generated table was empty and the interface was English only;

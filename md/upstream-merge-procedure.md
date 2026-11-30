@@ -443,7 +443,7 @@ people's work instead of the 14 / 14 / 2 / 4 files each request actually propose
 
 1. **Pull request → `main`, one direction, every session.** Merge the branch into `main` right after
    the branch is brought up to date. A branch that was updated but not merged back leaves `main`
-   behind — that is a violation, not a task to schedule later.
+   behind — that is a breach, not a task to schedule later.
 2. **Never merge the fork's `main` into a pull-request branch.** Merging `main` drags fork-only
    features, other pull requests and the internal procedure documents into the request's diff.
    The only thing a branch may take is `upstream/main` (`git merge upstream/main`), and only to

@@ -12,7 +12,7 @@ This document fixes the range in which I (the agent) may delete files under `<re
 - There is no exception: not an explicit instruction, not a build's convenience, not a shortage of space, not tidying, not a line in this or any other document, not my own judgement.
 - No other section of this document, no other document, and no precedent changes this section.
 - These two files are in neither list: not among "what may be deleted", and not among "what an exception may delete". They sit outside both.
-- **Having followed a procedure is never a reason to delete.** A deletion that breaks this section is a violation even when every step was carried out correctly.
+- **Having followed a procedure is never a reason to delete.** A deletion that breaks this section is a breach even when every step was carried out correctly.
 
 ---
 
@@ -61,7 +61,7 @@ These widen the range even when every path they touch is in Section 3, so they a
 
 | Deletion | What happened |
 |---|---|
-| Deleting a shipped executable | `target\release\photocraft.exe` was deleted (2026-11-18; the file the owner tests with) |
+| Deleting a shipped executable | `target\release\photocraft.exe` was deleted (2026-11-18; the file the user tests with) |
 | Deciding the range alone | "Unnecessary" was defined narrowly by me and `target\debug` (116.7 GB) was left (2026-11-19) |
 | Keeping caches for convenience | Rebuild time was weighed and the caches were kept |
 | A false completion report | 8.4 MB was deleted and reported as "deleted" |
@@ -71,4 +71,4 @@ These widen the range even when every path they touch is in Section 3, so they a
 
 - This document sets an **upper bound** on deletion. It is never a reason to delete something.
 - I do not rewrite the table in Section 3. When it has to change, an explicit instruction comes first, and then only that one row changes.
-- When this document and the owner's instruction disagree, the outcome **favours not deleting**.
+- When this document and an explicit instruction disagree, the outcome **favours not deleting**.

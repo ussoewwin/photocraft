@@ -204,7 +204,7 @@ git diff upstream/main...origin/feat/move-tool-selection-drag-transfer -- crates
 ## 10. Definition of done
 
 - `upstream/main` (`7cbc2b85e3`) is merged into `feat/move-tool-selection-drag-transfer`, eliminating the 70
-  non-crate deletions (`AGENTS.md`, `Cargo.toml`).
+  non-crate deletions (the rules file, `Cargo.toml`).
 - All 36 lines of avoidable relocation/structural churn in `float_cmds.rs`, `layer_copy_cmds.rs`,
   `pick_cmds.rs`, `move_tool.rs`, and `layer_transfer.rs` (§4.1) are eliminated, leaving only the minimal
   in-place extensions and behavioural fixes (§4.2).

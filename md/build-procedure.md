@@ -27,7 +27,7 @@ Two invariants govern everything:
 | `<drive>:\pf_target\release` (a data drive, never the system drive) | the procedure in this document, via `CARGO_TARGET_DIR` | Isolated release builds and the CLI deliverable |
 
 They are **independent caches**. A perfect build in one does not update the other. The
-2026-11-12 incident: `pf_target` was rebuilt at 0.23.1 while the launcher's
+2026-11-12 event: `pf_target` was rebuilt at 0.23.1 while the launcher's
 `target\release\photocraft.exe` was still a 2026-11-11 build reporting **FileVersion
 0.22.0** — measured, not guessed, via `(Get-Item <exe>).VersionInfo.FileVersion`. Before
 building, decide which location must change, and say so.
@@ -35,7 +35,7 @@ building, decide which location must change, and say so.
 Before either build, `main` must carry the content of every open pull request — see the
 "Iron rule" in `upstream-merge-procedure.md`. The daily exe is built from `main`, so a pull
 request that exists only on its own branch is missing from the app the user runs; that is the
-2026-11-12 font incident, not a build detail. The same rule keeps each open branch pure: it
+2026-11-12 font failure, not a build detail. The same rule keeps each open branch pure: it
 carries only its own changes, and the fork's internal documents stay on `main`. The end of a
 build session reports, one line per open branch, the branch's upstream-diff file count and that
 its content is contained in `main`.
@@ -188,7 +188,7 @@ Get-Item <exe> | Select-Object Name, Length, LastWriteTime
 #     Reference for a catalog+fonts desktop build: photocraft.exe, 169,659,392 B (161.8 MB).
 #     A catalog-less build of the same tree measured 110.9 MB — the size itself is a first signal.
 
-# (c) The exe metadata reports the expected version (the 0.22.0 incident detector).
+# (c) The exe metadata reports the expected version (the 0.22.0 failure detector).
 (Get-Item <exe>).VersionInfo.FileVersion      # expected: 0.23.1 on this tree
 
 # (d) The CLI reports its version (GUI executables are never launched as a check).
@@ -243,9 +243,9 @@ launches from**. Rebuild per §5.1 and re-run the gates.
 
 ---
 
-## 7. Incident catalog — what actually went wrong, and the rule each incident wrote
+## 7. Failure catalog — what actually went wrong, and the rule each failure wrote
 
-| Incident | What happened | The rule |
+| Failure | What happened | The rule |
 |---|---|---|
 | "The version is still 0.22" | The user's launcher exe (`target\release`) was a 2026-11-11 build with `FileVersion 0.22.0`; a fresh 0.23.1 build landed in `pf_target`, which the launcher never reads. | Identify the exe the user actually launches **before** building; build into that location when refreshing it, then verify gate (c). |
 | The whole interface turned English | The launcher-location rebuild was done without `CRAFT_I18N_DIR`, silently replacing a catalog-embedded exe with an English-only one. The manual even documented the behavior ("§2.5: unset = English only") and the rebuild was still made that way. | An exe the user launches is only ever replaced by a build that passes gates (e) and (f). Knowing the trap and walking into it anyway is the same crime as not knowing. |
