@@ -106,7 +106,8 @@ pub fn parse_prefs_json(s: &str) -> std::result::Result<(SavedPrefs, Vec<Invalid
 /// [`parse_prefs_json`] as the settings store's legacy import calls it
 /// (`craft::settings::LegacyFile::parse`): the file's bytes in, the values reset as the store's
 /// section errors out.
-pub fn parse_legacy_prefs(bytes: &[u8]) -> std::result::Result<(SavedPrefs, Vec<craft::settings::SectionError>), String> {
+pub fn parse_legacy_prefs(files: &[craft::settings::migrate::LegacyInput<'_>]) -> std::result::Result<(SavedPrefs, Vec<craft::settings::SectionError>), String> {
+    let [Ok(Some(bytes))] = files else { return Err("missing or unreadable legacy preferences".into()) };
     let text = std::str::from_utf8(bytes).map_err(|e| format!("preferences: {e}"))?;
     let (saved, invalid) = parse_prefs_json(text)?;
     Ok((saved, invalid.iter().map(reset_value).collect()))
@@ -121,7 +122,7 @@ pub const LEGACY_PREFS_FILE: &str = "preferences.json";
 #[cfg(not(target_arch = "wasm32"))]
 pub fn store_options(dir: Option<&std::path::Path>) -> craft::settings::OpenOptions<SavedPrefs> {
     let location = dir.map_or(craft::settings::Location::Memory, |dir| craft::settings::Location::Dir(dir.to_path_buf()));
-    let legacy = dir.map(|dir| craft::settings::LegacyFile { path: dir.join(LEGACY_PREFS_FILE), parse: parse_legacy_prefs }).into_iter().collect();
+    let legacy = dir.map(|dir| craft::settings::LegacyFile { paths: vec![dir.join(LEGACY_PREFS_FILE)], parse: parse_legacy_prefs }).into_iter().collect();
     craft::settings::OpenOptions::new(location).legacy(legacy)
 }
 
