@@ -1218,6 +1218,7 @@ fn tile_all_vertically_shows_every_document_in_its_own_pane() {
             assert!(cells[0].1.max.y <= cells[1].1.min.y, "{layout}: stacked, {:?}", cells);
         }
     }
+}
 
 /// #18368: the Crop frame belongs to the active document. Another document on screen beside it (a floating window, a
 /// tiled pane) shows none, so a drag on it where the active frame's corner would land leaves the frame alone; the same
