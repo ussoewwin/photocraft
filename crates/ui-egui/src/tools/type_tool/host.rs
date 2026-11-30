@@ -3,7 +3,7 @@
 use std::ops::Range;
 
 use craft::behavior::kurbo::Point;
-use craft::text::ui::editor::{CaretLine, EditKind, HostLine, HostRun, StyleKey, TextEditorHost, TextSelection};
+use craft::text::ui::editor::{CaretAffinity, CaretLine, EditKind, HostLine, HostRun, StyleKey, TextEditorHost, TextReplacement, TextSelection};
 use photocraft_doc::LayerId;
 use photocraft_text::warp::{Placement, Warp};
 
@@ -63,27 +63,33 @@ impl TextEditorHost for LayerHost<'_> {
         self.app.session.active().and_then(|st| text_layer(&st.doc, self.layer)).map_or("", |t| t.text.as_str())
     }
 
-    fn replace(&mut self, range: Range<usize>, text: &str, kind: EditKind) -> Option<usize> {
+    fn replace(&mut self, range: Range<usize>, text: &str, kind: EditKind) -> Option<TextReplacement> {
         // A free transform in progress commits before the text changes under it.
         crate::type_transform::finish(self.app);
         // The engine inserts the whole text, its line breaks as `\n`.
-        insertion_style::replace(self.app, range.start, range.end, text, kind).then(|| insertion_style::stored_chars(text))
+        let stored = insertion_style::stored_chars(text);
+        insertion_style::replace(self.app, range.start, range.end, text, kind).then(|| {
+            let end = range.start + stored;
+            TextReplacement::new(range.start..end, TextSelection::caret_at(end))
+        })
     }
 
     fn hit(&mut self, at: Point) -> (usize, usize) {
         hit_at(self.app, self.layer, at.x, at.y)
     }
 
-    fn caret(&mut self, offset: usize, line: Option<usize>) -> Option<CaretLine> {
+    fn caret(&mut self, offset: usize, affinity: CaretAffinity) -> Option<CaretLine> {
         let g = self.laid_out()?;
         let byte = byte_of(&g.text, offset);
         let (x, top, bot) = if g.l.lines.is_empty() {
             (0.0, -(12.0 * g.l.px_per_pt.max(1.0)), 3.0)
-        } else if let Some(ln) = line.and_then(|i| g.l.lines.get(i)).filter(|ln| byte == ln.range.end) {
-            // At a soft wrap the offset ends this line and starts the next: the caller named this one.
-            (ln.x1, ln.baseline - ln.ascent, ln.baseline + ln.descent)
         } else {
-            g.l.caret(byte)
+            // A soft wrap ends one line and starts the next; the affinity names the one that draws the caret.
+            let named = match affinity {
+                CaretAffinity::Upstream => g.l.lines.iter().rfind(|ln| byte == ln.range.end),
+                _ => g.l.lines.iter().find(|ln| byte == ln.range.start && byte > 0),
+            };
+            named.map_or_else(|| g.l.caret(byte), |ln| (ln.x1, ln.baseline - ln.ascent, ln.baseline + ln.descent))
         };
         Some(CaretLine::new(g.at(x, top), g.at(x, bot)))
     }
@@ -191,16 +197,17 @@ impl TextEditorHost for LayerHost<'_> {
         g.l.lines.get(line).map_or(0..0, |ln| line_chars(&g.text, &ln.range).1)
     }
 
-    fn line_step(&mut self, offset: usize, lines: i32) -> usize {
-        let Some((l, _, text)) = layout(self.app, self.layer) else { return offset };
+    fn line_step(&mut self, offset: usize, affinity: CaretAffinity, lines: i32) -> (usize, CaretAffinity) {
+        let Some((l, _, text)) = layout(self.app, self.layer) else { return (offset, affinity) };
         // The position along the line stays that of the start offset over every step.
         let x = l.caret(byte_of(&text, offset)).0;
-        (0..lines.unsigned_abs()).fold(offset, |at, _| photocraft_text::line_step(&l, &text, at, x, lines.signum()))
+        let at = (0..lines.unsigned_abs()).fold(offset, |at, _| photocraft_text::line_step(&l, &text, at, x, lines.signum()));
+        (at, CaretAffinity::Downstream)
     }
 
-    fn line_edge(&mut self, offset: usize, end: bool) -> usize {
-        let Some((l, _, text)) = layout(self.app, self.layer) else { return offset };
-        photocraft_text::line_edge(&l, &text, offset, end)
+    fn line_edge(&mut self, offset: usize, affinity: CaretAffinity, end: bool) -> (usize, CaretAffinity) {
+        let Some((l, _, text)) = layout(self.app, self.layer) else { return (offset, affinity) };
+        (photocraft_text::line_edge(&l, &text, offset, end), CaretAffinity::Downstream)
     }
 
     fn vertical(&self) -> bool {

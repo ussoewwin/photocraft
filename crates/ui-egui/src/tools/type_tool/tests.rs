@@ -385,6 +385,6 @@ fn a_crlf_paste_counts_and_places_the_caret_as_stored() {
     let added = LayerHost::new(&mut app, layer).replace(0..0, "A\r\nB\rC", craft::text::ui::editor::EditKind::Pasted);
     // A new layer holds its placeholder after the insertion point.
     assert!(layer_text(&app).starts_with("A\nB\nC"), "{:?}", layer_text(&app));
-    assert_eq!(added, Some(5), "five characters were stored");
+    assert_eq!(added.map(|r| r.range.end - r.range.start), Some(5), "five characters were stored");
     assert_eq!(app.ui.text_edit.as_ref().expect("editing").caret, 5, "the caret ends after the C");
 }
