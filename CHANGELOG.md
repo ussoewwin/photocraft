@@ -3,6 +3,18 @@
 PhotoCraft's release history, newest first. Every release has full notes on GitHub; the last line of
 each entry links to them.
 
+## Version 1.4.9
+
+- **Changed**: **the Quick Selection badge now has one implementation** - `storytold/photocraft` added
+  `quick_selection_badge` in the merged range (`#16822`); the fork had been computing the same mark inline
+  in `brush_cursor.rs`. The duplicate is gone: `cursor_policy::quick_selection_badge` holds the fork's rule
+  (the options bar's New / Add / Subtract mode, `#11837`, and the live modifiers) under upstream's name and
+  call shape.
+- **Measured**: `cargo clippy -p photocraft-ui-egui --all-targets -- -D warnings` exit 0; the twelve
+  `test(quick_selection)` trials pass; the workspace suite **16,725 passed / 0 failed / 96 skipped** in
+  2,223 s; `cargo xtask ci lint` passes all 9 steps.
+- See [Release Notes v1.4.9](https://github.com/ussoewwin/photocraft/releases/tag/v1.4.9) for details.
+
 ## Version 1.4.8
 
 - **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main` at
