@@ -90,14 +90,17 @@ fn reset_tool(app: &mut PhotocraftApp, tool: Tool) {
         // The session brush is the options bar's tool's: make sure it is `tool`'s before resetting.
         crate::paint_mouse::sync_tool_brush(app);
         app.ui.tool_brushes.retain(|(t, _)| *t != tool);
-        // The Eraser's Reset Tool resets the tip but keeps Pressure for Size and Pressure for
-        // Opacity as they were (#17700).
+        // Reset the tip but keep Pressure for Size and Pressure for Opacity for the Eraser
+        // (#17700) and Art History Brush (#18335). Background Eraser keeps only Size (#18058).
         let brush = &app.session.tools.brush;
-        let pressure = (tool == Tool::Eraser).then_some((brush.pressure_size, brush.pressure_opacity));
+        let keep_opacity = matches!(tool, Tool::Eraser | Tool::ArtHistoryBrush);
+        let size = (keep_opacity || tool == Tool::BackgroundEraser).then_some(brush.pressure_size);
+        let opacity = keep_opacity.then_some(brush.pressure_opacity);
         reset_session_brush(app);
-        if let Some((size, opacity)) = pressure {
-            app.session.tools.brush.pressure_size = size;
-            app.session.tools.brush.pressure_opacity = opacity;
+        if size.is_some() || opacity.is_some() {
+            let brush = &mut app.session.tools.brush;
+            brush.pressure_size = size.unwrap_or(brush.pressure_size);
+            brush.pressure_opacity = opacity.unwrap_or(brush.pressure_opacity);
             app.session.tools.brush_changed();
         }
     }
@@ -221,7 +224,7 @@ pub fn option_keys(tool: Tool) -> &'static [&'static str] {
         Tool::SingleRowMarquee | Tool::SingleColumnMarquee => reset!(feather),
         Tool::Lasso | Tool::PolygonLasso => reset!(feather, anti_alias),
         Tool::MagneticLasso => reset!(feather, anti_alias, magnetic),
-        Tool::MagicWand => reset!(tolerance, anti_alias, contiguous),
+        Tool::MagicWand => reset!(tolerance, anti_alias, contiguous, magic_wand_sample_size),
         Tool::QuickSelection => reset!(enhance_edge, quick_selection_mode),
         Tool::ObjectSelection => reset!(enhance_edge, object_finder, object_subtract, object_finder_mode, object_hard_edge),
         Tool::Sam3Select => reset!(sam3_prompt, sam3_threshold, sam3_refine, sam3_individual),
@@ -485,3 +488,11 @@ mod patch_sample_all_default_tests;
 #[cfg(test)]
 #[path = "eraser_reset_keeps_pressure_tests.rs"]
 mod eraser_reset_keeps_pressure_tests;
+
+#[cfg(test)]
+#[path = "art_history_reset_keeps_pressure_tests.rs"]
+mod art_history_reset_keeps_pressure_tests;
+
+#[cfg(test)]
+#[path = "bg_eraser_reset_pressure_tests.rs"]
+mod bg_eraser_reset_pressure_tests;

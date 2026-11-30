@@ -412,7 +412,10 @@ impl CanvasTool for MoveRun<'_> {
         let at = space.view.to_doc(pointer.pos);
         match run.kind {
             Kind::Marquee => {
-                self.scope.with_app(|app| crate::move_box::drag_to(app, [at.x, at.y]));
+                self.scope.with_app(|app| {
+                    crate::move_box::drag_to(app, [at.x, at.y]);
+                    crate::move_box::readout(app, cx);
+                });
             }
             Kind::Refused => {
                 self.scope.with_app(|app| {
