@@ -86,3 +86,20 @@ Get-FileHash D:\USERFILES\GitHub\photocraft\target\release\photocraft.exe -Algor
 The products' hashes after cleanup: `photocraft.exe` `C03688615803C069`, `photocraft.pdb` `5D30B69E73E9CD2F`,
 `photocraft-cli.exe` `F6B7EA1713D8736C`, `photocraft_cli.pdb` `B9C986D6D98978A8`; all four equal the backup
 taken before the cleanup.
+
+## Follow-up release: v1.5.1 and craft-libs v1.1.8 (the same day)
+
+The round's first cut left one trial red: `lifecycle_tests::queued_input_is_withdrawn_only_when_the_active_
+document_changes`. The cause was upstream's, not the fork's: `injected::withdraw` marked the lane, and
+`retarget` cleared the mark before judging it, so a lane whose only waiting step was a key counted as nothing
+stale. No reply reached the `AfterInput` waiter and the key stayed in flight. `1a5af8fc097` makes the
+withdrawal drop the steps that type into the focus (`Step::types`); a focus move still leaves a key in the
+input, and a label-addressed click still survives a withdrawal.
+
+| measured | craft-libs | photocraft |
+|---|---|---|
+| the fix | `1a5af8fc097` (3 files, +59 / -28) | pin `1a5af8fc097` in 42 `Cargo.toml` lines and 192 lock entries |
+| suites | ui-contract + automation **836 passed / 0 failed** | workspace suite **17,038 passed / 0 failed / 96 skipped** (1,519.445 s) |
+| release | `v1.1.8`, tag object `d8ab284facf` on `36796837ad8`, body 1,487 B | `v1.5.1`, tag object `6a5fcd839` on `ff9e1e416`, body 1,015 B |
+
+Both bodies were read back from the published release and compared with the local note: identical, draft false.
