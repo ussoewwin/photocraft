@@ -3,7 +3,7 @@
 PhotoCraft's release history, newest first. Every release has full notes on GitHub; the last line of
 each entry links to them.
 
-## Version 1.4.10
+## Version 1.5.0
 
 - **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main` at
   `1553cd3c9` (315 commits, 160 of them non-merge, over `006b03388`, merged as `9c4bb7238`): 237 files,
@@ -17,7 +17,7 @@ each entry links to them.
 - **Measured**: `cargo xtask ci lint` passes all 9 steps; the workspace suite **17,025 passed / 1 failed /
   96 skipped** (the one failure, `lifecycle_tests::queued_input_is_withdrawn_only_when_the_active_document_changes`,
   is upstream's own `ui.key` path, measured against byte-identical upstream files).
-- See [Release Notes v1.4.10](https://github.com/ussoewwin/photocraft/releases/tag/v1.4.10) for details.
+- See [Release Notes v1.5.0](https://github.com/ussoewwin/photocraft/releases/tag/v1.5.0) for details.
 
 ## Version 1.4.9
 
