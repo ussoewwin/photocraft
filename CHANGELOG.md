@@ -3,6 +3,27 @@
 PhotoCraft's release history, newest first. Every release has full notes on GitHub; the last line of
 each entry links to them.
 
+## Version 1.5.2
+
+- **Changed**: **upstream main at 2026-12-01 is merged.** 135 commits, 122 files, +8,784 / -554, 84 issues named:
+  Layer Edges drawn inside each targeted layer with snapping kept inside fractional bounds and thin outlines kept
+  at low zoom, Smart Objects' Edit Contents opening the top-most selected object (#18464), the New Document glyph
+  preset cards (#18413), Fill scripts that clear a tile at a pixel no longer using up the layer limit, and the
+  panic hunt split out with Linux Rayon pools capped (#18439).
+- **Fixed**: **five merge stops resolved by hand.** The settings store's `LegacyFile` takes one slot per path
+  (`&[LegacyInput]`), so `parse_legacy_prefs` keeps that signature and `parse_legacy_slots` becomes the delegating
+  alias: the store has one parse and the exported name still works. The canvas cancel on a host change takes
+  upstream's form, and the caret at a soft wrap takes upstream's upstream-affinity reading in four hunks and its
+  trial.
+- **Changed**: **the framework pin is `0b064039`, the revision upstream's own manifest pins.** Craft-libs main has
+  moved 245 commits past it, and against that main eight canvas drag trials fail at upstream's own tip as well as
+  here: six queued pointer moves reach the tool as two, then the first one's position again. The application ships
+  the revision upstream tests, and craft-libs v1.1.9 carries the newer work for the round that adopts it.
+- **Measured**: the aggregate suite **17,007 passed / 0 failed / 103 skipped** (1,276.114 s); the three binaries the
+  aggregate run could not finish, run on their own, **5,625 passed / 0 failed / 12 skipped**; `cargo xtask ci`'s
+  fmt, egui-fork, clippy, layers, panel-commands, test-binaries and scorecard **ok**.
+- See [Release Notes v1.5.2](https://github.com/ussoewwin/photocraft/releases/tag/v1.5.2) for details.
+
 ## Version 1.5.1
 
 - **Fixed**: **a queued control input is answered when the document changes.** The framework pin moves to
