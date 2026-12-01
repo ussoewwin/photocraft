@@ -115,6 +115,14 @@ pub fn parse_legacy_prefs(
     Ok((saved, invalid.iter().map(reset_value).collect()))
 }
 
+/// [`parse_legacy_prefs`] under the name the store's older slots read used, kept for the callers that
+/// still name it: the two take the same slots, so one import has one parse.
+pub fn parse_legacy_slots(
+    reads: &[craft::settings::migrate::LegacyInput<'_>],
+) -> std::result::Result<(SavedPrefs, Vec<craft::settings::SectionError>), String> {
+    parse_legacy_prefs(reads)
+}
+
 /// The file the preferences lived in before `config.toml`, in the same folder. The settings store imports it while
 /// there is no `config.toml` and never writes or removes it, so an older build still finds it.
 pub const LEGACY_PREFS_FILE: &str = "preferences.json";

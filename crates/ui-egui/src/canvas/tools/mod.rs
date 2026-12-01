@@ -799,8 +799,9 @@ pub(crate) fn tool_changed(app: &mut PhotocraftApp, ctx: &egui::Context, host: C
     let mut tools = std::mem::take(&mut app.canvas_tools);
     let id = host.canvas_id();
     let primary = host.is_primary(app);
-    let _ = with_rig(app, ctx, host, &mut tools, primary, BodyShown::default(), |selected, tool_host| {
-        tool_host.cancel(ctx, id, selected, CancelReason::HostChanged)
+    with_rig(app, ctx, host, &mut tools, primary, BodyShown::default(), |selected, tool_host| {
+        // A cancel asks for nothing the app acts on: no PhotoCraft tool opens a link when its gesture is cancelled.
+        let _ = tool_host.cancel(ctx, id, selected, CancelReason::HostChanged);
     });
     app.canvas_tools = tools;
 }
