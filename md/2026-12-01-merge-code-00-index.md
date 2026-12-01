@@ -19,9 +19,13 @@ commits are listed in full in document 03, and upstream is quoted only where it 
 | repository | tag | tag object | tag commit | body | page |
 |---|---|---|---|---|---|
 | craft-libs | `v1.1.7` | `7f5a45e62da` | `e4973ded6d5` | 1,237 B | https://github.com/ussoewwin/craft-libs/releases/tag/v1.1.7 |
-| photocraft | `v1.4.10` | `9325ba798` | `fbe98250c` | 2,207 B | https://github.com/ussoewwin/photocraft/releases/tag/v1.4.10 |
+| photocraft | `v1.5.0` | `a0d8cccaf` | `bb3b0d184` | 2,177 B | https://github.com/ussoewwin/photocraft/releases/tag/v1.5.0 |
 
 Both bodies were read back from the published release and compared with the local note: identical.
+
+The first cut of this round was numbered `v1.4.10` in error: the release after v1.4.9 is v1.5.0. That tag
+and its release were withdrawn on the same day, and the round was re-cut as `v1.5.0` on the same commit
+content plus the changelog wording.
 
 | measured | craft-libs | photocraft |
 |---|---|---|
