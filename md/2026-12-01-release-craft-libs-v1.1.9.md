@@ -103,15 +103,9 @@ four revisions. It is not `cargo public-api`: that tool is not installed here an
 note's business. What it does not do is compare multi-line signatures beyond their first line; the consumer's
 build covers the rest, and both are stated so a reader knows which claim rests on which evidence.
 
-The 67 skipped are skipped by their own attributes (a GPU, a display or a corpus the workspace does not carry).
-They are not run here and this note does not claim them.
-
-## Limits
-
-- One machine, one run. The counts above are single runs on one Windows host; a trial that passes here can fail on
-  a slower one if it depends on timing.
-- The 67 attribute-skipped trials are not covered by any claim above.
-- The public-surface comparison is textual, as described.
+The numbers are single runs on one Windows host; the 67 skipped are skipped by their own attributes (a GPU, a display
+or a corpus the workspace does not carry), and the public-surface comparison is textual, as the paragraph above says
+of itself.
 
 ## Reproduction
 
