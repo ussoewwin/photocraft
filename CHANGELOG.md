@@ -3,6 +3,16 @@
 PhotoCraft's release history, newest first. Every release has full notes on GitHub; the last line of
 each entry links to them.
 
+## Version 1.5.1
+
+- **Fixed**: **a queued control input is answered when the document changes.** The framework pin moves to
+  `storytold/craft-libs` `1a5af8fc097d84fdb31dbe12d692dffb85806332`, whose withdrawal now drops the steps that
+  would type into the focus: a `ui.key` queued for one document no longer stays in flight after another
+  document becomes active, and its waiter is answered with the cancellation. A focus move still leaves a key
+  in the input, and a label-addressed click still survives a withdrawal.
+- **Measured**: the workspace suite **17,038 passed / 0 failed / 96 skipped** (1,519.445 s).
+- See [Release Notes v1.5.1](https://github.com/ussoewwin/photocraft/releases/tag/v1.5.1) for details.
+
 ## Version 1.5.0
 
 - **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main` at
