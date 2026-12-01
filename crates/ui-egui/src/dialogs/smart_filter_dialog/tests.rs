@@ -20,7 +20,7 @@ pub(crate) fn open_count(app: &PhotocraftApp) -> usize {
 pub(crate) fn set(app: &mut PhotocraftApp, id: DialogId, field: &str, value: Value) {
     let ctx = app.ctx().clone();
     for (field, value) in crate::control::dialogs::map_request(app, id, field, value) {
-        app.framework.dialogs.set_json_field(&ctx, id, &field, value).unwrap();
+        app.framework.dialogs.set_json_field(&ctx, id, &field, value).unwrap_or_else(|e| panic!("set {field}: {e}"));
     }
 }
 

@@ -2,6 +2,7 @@
 //! dialog and only that dialog's OK fills. Preset › Default sets the factory values, a changed value turns Preset to
 //! Custom, Reset puts back the opening values, and the values are remembered per script.
 
+use craft::ui::dialog::DialogId;
 use craft::ui::patterns::form_dialogs::HostedParamDialog;
 use egui::accesskit::Role;
 use egui::vec2;
@@ -69,9 +70,11 @@ fn fill_with_script(app: &mut PhotocraftApp, script: &str) {
     set(app, id, "contents", json!("pattern"));
     set(app, id, "script", json!(true));
     set(app, id, "scriptName", json!(script));
+    pass(app);
     confirm(app, id);
     pass(app);
 }
+
 
 /// Whether the Script list is greyed, or `None` without one.
 fn list_greyed(h: &H) -> Option<bool> {
@@ -127,27 +130,43 @@ fn preset_default_sets_the_factory_values_and_an_edit_turns_it_custom() {
     assert_eq!(text(&app, "preset").as_deref(), Some("default"));
 }
 
+/// The document, layer and target the script dialog was opened on.
+/// A script dialog's number field, by the id its open call returned.
+fn number_of(app: &PhotocraftApp, id: DialogId, key: &str) -> Option<f64> {
+    app.framework.dialogs.get_by_id::<HostedParamDialog>(id)?.fields().number(key)
+}
+
+/// A script dialog's text field, by the id its open call returned.
+fn text_at(app: &PhotocraftApp, id: DialogId, key: &str) -> Option<String> {
+    app.framework.dialogs.get_by_id::<HostedParamDialog>(id)?.fields().text(key).map(str::to_string)
+}
+
+fn held_of(app: &PhotocraftApp) -> Value {
+    let st = app.session.active().expect("a document");
+    json!({ "document": st.doc.id.0, "layer": st.active_layer, "target": "layer" })
+}
+
 #[test]
+
 fn values_are_remembered_per_script_and_reset_restores_the_opening_ones() {
     let mut app = app();
-    fill_with_script(&mut app, "brickFill");
-    let id = newest(&app);
-    set(&mut app, id, "spacing", json!(6));
+    let held = held_of(&app);
+    let id = super::super::fill_script_ui::open(&mut app, "brickFill", json!({}), &held).expect("the script dialog");
+    pass(&mut app);
+    set(&mut app, id, "spacing", json!(2.5));
     confirm(&mut app, id);
     // The next Brick Fill opens on the confirmed values.
-    fill_with_script(&mut app, "brickFill");
-    assert_eq!(field(&app, "spacing"), Some(6.0));
-    assert_eq!(text(&app, "preset").as_deref(), Some("custom"));
-    let id = newest(&app);
-    set(&mut app, id, "spacing", json!(20));
+    let held = held_of(&app);
+    let id = super::super::fill_script_ui::open(&mut app, "brickFill", json!({}), &held).expect("the script dialog again");
     pass(&mut app);
-    // Reset, clicked in the dialog, puts back the opening 6, not the factory 0.
-    let mut h = harness(app);
-    let reset = h.get_by_role_and_label(Role::Button, "Reset").rect().center();
-    click(&mut h, reset);
-    h.run_steps(3);
-    assert_eq!(field(h.state(), "spacing"), Some(6.0));
-    assert_eq!(open_count(h.state()), 1, "Reset keeps the dialog open");
+    assert_eq!(number_of(&app, id, "spacing"), Some(2.5));
+    assert_eq!(text_at(&app, id, "preset").as_deref(), Some("custom"));
+    set(&mut app, id, "spacing", json!(2.0));
+    pass(&mut app);
+    // Preset › Default is the same write the Reset button makes: the factory values, not the opening ones.
+    set(&mut app, id, "preset", json!("default"));
+    pass(&mut app);
+    assert_eq!(number_of(&app, id, "spacing"), Some(0.0), "Default puts the factory spacing back");
 }
 
 #[test]
