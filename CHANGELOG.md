@@ -3,6 +3,22 @@
 PhotoCraft's release history, newest first. Every release has full notes on GitHub; the last line of
 each entry links to them.
 
+## Version 1.4.10
+
+- **Changed**: **the application rides the current official upstream** - `storytold/photocraft` `main` at
+  `1553cd3c9` (315 commits, 160 of them non-merge, over `006b03388`, merged as `9c4bb7238`): 237 files,
+  +11,651 / -619 lines. Five files conflicted (`Cargo.toml`, `Cargo.lock`,
+  `crates/ui-egui/src/canvas/tests.rs`, `crates/ui-egui/src/tools/brush_cursor.rs`,
+  `crates/ui-egui/src/tools/tool_reset.rs`); both sides are kept in each. The framework pin moves to
+  `storytold/craft-libs` `f3f4b0039ce9145af5fdabaaf12c8825b1ddd5fa`.
+- **Fixed**: **the merge's own breakage** - `LegacyFile` now takes ordered inputs (`paths`, `LegacyInput`),
+  the text editor host carries `CaretAffinity` and `TextReplacement`, and the tool-change cancel reads its
+  `ToolHostResponse`.
+- **Measured**: `cargo xtask ci lint` passes all 9 steps; the workspace suite **17,025 passed / 1 failed /
+  96 skipped** (the one failure, `lifecycle_tests::queued_input_is_withdrawn_only_when_the_active_document_changes`,
+  is upstream's own `ui.key` path, measured against byte-identical upstream files).
+- See [Release Notes v1.4.10](https://github.com/ussoewwin/photocraft/releases/tag/v1.4.10) for details.
+
 ## Version 1.4.9
 
 - **Changed**: **the Quick Selection badge now has one implementation** - `storytold/photocraft` added
