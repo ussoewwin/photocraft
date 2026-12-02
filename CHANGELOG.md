@@ -1,3 +1,10 @@
+## Version 1.5.3
+
+- **Fixed**: **canvas drags follow the pointer again.** The window layer now releases only buttons the OS reported as held, so a drag that arrives through the application's own input is not cancelled between passes.
+- **Changed**: **craft-libs is pinned to 8a6e380dff.** That revision carries the release fix; the canvas move, Auto-Select, free-transform, marquee and tablet trials were run against it.
+- **Checked**: **17,008 workspace trials passed**, with 5,409 trials in the UI package and 12 canvas regression trials passing on their own.
+- See [Release Notes v1.5.3](https://github.com/ussoewwin/photocraft/releases/tag/v1.5.3) for details.
+
 # Changelog
 
 PhotoCraft's release history, newest first. Every release has full notes on GitHub; the last line of
