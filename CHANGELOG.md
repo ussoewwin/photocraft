@@ -1,3 +1,11 @@
+## Version 1.5.4
+
+- **Changed**: **upstream main (`3ad08ee9c..3c0f99d02`) is merged at behind 0 (`b000083fa`).** 526 upstream commits (308 non-merge; 373 files changed, +20,477 / -1,552 lines) bring Indic script filtering in font pickers (`PICKER_SCRIPTS`), live menu additions (`663 -> 665 of 665`), Gradient Fill / Pattern Fill improvements, Brush Preset recent row fixes, and HDR Toning / Quick Export updates.
+- **Merged**: **fork features stay intact beside upstream updates (`27` files differing from both parents).** `crates/ui-egui/src/tools/type_tool/fonts.rs` preserves both the fork's Japanese UI `english_font_names` rule and upstream's `PICKER_SCRIPTS`; all 42 `craft-libs` pins in `Cargo.toml` move to `ussoewwin/craft-libs` `466d69537f` (`craft-libs v1.2.1`), with `egui` updated to `861d60a65c50` (`craft::egui_fork::REV`) and `winit` to `0dfcec0eb62f`.
+- **Fixed**: **post-merge CI docs and CMYK tests aligned (`29a94b6df`, `2f770c0c5`, `cc326bd91`).** Regenerated `docs/parity-checklist.md` and `docs/scorecard.md` (`cargo xtask parity` / `scorecard`), and adapted FOGRA39 / working-CMYK test tolerances and pinned snapshots to `craft-libs` PR #4055 (`ab87db1a15`, 49-point BToA trilinear tables).
+- **Measured**: `photocraft_gates` all 9 steps passed (`1,589.26s`); workspace suite **17,631 passed (5 slow) / 0 failed / 103 skipped** (`2,396.19s`); `panic_hunt` **8 passed / 0 failed**; `test-corpus` (`--release --features corpus,heif`) **2,986 passed / 0 failed / 21 ignored**; `photocraft.exe` (`312,531,968 B`) and `photocraft-cli.exe` (`140,388,352 B`) built and verified (`photocraft-cli 0.23.1 (dev build, cc326bd91)`, 15s GUI smoke `EXITED: 0`).
+- See [Release Notes v1.5.4](https://github.com/ussoewwin/photocraft/releases/tag/v1.5.4) for details.
+
 ## Version 1.5.3
 
 - **Fixed**: **canvas drags follow the pointer again.** The window layer now releases only buttons the OS reported as held, so a drag that arrives through the application's own input is not cancelled between passes.

@@ -1,0 +1,620 @@
+# Upstream inventory and verification
+
+Full commit-by-commit inventory of both upstream ranges merged on 2026-12-03, audit counts, measured verification results, and explicit boundaries.
+
+## Verification summary
+
+| gate | craft-libs (`466d69537f`) | photocraft (`cc326bd91`) |
+|---|---|---|
+| Fork crates (`craftlibs_fork_tests`) | **4,632 + 129 = 4,761 passed / 0 failed / 0 skipped** (`468.27s`) | — |
+| Design lint (`craft-design-lint --all-targets`) | **28 passed (1 slow) / 0 failed / 0 skipped** (`104.04s`) | — |
+| Workspace clippy (`--all-targets -- -D warnings`) | **exit 0** (`17.2s` warm) | **exit 0** (inside `photocraft_gates`) |
+| Workspace tests | **22,340 passed (7 slow) / 0 failed / 62 skipped** (`2,124.57s`) | **17,631 passed (5 slow) / 0 failed / 103 skipped** (`2,396.19s`) |
+| Targeted tests (`engine-core` + `ui-egui`) | — | **3,752 passed / 12 skipped** + **136 passed / 5,500 skipped** (`1,575.28s`, run at `29a94b6df` prior to `cc326bd91`) |
+| Panic hunt (`panic_hunt`) | — | **8 passed / 0 failed / 0 ignored** (`46.28s`) |
+| Corpus (`cargo xtask test-corpus`, `--release --features corpus,heif`) | — | **2,986 passed / 0 failed / 21 ignored** (`1+35+1292+1+229+755+673`, `2,779.15s`) |
+| CI gates (`photocraft_gates`) | — | **all 9 steps passed** (`1,589.26s` at `cc326bd91`: fmt, egui-fork, clippy, layers, panel-commands, test-binaries, scorecard, wasm, i18n) |
+| Release build + smoke test | library-only | `photocraft.exe` `312,531,968 B`, `photocraft-cli.exe` `140,388,352 B` (`photocraft-cli 0.23.1 (dev build, cc326bd91)`), 15s GUI smoke `EXITED: 0` |
+
+## What is skipped or outside scope
+
+- **craft-libs skipped (62 in `craftlibs_workspace_tests`)**: upstream nextest skips / `#[ignore]`d platform or printer-queue cases (`nextest` default run on Windows with `CARGO_PROFILE_TEST_DEBUG=0`, `CARGO_BUILD_JOBS=4`).
+- **photocraft skipped (103 in `photocraft_workspace_tests`, 21 ignored in `photocraft_test_corpus`, 1 filtered in `panic_hunt`)**: upstream `#[ignore]`d / nightly-only sweep cases (`PHOTOCRAFT_FULL_SWEEP` not set; fixed corpus samples ran for all corpus directories) and platform-specific tests (macOS/Linux-only targets).
+- **WASM build**: compiled cleanly via `cargo xtask wasm` inside `photocraft_gates`; headless browser runtime is not exercised locally.
+
+## craft-libs upstream change commits (`be415e6985..77ade517ec`, 283 non-merge commits of 444 total)
+
+- `e34fcb6aa0` ui-contract: KeySlots::count_pass, so design-lint does not read it as egui's begin_pass
+- `823f0d1a40` ui-panels: a docked card's bar takes the card's rounded top corners
+- `ffe460830b` ui-widgets: TextTabLook::Accent marks the selected text tab with an accent underline and a semibold label (#4678)
+- `d147001905` ui-widgets: PdfCraft's document tabs round their top corners and hover short of selected (#4688)
+- `e48585e071` platform: a deferred clipboard read returns its error and still reads a bitmap the offer misses
+- `88ee8af38a` craft-mesh-ops: subdivision docs name the fallback and the f64 midpoints
+- `70c89edf29` ui-contract: forget first item keys after 60 passes without them
+- `6861a91961` craft-mesh-ops: document when auto_unwrap splits charts into single faces
+- `01dde1c4aa` color-ui: a swatch chip in a rail cell is at least one point wide
+- `eb79ec9127` mesh-ops: README notes that frame ignores framing failures
+- `3f15fe5366` plotter: read HP-GL and HP-GL/2 as plotted shapes (#3331)
+- `315ddf9f99` Fill a growing window's surface with its background before the next frame (photocraft#18825)
+- `5c375d4ac8` Text: give each editor its own input log in the reset fence test
+- `a1da7dee16` Pin egui at storytold/egui#81's head 861d60a6 (photocraft#18799)
+- `a2c114c083` pptx: a link to a bare fragment stays an internal fragment (storytold/deckcraft#2362)
+- `2cf89be75a` Text: document text_edits offsets and tighten two focus tests
+- `48e88b5637` Review fix: OK stays open after a cell left with a refused waiting press
+- `1cd8f1600b` Review fixes: Accept and Go to Conflict, OK with a refused waiting press
+- `edbf2117a3` color-ui: three swatch chips a tight gap apart fit a rail cell
+- `2b7913d4aa` Review fixes: Extra Tools slot, flyout right-click, shortcut cell edits
+- `b26f5744f2` theme: PdfCraft's dark faint and muted text meet the faint-text minimum
+- `603548363b` theme: Graphite resolves PdfCraft's v0.22.0 palette for PdfCraft
+- `d3728aa2ee` theme: PdfCraft's dark palette in the suite theme pins its hover, pressed, selected and soft accent
+- `604cb64013` platform: a later bitmap read without a clipboard backend answers Unavailable
+- `186d327524` platform: a paste of a copied bitmap decodes it off the UI thread
+- `69978d1736` craft-mesh-ops: the last listed of several tolerance-only hits writes a G-buffer texel
+- `b89232f31c` craft-mesh-ops: the G-buffer overlap count is exact for any number of triangles at one texel
+- `d73e274a01` ui-contract: AfterInk lets the label after a switch read muted (#4442)
+- `a2eef949e4` menu: allow per-item icons in context menus
+- `1c3d82795a` CommandPalette: the in-place result list can take a least width (wordcraft#7983) (#4569)
+- `512c616cef` ui-patterns: ListManager can frame its list and put Cancel last (storytold/wordcraft#7979) (#4379)
+- `a3fa767fdc` font-manager: the FontPicker warning icon takes the warning colour (storytold/wordcraft#7684) (#4563)
+- `2e9d498eec` ui-contract: palette windows stay shown beside a floating layer of the root window
+- `266483953f` ui-contract: a colliding item key keeps its id after passes without it
+- `3920bf3ffe` Seed the pointer before PageView touch contacts
+- `065d81f93c` Keep pinch anchor and translation in one canvas value
+- `9bef143e0d` Preserve combined pinch pan through PageView layout
+- `f17b2f4054` Reset a TextField or ComboBox draft when its edit target changes
+- `067e667c54` ui-contract: with keypad Alt codes, a claimed or captured keypad digit still types the code
+- `a4b90eee40` ui-widgets: a select can be one number cell wide, as a number field is
+- `bbcefff8e6` craft-mesh-ops: a test checks that the G-buffer overlap count does not depend on triangle order
+- `0778a2b7b2` Allow shortcut labels on value menu rows
+- `e9a7f8b1fe` form dialogs: the colour option's picker opens at the colour the row's resets leave (photocraft#17470)
+- `147572b6a6` form dialogs: a choice option that asks for the colour picker on every pick (photocraft#17470)
+- `f4f5276187` write_full_to: state the output contract, qualify byte identity
+- `48060aed83` write_full returns the buffer the save was built in
+- `7437fde345` Stream a full PDF save to any Write sink (cos::write_full_to)
+- `81fd82f7b9` Tool rail: the grid lists each slot once when its row runs twice
+- `02d145911c` craft-mesh-ops: the G-buffer returns an error when its boundary-wedge map cannot grow
+- `60d167f9a2` ui-patterns: keep the floating tool rail preview under the pointer
+- `6370228f0b` craft-mesh-ops: a corner whose sweeps both round to pi keeps one wedge in either edge order
+- `54de7e2c90` draw: keep the brush picker's app rows through the head's measuring run
+- `873b8fd2a7` menu: a text field in a menu keeps its typing from the rows' mnemonic letters (photocraft#18548)
+- `f825191049` craft-mesh-ops: coincident slivers and f64-collinear triangles count correctly in the G-buffer
+- `3208d26d8b` menu: test that a typed letter a Help row marks lands in the Help search (photocraft#18548)
+- `ce3f57faa1` ui-contract: key input after a selection request that moves the focus waits for the next pass
+- `9aae284d96` craft-mesh-ops: UV triangles that meet along an edge or at a corner are not a G-buffer overlap
+- `634b88c1ae` craft-mesh-ops: sphere tangents follow each column around the vertical axis
+- `8bab694b8d` craft-mesh-ops: an allocation failure in subdivision allocates no error message
+- `f5934f20b6` craft-mesh-ops: move the G-buffer overlap count to its own pull request
+- `8c9dbe29f7` Report a colour over a radical sign in the checked LaTeX reader, since the tree keeps colour on runs only
+- `4fc704cc8e` Fix wave-one-001 CI: name the under-sets closure type, annotate the rig's Rc
+- `3fc967044a` Keep touch panning when the same gesture pinches
+- `c65f07a235` menu: Keyboard Shortcuts cells can hold a pressed chord until it is accepted
+- `b13daa7e75` Keyboard Shortcuts dialog: the app's own controls under the set row
+- `0a0be4564f` rails: the Edit Toolbar cell becomes the Extra Tools slot while the host has extra tools
+- `0040c55040` Snap: a rect snapped by its edges only, on the axes asked for
+- `03df9e8577` craft-mesh-ops: G-buffer wedge checks stay bounded for large fans
+- `46153acfb3` ui-contract: a surrounding delete after composing text records its splice past that text
+- `67a196341c` Content-Aware Fill: Fill Settings open at their defaults each time
+- `d610bae6e9` ui-contract: surrounding deletes record their splice; held text requests follow a target change
+- `d9dad9c442` craft-raster3d: skip craft-pbr modules the example does not build
+- `67227c77d1` Keep a missing LaTeX operand inside its group, colour scripts after a declaration the operand read, and report input cut at the length limit
+- `701cb2bfc0` craft-raster3d: declare the read of crates/pbr/src
+- `4fa224f65c` ui-contract: replacements read the IME queue main now delivers late
+- `a15a4b46ce` font-manager: name a kept script the toolbar select does not offer
+- `0e0db6e4af` timeline: carry discrete 7.1 audio tracks through interchange and OTIO
+- `cf7ce9f743` fcproj-format: schema v22 for FilmCraft discrete 7.1 audio
+- `4047b09fdc` RasterDisplay: a mapped display's full-resolution texture stays sharp, its frame scaling the document before the view does
+- `5491c040c8` craft: expose craft-media-catalog through the facade
+- `6b9d259856` media-catalog: verify stable reads and require explicit mono metadata
+- `05c98a5c97` media-catalog: find and verify recordings across designated folders
+- `65f39d0199` color-ui: a SwatchPalette can select no swatch of the bound color
+- `46d2f8cfbb` font-manager: Script select in the font picker's toolbar filter row (#4510)
+- `765cbf7ba3` Document ContentInset::right
+- `e37a338863` BMP, QOI, and HDR: borrow compatible export buffers
+- `f9878d6d9f` EXR: build channel planes from borrowed sample bytes
+- `7351d53c0c` TIFF: interleave extra samples into native typed buffers
+- `e31f1af04f` Targa: write RLE packets directly from scanlines
+- `587bafb644` PNG: reuse converted 16-bit pixel storage
+- `cff940eef5` image-codecs: stream PNM and FITS export samples
+- `cc56c77fee` develop: shorten Camera Raw detail scratch lifetimes
+- `a270190c3c` dds: cover masked RGB for BC1, BC2, and BC3
+- `5a68f59b65` ui-contract: keep queued text input with the target it was meant for
+- `d4d7d53c50` craft-mesh-ops: UV centroids keep their tile when narrowed to f32
+- `98248fdb1a` ui-contract: a limited replacement keeps the accepted text outside its selection
+- `6cbc0983aa` craft-mesh-ops: exact contact tests for the G-buffer overlap count
+- `171460f87c` craft-mesh-ops: reduce to the projected-overlap split
+- `dc63ff1f06` craft-odf: a short date with a label keeps its written order
+- `cffa1d0ec9` ui-contract: keep text access edits in the runtime layer
+- `bd23083f16` AAF-4335: Compose nested mono gains and retain unsupported envelopes
+- `79f21126e2` AAF-4341: Exercise competing clocks in a nested sound preview
+- `fdbc02eb6f` ui-contract: test that a reset completion held after Tab ends the fence when replayed
+- `b7c0f3ea8b` IME: a focus change drops the older app reset it was fenced on
+- `8ff6e91066` Text: keep IME commits and cut ranges ahead of AccessKit edits that move focus
+- `74efad2ebd` Text: map AccessKit selections through the edits fields and editors applied
+- `7067bcb599` craft-raster3d: the wasm32 test checks the module against its sources only
+- `528613337b` craft-raster3d: the wasm32 test compares the module's hashes itself
+- `69cacb2f47` craft-raster3d: a wasm32 module with no imports renders a test scene
+- `016e8efd0d` craft-aaf: preserve deferred source references and nested timecode
+- `52e4ff2658` file-import: supply the empty image list in the PDF render test
+- `2cf0460843` craft-aaf: retain addressed nested slots and primary clock in seekable previews
+- `27da657bb9` craft-aaf: preview seekable turnovers and stream selected PCM frames
+- `f2c6c09fcb` craft-aaf: distinguish mono audio gain from pan
+- `47197cbba8` Keep colour declarations and unknown delimiter commands out of the way of LaTeX limits, functions and the checked reader
+- `3e556c7b8d` Keep a LaTeX class wrapper as the script base across colour declarations
+- `8ea2c6d4ad` #4238: Preserve E-AC-3 seek history and dependent-only errors
+- `252fa9234d` craft-mesh-ops: subdivision tracks split midpoints only when the mesh has tangent splits
+- `e3f980e440` craft-mesh-ops: appending skips tangent-split pairs that name missing vertices
+- `c2a37ba83c` proof: Malayalam chillu-led conjunct with a joiner before the virama; side-by-side NNNA stays whole
+- `8b4f83294f` craft-mesh-ops: clamp G-buffer submesh ranges to the triangle count; skip the split remap when there are no splits
+- `7813294bb1` #4238: Bound the MP4 audio timing scan by source size
+- `53256355b8` craft-mesh-ops: order shared-corner wedges by their exact endpoints; box multi-hit texel state
+- `ae148be13e` craft-mesh-ops: keep the first two boundary hits inline; keep every hit with a tied wedge start
+- `3165c6a165` craft-mesh-ops: tangent-split groups for wireframes and UV copies; spatial filter for boundary hits
+- `196df0f481` craft-mesh-ops: keep tangent-split links through unwrap and UV remaps; smooth normals across them
+- `4b3875d4c6` craft-mesh-ops: angular index for shared UV corners, exact ray determinant bound, tangent split records
+- `3424c867af` Text: apply AccessKit selections after the edits that precede them
+- `5902cca17e` craft-mesh-ops: corner hits in the G-buffer fall back to the exact triangle test
+- `0ece69ffbe` craft-mesh-ops: exact edge signs in the G-buffer and overlap search; tangent and wireframe fixes
+- `138746800c` Text: map access selections through cleanup, IME edits and large value changes
+- `0067f5355b` craft-review: deleting the edited reply, or one before it, ends the edit
+- `0189ecf056` craft-odf: keep a reordered short date's colour and blank integer padding
+- `b6cec69afe` ui-contract: AccessKit text edits filter before limiting and keep masked text out of reports
+- `07793eee02` craft-mesh-ops: split overlapping charts into islands; per-ray slab reciprocal; material-local tangents
+- `896e608a01` craft-audio: preserve grouped AC-3 sample timing in MP4
+- `48770fab4c` ui-contract: AccessKit text requests in one frame apply at the characters they name
+- `05ee2e5503` style: format exact RGB field repair
+- `4f5fb87425` ui-contract: text fields and editors serve ReplaceSelectedText, and SetTextSelection works without focus
+- `94fedf92b9` Format the final Office Math review fixes
+- `86483f6bfd` Read LaTeX math class wrappers and nonbreaking space
+- `44be840e7a` Skip LaTeX source comments in the math lexer
+- `95dafe9f99` Preserve kept DrawingML equations when writing unchanged
+- `d40d7adc56` Format the math review updates
+- `ed7998b244` Report unsupported environments in checked LaTeX
+- `8c504ddd47` Report unsupported LaTeX control symbols in checked text
+- `b7178f4659` Keep LaTeX script bases and report commands lost in text
+- `3b59acfdfd` Preserve DrawingML math run formatting on readback
+- `d1f6c29f29` test(color-ui): trace Cancel interaction clipping
+- `6321715f06` Qualify JSON macro calls in the HDR hit trace
+- `3cefb84f52` Trace Cancel button hit state in the HDR dialog trial
+- `8da32fe2c4` Mesh ops: framing checks corners through the combined view-projection
+- `61c23533cf` test(color-ui): diagnose real Cancel and focus the wheel route
+- `5247dbb66a` ps(read): key uncoloured pattern cells on a spot space id, not its address
+- `4ee4cdfec0` test: refresh private HDR Cancel fixture and identify numeric input routes
+- `9db714fb0c` Preserve raw picker channels and exact edit controls
+- `1d434a27c2` Preserve exact panel values and numeric bounds and register picker trials
+- `096d4eeff5` gpu-device: prefer exact saved adapters before legacy matches
+- `fe1ce46b52` Preserve exact picker values and bounded float edits
+- `b5450bad4d` craft-docx: a cut bubble's label that is wider than the plot is cut short
+- `7a651ec6e5` craft-docx: line and scatter labels default to the right again
+- `6bfc747c71` craft-docx: review fixes for bubble labels, the bubble budget and marker-only keys
+- `d40e51d6bb` craft-mesh-ops: preview orb seam test checks both meridian edges in every strip
+- `55bb3c310b` craft-mesh-ops: huge meshes normalize and sampled tangents stay orthogonal
+- `c65b073c4d` craft-mesh-ops: ray-box tests and smooth normals hold at extreme scales
+- `177205eb16` craft-mesh-ops: out-of-range indices are rejected before tangent generation
+- `ce67e2ecfa` craft-mesh-ops: subnormal ray directions hit and bad box sizes do not panic
+- `2a4728b2f3` craft-mesh-ops: tiny triangles keep their hits and crossings at small angles count
+- `b160c02337` Fix empty-filter announcement focus and status test lookup
+- `22ba736cfd` craft-mesh-ops: shared-vertex cones bound every vertex of their node
+- `fce87ea3b6` craft-mesh-ops: primitive seams close exactly and the preview orb shades across them
+- `4f73ccbe31` craft-mesh-ops: submesh ranges stay valid through subdivision and UV maps split tile borders
+- `2069d5a887` craft-mesh-ops: the UV G-buffer rasterizes in f64 and lists each triangle once
+- `ebb5a8b921` craft-mesh-ops: BVH queries handle empty meshes and tiny or degenerate triangles
+- `d4a60e9851` craft-mesh-ops: preview orb body closes its seam and poles exactly
+- `9e816c2935` Read the polite status through the public accessibility tree API
+- `0a98cd8e14` craft-odf: a side stated beside its shorthand is kept in either attribute order
+- `551c0008b6` Resolve the announcement label through the existing words API
+- `515a2d76d4` craft-mesh-ops: UV triangles that meet at a corner are not an overlap
+- `ba92ba9099` craft-odf: styles, data styles and units shared by every ODF type
+- `e035e8425d` craft-mesh-ops: orthographic cameras do not project points behind them
+- `077956d7cf` Announce focused Layers filter empty transitions
+- `857efb9d9d` craft-mesh-ops: appending keeps an implicit material's slot
+- `1e042dc5c5` craft-mesh-ops: tangents follow remapped UVs and split at mirrored joins
+- `7d2a42ee4d` craft-mesh-ops: a shared triangle edge is not a UV overlap
+- `29d596ffc6` craft-mesh-ops: bound the work of the projected-overlap search
+- `ab87db1a15` Fix Lab PCS BToA interpolation and retain FOGRA39 quality
+- `b606a24ae9` craft-mesh-ops: faces whose projected interiors overlap get separate charts
+- `26bc7b43fb` craft-mesh-ops: sphere surface test fails when a covered texel has no surface
+- `b29a425959` dwg: table rows take their margins and spacing from the base the writer emits (#2920)
+- `edfe241561` dwg: table row spacing from the style's own base, fill every exact-name row (#2920)
+- `d4db6393e2` dwg: judge table row margins as the writer does, fill spacing too, fill only the exact row (#2920)
+- `1f61dfe43e` dwg: fill a missing margin on an existing table style row, keep a supplied one (#2920)
+- `ea57a0d90e` craft-ppt-binary: make a footer paragraph only once the budget takes it
+- `dada380f8c` craft-ppt-binary: make footer text one paragraph at a time, within the text budget
+- `2f5d301d4b` craft-ppt-binary: count footer text against the document-wide text budget
+- `cf826b3153` craft-docx: put label_position's doc comment above it, and label_format's back on label_format
+- `17bac559ad` Reject overflowing constrained handle adjustments
+- `156e934619` Add opt-in subpath selection and constrained segment gestures
+- `440b7ab2d6` Count ACT test palette colors through public entries
+- `50114ab2cb` Offer ACT exports in the shared Swatches menu
+- `863e3847fb` Format exact-float picker changes with repository style
+- `f326d3d67c` Preserve exact floating-point RGB values in shared pickers
+- `ffcbbf4cd3` Format optional Layers panel empty-results message
+- `fb2efc5f1c` Assert DOC start-version order without constraining independent properties
+- `4737d41c8f` Format DOC section numbering regression cases
+- `7a9fd20700` Preserve DOC section page-number restart, format and full-width starts
+- `74513bb61c` Test DOC section page-number restart, format and full-width saves
+- `bf0b0f3ce9` Add optional localized empty-filter text to the Layers panel
+- `dbe5866a14` fix(ui-canvas): keep bounded zoom clicks directional
+- `1de5ccb78c` craft-docx: a hollow bar's outline keeps its line colour when the chart varies
+- `49d53a1dbd` craft-docx: a chart type's c:dLblPos places the labels of series that give none
+- `b9d035c3ec` craft-docx: chart review fixes (bubble gridlines and labels, outline-only series, category legends, line keys)
+- `f10e4e0098` craft-offcrypto: write RC4 CryptoAPI's header versions as 2.2, 3.2 and 4.2
+- `c7e556bc3e` craft-drawingml: a chart flag element with no val is on
+- `5b79b41685` Document underline motion state
+- `28424119d6` Document public API fields
+- `bf13606a95` Document public API fields
+- `07a1f9a696` Document public API fields
+- `94c3fd8bda` craft-drawingml: a bare c:delete in a legend entry deletes it
+- `ebc036c4e9` craft-drawingml: keep a legend entry the chart deletes (c:legendEntry/c:delete)
+- `34fa466cb9` Preserve mesh midpoint precision at finite extremes
+- `91cb939ff5` craft-review: a reply deleted while in the editor no longer hides the card's reply box
+- `ca0c487ee0` Format current Zoom click receipt integration
+- `5a144d9056` Keep camera framing and panning valid after rounding
+- `28c4f315e4` Preserve small mesh coordinates during normalization
+- `d25380a942` Frame portrait viewports without clipping geometry
+- `ec67f74f69` Preserve finite camera transforms at large coordinates
+- `37c2be2ce8` craft-docx: a bubble point with its own a:noFill is hollow in a filled series
+- `801ac052bc` craft-docx: the bubble-fit comments say discs nearly as large as the plot may still be cut
+- `8f9806f603` craft-docx: bubbles honour an uncached c:bubbleSize, a later point's c:spPr outline and a:noFill
+- `833e316f68` craft-offcrypto: wipe the RC4 indices with zeroize; .ppt uses RC4 CryptoAPI only
+- `50d3cab068` Curves hover readout: in pencil mode the Input and Output row shows only over the graph
+- `54698c3952` craft-mesh-ops: normalize_to handles large coordinates, tiny meshes and large radii
+- `b208ee208d` craft-mesh-ops: OrbitCamera stays finite in framing, zoom, orthographic projection and rays
+- `98b7f731cc` craft-mesh-ops: subdivision keeps submeshes, materials and midpoints finite and reserves its copies
+- `75d938939e` craft-mesh-ops: smooth normals, tangents and UV centroids computed in f64
+- `a2ac554d01` TempoMap: snap set_meter in physical bar space
+- `42794ee753` craft-math: LaTeX colour, \pmb as bold, a checked LaTeX reader and DrawingML OMML runs
+- `4aac3633d8` craft-review: a card offers no reply while one of its messages is in the editor
+- `55f6d81c82` ps(read): keep tint sampling off the caller's stack; key pattern cells on spot base and overprint
+- `6034d2e212` ps(read): write overprint and Separation/DeviceN colours to the PDF
+- `e50ff9361c` RasterDisplay: a full-resolution texture is filtered between whole zooms below 2x (photocraft#13505)
+- `fdad86157f` ods: exercise expansion limits with smaller fixtures
+- `033775a1b9` craft-docx: a smoothed line that varies colours by point stays smooth
+- `0c620cf174` craft-docx: draw bubble charts instead of a placeholder (port of wordcraft#5948)
+- `8eef5d8039` craft-docx: automatic chart colours from six on are shaded and tinted in groups, as in Word (port of wordcraft#5977)
+- `3ab16473a9` craft-docx: a one-series chart with a point coloured on its own lists its categories in the legend (port of wordcraft#5980)
+- `4b5c9d2345` craft-docx: line, scatter and radar points take their c:dPt line and marker colours (port of wordcraft#5969)
+- `4326a6f75a` craft-docx: vary chart colours by point for one-series bar, line, scatter and radar charts (port of wordcraft#5968)
+- `0763cc1249` craft-offcrypto: RC4 and RC4 CryptoAPI of the binary formats, moved from craft-doc-binary
+- `08e288edd9` craft-ppt-binary: one document-wide limit on the paragraphs and runs text makes, PowerPoint 97 too
+- `717ff97192` Curves: with no point selected, Input and Output read out the curve under the pointer (photocraft#14435)
+- `85be4e9cc8` Read the painted tab titles without into_iter on a slice
+- `45479b0af0` New Document: optional Saved tab after Recent, and Create greyed on an empty Saved tab
+- `ef52d18055` dwg: a table style with no room for its rows is left as it is instead of failing the conversion
+- `9bab2b9173` dwg: a table style row that would be the 65th cell style is an error, not a dropped style
+- `bc3cf8d294` Apply docking test Clippy prerequisites
+- `89b116cc43` Apply the remaining inherited Clippy source prerequisites
+- `58d387277d` Apply the remaining inherited Clippy source prerequisites
+- `1954d6fa32` Apply the remaining inherited Clippy source prerequisites
+- `a349a4d26b` Apply the inherited CI source prerequisite
+- `94d957675f` Apply the inherited CI source prerequisite
+- `b0d95e1504` Apply the inherited CI source prerequisite
+- `d6b98a2b85` Remove the inherited private type link from public hover docs
+- `38fd5b7a49` Format the inherited style re-export for workspace CI
+- `1066ad6b59` Use complete array chunks in the raster triangle fixture
+- `349f868d60` Avoid a redundant must_use annotation on the Zoom option builder
+- `a11c12ce5c` Fix the two pasteboard auto-deref lint diagnostics
+- `eb8cf295fb` Reborrow Zoom checkbox binding for each layout pass
+- `dd2e4ca8c9` Format shared Zoom checkbox and click receipt support
+- `485db584b0` Support app-owned Zoom All Windows controls
+- `b6a0761943` craft-media: read and keep Dolby Vision configurations; dvh1/dvhe as HEVC (#1988)
+- `ec0b0d8aae` TempoMap: saturate first_bar offset after the physical bar
+- `bfd70d2a37` dwg: table style rows without the document-wide handle numbering, errors for no free id
+- `085bb8f498` dwg: only number table entries when a table style needs rows; tests for review findings
+- `f484a3796f` dwg: table style row cell styles keep the style's margins in DWG 2010+
+- `01c8df343f` TempoMap: persisted first_bar for Renumber Bars
+- `0c758651a4` Tabs: use Id::unique now that egui deprecates Id::new
+- `eadb00244e` Reserve content insets in the consumed layout rectangle
+- `86ce51d5c0` Share contextual keytip letter allocation
+- `bc3dd8cef0` Animate tab selection underlines
+- `5e9df4a0f9` Add bounded dialog content indentation
+
+## photocraft upstream change commits (`3ad08ee9c..3c0f99d02`, 308 non-merge commits of 526 total)
+
+- `ac299ac5c` Use crate::session() in the Merge Down fill test
+- `992002a2b` Use as_chunks in the opaque preview assertion
+- `82dc9209d` fix(gradient): the Opacity field drops letters and the other separator (#18642)
+- `df6e6a421` fix(gradient): Classic mode keeps its refusal texts on a mask (#18902)
+- `d1e58965d` Keep printer-managed color settings visible and add the document profile
+- `fc1352841` Propagate Tool Presets fixture errors through the tests
+- `f69aa9374` Match hosted formatting in the Tool Presets preference helper
+- `609d953ea` Remember the Current Tool Only filter in Tool Presets
+- `fffecde82` Keep the Scale Ruler gesture registered by the open dialog
+- `99deb3ac6` Background Eraser: read the resize readout's Opacity row from the Tolerance
+- `55be3688f` Check that the Devanagari filter drops a known Latin-only family
+- `4f1866bd0` test: assert no gradient mask alert before the release (#18637)
+- `8fb77b763` Remove unused Measurement Scale test import
+- `6c88ac568` Use the Info panel menu button in the sampler fixture
+- `e23e6cfb3` Use the Ruler while Measurement Scale is open
+- `9123df29f` Check the sampler marker at its painted pixel index
+- `c35196905` Keep the unavailable Color Samplers menu item checked
+- `0434207dd` Keep neutral-fill coverage for existing 32-bit layers
+- `a7e7be0da` Show Quick Mask states on the toolbar
+- `15d4349d1` Separate New Layer picker type-ahead attempts in the fixture
+- `8df7f7b37` Toggle the Info panel and canvas Color Samplers
+- `ba1b81b8a` Keep the pasteboard with unbounded ordinary layers
+- `5c3e94263` Keep the pasteboard with ordinary full-canvas layers
+- `c90a85ec9` Keep unavailable blend modes disabled in New Layer
+- `c9798be40` Show the active Smart Object stack mode in its menu
+- `ba86552f6` Gradient: grey the colour modes on a layer mask in the Classic Mode list (#18634)
+- `bbade8815` Show a visible Background around artboards
+- `36180076e` Keep the clipped layer with its converted Background
+- `71e3c51be` Define Brush Preset: skip a taken "Sampled Brush N" ignoring case (#18228)
+- `0dc49c637` Gradient: alert for a hidden or Lock All layer's mask in Gradient mode (#18637)
+- `4f3554232` Merge Clipping Mask: keep Merge Down for a base the result cannot carry (#18481)
+- `df1f21b7e` Ctrl+E on a clip base: Merge Clipping Mask (#18481)
+- `40ea294a2` fix(view): match actual size metrics to display axes and backing pixels
+- `2d338e8b0` Define Brush/Pattern: grey them while hidden colour channels leave the mask as the picture (#18232)
+- `f525f2808` Define Brush Preset: skip a "Sampled Brush N" a preset already uses (#18228)
+- `519247cce` Match half opacity when drawing a gradient on a layer mask
+- `1a59cfab3` Gradient: a right press during the drag makes the gradient there
+- `1ba9c55f8` Test: drive toolbar double-clicks within the click interval (#18744)
+- `91855750a` fix(view): use array chunks for EDID timing descriptors
+- `2ad7b18c4` fix(hand): honor scroll all windows checkbox
+- `26946de00` fix(ui): clarify the dark-to-light Gradient icon ramp
+- `7a022d34b` Read Actual Size display dimensions from validated monitor EDID
+- `d7234fdb1` fix(ui): make the Gradient tool icon show a visible ramp
+- `254e334dd` Define Brush Preset: number "Sampled Brush N" from a session counter (#18228)
+- `93a9ffa3c` Define Brush Preset and Define Pattern: greyed while a layer mask is the target (#18232)
+- `82cc01b71` Toolbar: dispatch Reset View on Rotate View double-click (#18744)
+- `ff8d83aed` Add Actual Size view using physical display resolution
+- `28d4f2d8d` Store framework sections as remembered state, not a settings edit (#18794)
+- `6868bdf2a` Configure the scratch disk only when its settings change (#18788)
+- `553b17b53` Move craft-libs pin to fc3262f6 (craft-libs#4514)
+- `76c64f19e` Filter the font menu by script, with the Indic scripts
+- `788c0f2d1` Restore the original PhotoCraft Black & White presets
+- `60cd87cd8` Keep main's other pins after the merge; craft-libs stays at fc3262f
+- `17adbc6e3` Move the craft-libs pin past craft-libs#4514
+- `573984f5e` ui-egui: keep paragraph_values' doc comment on it
+- `e15b2c4ee` Puppet Warp and Perspective Warp: an open session still commits and cancels with several layers selected (#18501)
+- `33c1eb743` Prioritize HDR Toning document-mode refusals and initialize test sessions
+- `5af6fb5e9` Limit deep gradient opacity rounding to Classic
+- `e6fe79fe3` Fill: picker OK writes the colour into Fill at once (#17470)
+- `dedffd653` ci: retry intermittent Windows Agent Link tests
+- `d458f5acb` Allow float luma roundoff in the mask control
+- `471cdf464` Color Replacement: refuse an alpha channel or Quick Mask target at admission too
+- `e2341228e` ci: retry the web tool download
+- `c06f40477` ui-egui: keep an axis change at the caret over the chosen font's saved axes
+- `0cafa5d86` Use the measured Smooth transparency curve on layer masks
+- `467449502` Color Replacement: refuse an unpaintable target at admission, before a floating selection drops
+- `56d500c31` Keep Quick Mask menu test helpers compatible with Clippy
+- `52af7995f` Match the eight-bit Classic Gradient Hard Mix threshold
+- `099df3d4b` Use Normal for unsupported gradient modes on RGB layer masks
+- `56d53621d` Hide the Quick Mask shortcut hint in the Select menu (#17793)
+- `44deb98ff` Draw the tool icon in Tool Presets rows (#17813)
+- `3b24ea78d` Keep Q from toggling Quick Mask during Free Transform (#17799)
+- `8020ed7c7` Repaint the Classic preview after an opacity edit
+- `de81f7b9f` Use measured half opacity for deep Classic gradient pixels
+- `f2bb1978b` Clear texture uploads in the headless gradient swatch fixture
+- `43afd1d41` Headless contexts get no desktop services (craft-libs d3a4e159 reports held buttons on Windows)
+- `dd9ad05d5` ui: a headless context gets no desktop services (#18631)
+- `8e1d29c85` Match Eraser fixture geometry at 100 percent zoom
+- `8d90d5a7a` Remove unused Eraser fixture import
+- `03f3755de` Stack Mode: place None first with a separator below it (#18290)
+- `323cc5614` Edit menu: Puppet Warp, Perspective Warp and Content-Aware Scale are greyed with several layers selected (#18501)
+- `384e00d9f` Own the swatch sampler inputs
+- `586196d25` Apply Classic gradient opacity to the preview swatch
+- `bdb1745b6` Forget the shift-click endpoint when Eraser mode changes
+- `f75a0f984` Fill: the threshold-mode test calls rows() without the foreground (#17470)
+- `fda3431a5` Pin craft-libs at storytold/craft-libs#4596's merge commit 18404f34 (#18631)
+- `c69cd1c32` Color Replacement: keep the pressure marker in the live preview; resize target fixed at press
+- `6ced6b145` Warp: refuse a group before the several-layer exception (#18500)
+- `676a82656` Warp: refuse several targets, a linked layer and a group (#18500)
+- `2f86011d1` Zoom: keep Zoom Out mode across Reset All Tools (#18191)
+- `a67b3344e` Move: allow multi-layer moves when the active layer is hidden (#18136)
+- `3e5013cea` Preserve near-black brush texture in Hard Mix
+- `939a21c85` Magic Eraser: a contiguous fill stays in the selection's bounding rectangle (#18068)
+- `38622c008` Group from Layers: grey it while an artboard is selected (#18190)
+- `ca28a2ab5` Keep groups with locked children in place when aligning left or right
+- `f5f399c0d` Show Move rollover with Auto-Select off and transform controls on
+- `5f9e05930` Reject alignment of a group with its own descendants
+- `1b6f27352` Encode untagged 32-bit RGB pixels for Quick Export PNG
+- `05b3028fb` Color Replacement: no-entry cursor for pixel, group and artboard locks (#17788)
+- `a94ee2dad` Refuse Smart Object conversion in Bitmap and Indexed Color
+- `22a0bb7bf` WIP: Color Replacement: no-entry cursor for pixel, group and artboard locks (#17788)
+- `6028419c6` Background Eraser: the lightest pen pressure erases nothing
+- `ac27a5f44` Color Replacement: Lock image pixels opens the "layer is locked" alert (#17787)
+- `2b6a39518` Require the complete Lorem Ipsum sample
+- `adb0fb24d` Clamp both Lorem Ipsum selection offsets
+- `fa78938ff` Handle non-exhaustive menu nodes in Type test
+- `1e50d2a0c` Batch fix-up: translucent Smooth gradients save as drawn (#13855, CodeRabbit on #18551)
+- `4beeecd9c` Color Replacement: Tolerance on Pen Pressure scales each dab's tolerance (#17786)
+- `aeba1971c` Separate the Type menu preview and language groups
+- `ab0b615cc` Batch fix-up: Stroke keeps Normal in Indexed Color and Bitmap (#18039, CodeRabbit on #18551)
+- `da0c334bb` Batch fix-up: translucent stop colours under Linear or Perceptual save as drawn (#13855, CodeRabbit on #18551)
+- `c15a2fa6f` Color Replacement: no-entry cursor over a target it refuses (#17784)
+- `7e43e330c` Color Replacement: size follows pen pressure from the first use and after Reset Tool (#17785)
+- `061e54ad6` WIP: Color Replacement: size follows pen pressure by default (#17785)
+- `464343783` Layer Align: grey it for a selected layer with Lock Position (#18443)
+- `5c96c63fb` Color Replacement: refuse one or two colour channels (#17783)
+- `ff36a7b1c` Background Eraser: not-allowed cursor over a layer mask and a 32-bit document
+- `ea9be47f1` Batch fix-up: converting a document converts render stops baked from kept Lab stops (#13855, CodeRabbit on #18551)
+- `108c2f638` Batch fix-up: gradient fill edits in CMYK, Gray and Lab documents keep the kept gradient (#13855, CodeRabbit on #18551)
+- `c9616de7b` Batch fix-up: adding or deleting an opacity stop keeps the other segments' midpoints (#13855, CodeRabbit on #18551)
+- `a46bc09a9` Batch fix-up: retained gradients keep colour-stop alpha on save (#13855, CodeRabbit on #18551)
+- `921a6252e` Batch fix-up: a kept gradient without opacity stops of its own no longer matches translucent render opacity (#13855, CodeRabbit on #18551)
+- `4dd8ef192` Batch fix-up: Place Along Path fit, reach and tile limit (CodeRabbit on #18551)
+- `289fe5cc1` Batch fix-up: Symmetry Fill dilations are the same for any selection on the canvas (CodeRabbit on #18551)
+- `f84e580eb` Batch fix-up: Random Fill along a path ignores the parts out of the area's reach (CodeRabbit on #18551)
+- `e7c35f7bb` Batch fix-up: the dense Spiral edge test checks every selected pixel (CodeRabbit on #18551)
+- `993a0b7ee` Batch fix-up: path sampling returns a piece's exact end points (CodeRabbit on #18551)
+- `ef9a74501` Batch fix-up: Quick Mask pair follows a direct close or a new document (#18135, CodeRabbit on #18551)
+- `3f5e245d9` Batch fix-up: Classic gradient Behind only on layer pixels (#18211, CodeRabbit on #18551)
+- `e406ce39c` Batch fix-up: Fade keeps Normal in Indexed Color and Bitmap (#18039, CodeRabbit on #18551)
+- `e565bc5d1` Batch: drop the script-dialog refusal test added in f5957f4b52; #18039's new head has the same test
+- `8d91ad712` Color Replacement: alerts for a mask, adjustment layer, group mask or channel target (#17782)
+- `ecea2de05` Exercise the quiet Batch command in the RAW preference regression
+- `46931f405` Batch fix-up: overlay defaults test matches #13855's new gradient fields
+- `a19deb5d2` Preserve locks when Group from Layers leaves a group
+- `d1b26e5a7` Fill: Color… opens the colour picker on every choice (#17470)
+- `88fa33e3d` Combine Shapes: no lock blocks the four operations (#18452)
+- `8a040ae36` Test the RAW workflow through the Batch opener
+- `841878714` Keep paragraph and text-refresh tests independently mergeable
+- `2d1d8f17c` Fit converted paragraphs to their laid-out text height
+- `d7673e475` Color Replacement: the brush display's Opacity row is the Tolerance (#17760)
+- `32afe1bf6` Menus: typed letters land in the Help search (#18548)
+- `5118ce591` Default RAW opening to Display P3
+- `4fd5d6fd3` WIP: Color Replacement: the HUD's Opacity row is the Tolerance (#17760)
+- `b73f85b00` Color Replacement: the popup's "Size:" is the brush's Shape Dynamics size control (#11931)
+- `62eba7229` Color Replacement: the brush picker and right-click open the compact popup (#11931)
+- `7d5dcef64` Pin craft-libs at the epic-color-replacement batch branch (#11931)
+- `81869639d` Fill: the script dialog alerts on a refused pattern too (#17476)
+- `0df43a4e7` Copy CSS: grey it for the states the reference greys (#18301)
+- `6ac592c2d` Color Replacement: keep the first use's live tip; the bar test visits the tool first (#11929)
+- `f5957f4b5` Batch fix-up: CodeRabbit findings on #18039 and #18396
+- `4d4324155` Fill: Spiral reaches the covering tiles in the tightest packings (#17432)
+- `377a27330` Smart Objects: name four History states as the reference does (#18466)
+- `f6d6f7309` Batch fix-up: Fill tests after #18135, #18035 and #18039 meet
+- `0d29ae220` WIP: Menus: typed letters land in the Help search (#18548)
+- `d30f2ccb2` Initialize commands in the Lorem Ipsum length test
+- `d11671267` Fill: Symmetry Fill turns about the selection's own centre (#17433)
+- `83956bb35` Tests: preserve full-frame Relight parity coverage
+- `0ac3db44f` Tests: retain all 199 autosave race repetitions
+- `73318789a` Color Replacement: Angle field and Pressure for Size toggle on the options bar (#11929)
+- `7994d0771` Color Replacement: handle the stroke result in the falloff tests (#12368)
+- `99f586397` Initialize command registry in text refresh tests
+- `e5f33cadc` Expand Paste Lorem Ipsum to a full sample paragraph
+- `a5206743e` Vector: a sampled corner takes the piece that ends there in any request order
+- `e146acf76` Color Replacement: check block 7 with a stroke past it (#12368, #11916)
+- `45ef0d404` Check the Lorem Ipsum editor before generic availability
+- `2a6fb5173` Use an engine-core fixture for Transform Again
+- `7d75b77f7` Fill: Place Along Path scripted pattern (#17430)
+- `096efeda3` Tests: fit the full pixel-grid sweep at 1x
+- `8502ce227` Tests: measure checker cells in display points
+- `11aa58312` Avoid empty Update All Text Layers history steps
+- `f8b049399` Keep disabled Lorem Ipsum menu invocations inert
+- `796bfedfd` Tests: reuse the CPU adjustment mask matrix
+- `b47c7afb0` Tests: sample canvas matrices and shrink GPU fixtures
+- `f8d9f92a7` Tests: wait for a new Camera Raw preview revision (#15928)
+- `677098198` Grey Paste Lorem Ipsum outside an active type edit
+- `391cc3ca2` Fill: Symmetry Fill script with 33 symmetry types (#17433)
+- `1bc36fcd9` Replace the selected text when pasting Lorem Ipsum
+- `80fa3a977` Disable Transform Again until a transform exists
+- `9aca66db9` Tests: sample both cancellation points from the captured frame
+- `00ce7f9ed` Tests: compare blend previews with CPU pixels directly
+- `b2a6a823a` Tests: reuse the Camera Raw histogram harness (#15928)
+- `1f7acffe9` Tests: reuse canvas captures and batch mip readbacks (#15942)
+- `61416f32c` Fill: round the RGB/16 Quick Mask grey in whole levels (#17485)
+- `dc26febbc` Fill: name the Random Fill path segment type for clippy (#17431)
+- `499bf6089` Fill: Spiral script pattern (#17432)
+- `5b860fe37` Fill: Random Fill script (#17431)
+- `6d5bddb40` Tests: focus the Relight halo seam comparison (#15934)
+- `519497b64` WIP: Fill: Spiral script pattern (#17432)
+- `3b3779084` Tests: speed up concurrent autosave recovery listing (#15937)
+- `0fa321aaf` Fill: Indexed Color refuses History in the #17463 tests too (#17476)
+- `20201d4ed` ui-egui: keep a caret's chosen font across a Digits change before typing
+- `506a28d79` Smart objects: Reset Transform on an untransformed object changes nothing (#18286)
+- `b11aede39` RAW Defaults: name the 1998 space and order the color spaces (#17770)
+- `9632cc909` ui-egui: Digits select in the Character panel (#10996)
+- `e3eb64917` Canvas: a press that activates another tile reruns the pass, as in #18273
+- `bebc324fc` Move the egui fork patch to 07c20531, craft::egui_fork::REV at the new craft-libs pin
+- `b8a3b4df3` Warp over type: the bar lists Custom greyed and no None (#12499 follow-up)
+- `28087ac42` Move craft-libs to 2680a3b3 (the picker's recent row, craft-libs#4323)
+- `af709cbe2` Gradient: Behind on a mask or channel is an error (#12011)
+- `9318c8128` Gradient: the Classic gradient Mode list gets Behind (#12011)
+- `5d734ae5c` Warp: keep the interpolation choice outside RGB at 8 and 16 bit (#17577)
+- `4e5deed97` Smart objects: an identity warp test allows the warp kernel's difference (#17577)
+- `6d2b2fe14` Warp: use one non-ringing kernel for every smooth interpolation (#17577)
+- `beb174e2c` Quick Mask pair: name the CMYK pair type for clippy
+- `ccd339273` Quick Mask: own foreground/background pair (#17490)
+- `59cb14c07` WIP: Quick Mask: own foreground/background pair (#17490)
+- `71885dd8e` Fill: Quick Mask colour fill uses the reference grey weights (#17485)
+- `6a8d50c37` Fill: Threshold mode and greyed entries in Indexed and Bitmap (#17476)
+- `43218d004` Fill: an RGB-only fill drops the inks an earlier fill of that RGB kept
+- `68c02e95d` Fill: a scripted colour fill becomes the dialog's colour (#17471)
+- `cbaa4dfe1` Preferences: RAW Defaults shows proper names (#17770)
+- `418f52696` Brush Preset picker: the recent row comes from the framework picker
+- `c33bda2b9` Color Replacement: not-allowed cursor over a Lock All layer (#17761)
+- `7f6e2865b` Quick Mask: name the enter step "Enter Quick Mask" in History (#17493)
+- `0a92b55f4` Paint Bucket: 0, 0 typed quickly sets Opacity to 100% (#17742)
+- `59abe3368` Test Quick Export through the menu and clarify filename collisions
+- `6d379020c` Layers: the Background row's menu starts with Layer from Background… (#16764)
+- `eef4dadc2` Inner Glow noise: keep the shared law for Source Center and Precise (#14926)
+- `a2f63044c` fix(analysis): name measurement scale history steps after the submenu entry
+- `ec0799412` Keep single-output Quick Export filename suggestions consistent
+- `7f87813cd` Inner Glow test: paint the fixture's rectangle straight into its layer (#14917)
+- `d6a2ba5ad` Keep aliased brush tips on their previous coverage laws
+- `6587fbcf1` Preserve sampled texture blends independently of hardness
+- `a542855fb` Keep Analysis panel command liveness available to menu construction
+- `f33ae9ab2` Trim spaces at the edges of names from the New Layer dialog
+- `d79dace82` Keep Analysis tool choices available without an open document
+- `86f431d17` fix(compose): scatter Inner Glow noise at the measured strength
+- `c44942c50` Preserve hard-tip texture rims and zero-pattern endpoints
+- `94eb3ca7a` Grade soft brush texture edges in Hard Mix and Color Dodge
+- `b484ba700` fix(engine-paint): set the live modulation policy before the first dab
+- `4033c515a` Export As: test that a panorama previews without transparent bands
+- `c559f1c90` Contributors: add Maciej Malinowski
+- `6dbbd6383` Single instance: docs for the CPU relaunch, instance.json cleanup and the 0600 lock (#6654 review)
+- `eabb2e278` Home screen: window.home is available with a document open; Next and Previous Document leave Home
+- `bdd5ae31c` Home screen: the rail's Home row and the Window menu's documents lead back to the document
+- `a83abddb8` Window › Options shows and hides the options bar, with its check mark
+- `5aa9c580e` fix(engine-paint): name the live preview's result type
+- `6961e9c0e` fix(paint): build the footprint modulation map only for its reader
+- `85d4accc6` refactor(paint): walk the footprint modulation maps pairwise
+- `a38acefa5` fix(paint): a soft tip with Anti-alias off keeps wet edges and texture
+- `4ab8225b5` Keep Default visible in the Black & White preset test
+- `2b1afe637` Group Black & White presets and exercise every mix
+- `986818402` Retarget the adjustment after switching layers in the preset test
+- `d87cdb879` Discard the temporary key when storing preset editor state
+- `0146460e3` Reset the Black & White preset label at default weights
+- `aec5cee32` Add Black & White adjustment presets
+- `85e115326` fix(ui): a point transform with no area takes the whole path
+- `5a6fc85b1` refactor(vector): keep path.transform's reply as the map it applied
+- `1687d6f49` feat(ui): Ctrl+T transforms only the selected anchors (#13209)
+- `100e8c854` feat(vector): path.transform takes an anchor set (#13209)
+- `4575d6e17` test(layers): cover Merge Down fill inheritance at 0, 50 and 100%
+- `6d340d67c` fix(layers): Merge Down inherits the lower layer's fill opacity
+- `7421674b1` Revert "fix(layers): Merge Down drops a zero-fill layer's style with its fill"
+- `409878113` fix(layers): Merge Down drops a zero-fill layer's style with its fill
+- `ab052d12d` contributors: add yadser (Sergey Yadryshnikov)
+- `c7d5a8d48` fix(layers): Merge Down keeps the lower layer's layer style live
+- `5c1a47a8f` Propagate GPU preview fixture errors from test helpers
+- `a7b65190a` test(ui): shrink the full-resolution preview fixtures (#15370)
+- `cb57fd441` test(shortcuts): verify Keyboard Shortcuts and Menus tab layout
+- `955afaebd` fix(layer-style): start a new Inner Glow at the measured defaults (#14917)
+- `8796c756d` Color Replacement: the hidden-layer alert is for pixel targets only (CodeRabbit on #16279)
+- `c8aa94678` Color Replacement: alerts for a hidden layer, Lock All and a group
+- `1229d02dd` fix(compose): a flat-contour Precise Outer Glow fades its outer pixels (#15006)
+- `dbfdbaa76` Gradient fill test: mutate the document through DocState::doc_mut
+- `17148706c` Hash a gradient fill's kept Photoshop interpolation with its other fields
+- `1df78e85b` fix(shortcuts): preserve independent toolbar visibility edits
+- `453369c69` Show draft shortcut bindings in the Toolbar tab
+- `91ed152d1` fix(shortcuts): keep toolbar tool labels on one line
+- `fa4662f2c` fix(shortcuts): restore the Toolbar visibility tab
+- `f3b740c49` Regenerate docs/scorecard.md
+- `827beb069` Gradient Fill editors on the craft UI edit Photoshop's kept stops (#13557)
+- `ec1a227fa` fix(compose): a colour range's Saturation multiplies the master's instead of adding to it (#14741)
+- `cdae81278` Convert to Profile: bake a kept Photoshop gradient again from its converted stops (#13557)
+- `8b2661099` Publish generated Quick Export files without replacing existing files
+- `a084cbe2e` Retry CI after Windows scratch-disk failure
+- `a81e9a058` Triangle Alt eyedropper test: set the gradient's interpolation (new field from this PR)
+- `2e9a5460c` Bound generated layer export filenames by UTF-8 byte length
+- `9cc813d1d` Name Quick Export PNGs after selected groups and layers
+- `93bc39bcc` Layer Style: separator lines in effect Blend Mode lists (#14941)
+- `57c27c811` HDR Toning: name the mode before the selection; assert the CMYK and Lab refusal at every depth
+- `e71acbbb9` Grey HDR Toning with a selection or in CMYK, Lab and Indexed Color documents (#14735)
+- `7b84754a2` Keep opacity midpoints, empty and single opacity stops of a kept gradient (#13557)
+- `8f974de5f` Gradient Fill layers and Gradient Overlay keep Photoshop's gradient (#13557)
+- `a810dafb5` #9059: a test per refinement that fails on main, after merging main (tanish2k09's review)
+- `ecab20de2` Brush Preset picker: a double-click begun beside a recent tile chooses that tile, not an older click's brush (CodeRabbit review on crates/ui-egui/src/tools/brush_picker.rs:457)
+- `646c97e3d` Brush Preset picker: quick clicks on two neighbouring recent tiles pick the second, not a double-click (CodeRabbit review on crates/ui-egui/src/tools/brush_picker.rs:431)
+- `50c80a1c2` Brush Preset picker: every brush picked with the pointer on the recent row counts once it leaves (CodeRabbit review on crates/ui-egui/src/tools/brush_picker.rs:182)
+- `090fcf1a0` Brush Preset picker: a recent tile picked with the pointer on the row keeps its place until the pointer leaves (eliets2 review 5818464371 on brush_picker.rs recent_row)
+- `cd087a5f4` Color Replacement: the tolerance fades over its whole range
+- `3fa1ec7e5` Brush Preset picker: a full recent row fits the narrowest picker (CodeRabbit review on crates/ui-egui/src/tools/brush_picker.rs:414)
+- `f56269180` Brush Preset picker: a double-click on a recent tile chooses the brush it began on (CodeRabbit review on crates/ui-egui/src/tools/brush_picker.rs:412)
+- `13c809f73` Brush Preset picker: note a preset picked in another case under its own name (CodeRabbit review on crates/ui-egui/src/tools/brush_picker.rs:168)
+- `5026ff10d` Brush Preset picker: a row of recently used brushes under the search field (#11884)
+- `9ff794f04` Pencil: a pixel segment after speed spacing doesn't step back
+- `9013edc51` Pencil: a bridged cell blends its neighbours' pressure and time
+- `68f7e579b` Pencil: bridge only pixel steps, not speed or airbrush steps
+- `9882c84dc` Pencil: a 1 px curve has no holes where it bends (#9003)
+- `f4125c46c` Single instance: test the CPU relaunch's --safe-gpu filtering through skip_reason (#6654 review)
+- `74687f3ce` Single instance: private lock file, the CPU relaunch takes part, no stale instance.json (#3755 review)
+- `80b54d289` test(engine): use typed pixel chunks in Stamp gallery checks
+- `86db8e12c` test(algo): use array chunks in noise golden control
+- `9ad4bccb7` ci: retrigger checks after contributor approval
+- `8e9b83781` ci: retrigger checks after contributor approval
+- `cae4e384c` Keep original RGB noise goldens and colored-mode control
+- `884151133` Reuse monochrome noise samples across color channels
+- `18b43023b` Exercise Stamp smoothing detail and an intermediate balance
+- `5c6172300` Choose Stamp ink or paper without intermediate colors
