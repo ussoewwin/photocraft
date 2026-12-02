@@ -114,7 +114,7 @@ choice!(CheckerColors { Light = "light", Medium = "medium", Dark = "dark", Red =
 choice!(LineStyle { Lines = "lines", Dashed = "dashedLines", Dots = "dots" } default Lines);
 choice!(TextEngine { Modern = "modern", EastAsian = "eastAsian", WorldReady = "worldReady" } default WorldReady);
 choice!(FontPreview { Off = "off", Small = "small", Medium = "medium", Large = "large", ExtraLarge = "extraLarge", Huge = "huge" } default Medium);
-choice!(RawColorSpace { Srgb = "srgb", AdobeRgb = "adobeRgb", ProPhoto = "proPhoto", DisplayP3 = "displayP3" } default AdobeRgb);
+choice!(RawColorSpace { Srgb = "srgb", AdobeRgb = "adobeRgb", ProPhoto = "proPhoto", DisplayP3 = "displayP3" } default DisplayP3);
 choice!(RawDepth { Eight = "8", Sixteen = "16" } default Sixteen);
 choice!(RawSharpen { None = "none", Screen = "screen", Glossy = "glossy", Matte = "matte" } default None);
 choice!(
@@ -1247,7 +1247,7 @@ impl RawDemosaic {
 impl Default for RawDefaults {
     fn default() -> Self {
         Self {
-            color_space: RawColorSpace::AdobeRgb,
+            color_space: RawColorSpace::default(),
             bit_depth: RawDepth::Sixteen,
             resolution: 300,
             sharpen_for: RawSharpen::None,
@@ -1902,7 +1902,11 @@ impl Session {
     /// missing-glyph protection.
     pub fn apply_prefs(&mut self) {
         self.scratch_runtime.get_or_insert_with(crate::scratch::Runtime::default);
-        crate::scratch::configure(self.prefs());
+        let scratch = crate::scratch::Settings::of(self.prefs());
+        if self.scratch_applied.as_ref() != Some(&scratch) {
+            crate::scratch::configure(&scratch);
+            self.scratch_applied = Some(scratch);
+        }
         self.scratch_epoch = photocraft_raster::spill::epoch();
         let n = self.prefs().performance.history_states.max(1) as usize;
         let bytes = self.prefs().performance.history_cap_bytes();
@@ -1949,6 +1953,10 @@ impl Session {
 #[cfg(test)]
 #[path = "prefs/raw_defaults_resolution_tests.rs"]
 mod raw_defaults_resolution_tests;
+
+#[cfg(test)]
+#[path = "prefs/raw_defaults_space_default_tests.rs"]
+mod raw_defaults_space_default_tests;
 
 #[cfg(test)]
 #[path = "prefs/reset_keeps_workspaces_tests.rs"]
