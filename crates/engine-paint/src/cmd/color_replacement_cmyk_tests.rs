@@ -161,12 +161,16 @@ fn the_four_clicks_land_on_the_issue_s_ink_table_in_the_space_it_was_measured_in
 /// unless the item asks for another profile). The rule runs there too and keeps the pixel's
 /// lightness; the inks it stores are not the table's, because that space renders the pure blue
 /// foreground as C96.9 M100 Y0 K0, and a Color blend takes its hue from the foreground. Measured
-/// with this change, one click per row.
+/// against `craft-libs` `ab87db1a15` (Lab-PCS trilinear BToA), one click per row.
 #[test]
 fn the_four_clicks_in_the_working_colour_space_store_that_space_s_inks() {
     let mut s = issue_document(None);
-    let want: [[f32; 4]; 4] =
-        [[0.749_019_6, 0.772_549, 0.0, 0.0], [0.345_098, 0.356_862_7, 0.0, 0.0], [0.411_764_7, 0.427_451, 0.0, 0.0], [0.768_627_5, 0.792_156_9, 0.0, 0.0]];
+    let want: [[f32; 4]; 4] = [
+        [0.745_098_05, 0.764_705_9, 0.0, 0.0],
+        [0.341_176_48, 0.349_019_62, 0.0, 0.0],
+        [0.411_764_7, 0.423_529_42, 0.0, 0.0],
+        [0.768_627_46, 0.788_235_3, 0.0, 0.0],
+    ];
     for (i, ((x, y, _), want)) in REFERENCE_ROWS.into_iter().zip(want).enumerate() {
         click(&mut s, x, y, "color");
         assert_inks_pinned(&format!("working-space click {i} at ({x}, {y})"), &inks(&s, x, y), want, 0.5 / 255.0);
@@ -286,8 +290,8 @@ fn a_live_cmyk_stroke_previews_the_documents_cmyk_profile() {
 #[test]
 fn a_tagged_cmyk_16_bit_document_blends_through_its_own_profile_too() {
     for (mode, want, coated) in [
-        ("color", [0.742_946_5, 0.606_225_67, 0.0, 0.0], [0.959_304_2, 1.0, 0.0, 0.0]),
-        ("luminosity", [0.686_488_15, 0.992_675_66, 0.943_694_23, 0.484_611_27], [0.268_467_22, 0.990_020_6, 0.909_620_8, 0.364_675_37]),
+        ("color", [0.737_056_55, 0.603_967_37, 0.0, 0.0], [0.969_283_6, 1.0, 0.0, 0.0]),
+        ("luminosity", [0.357_015_34, 0.972_091_26, 0.872_770_25, 0.618_081_9], [0.261_341_27, 0.962_340_7, 0.863_279_16, 0.353_429_47]),
     ] {
         let mut s = cmyk_session(16);
         tag_cmyk_profile(&mut s, craft_cms::Builtin::CoatedFogra39.profile().to_bytes());
@@ -322,22 +326,22 @@ fn color_blend_on_an_rgb_document_keeps_todays_pixels() {
 /// `image.mode.cmyk` uses unless the item asks for another profile): the ink-channel rule runs
 /// there too, and stores these inks. They are NOT the table's: that space renders pure blue as
 /// C96.9 M100 Y0 K0, and a Color blend takes its hue from the foreground, so the C and M of the
-/// result follow that ratio rather than the table's 89 : 71. Measured with this change.
+/// result follow that ratio rather than the table's 89 : 71. Measured against `craft-libs` `ab87db1a15`.
 #[test]
 fn the_color_click_in_the_working_colour_space_blends_on_the_ink_channels() {
     let mut s = cmyk_session(8);
     click(&mut s, 80, 30, "color");
-    assert_inks_pinned("working-space color", &inks(&s, 80, 30), [0.749_019_6, 0.772_549, 0.0, 0.0], 0.5 / 255.0);
+    assert_inks_pinned("working-space color", &inks(&s, 80, 30), [0.745_098_05, 0.764_705_9, 0.0, 0.0], 0.5 / 255.0);
 }
 
 /// Neighbour, the three blend modes the issue leaves unmeasured, in a CMYK/8 document on the working
-/// colour space: they keep the RGB blend and the inks it stores. Guard test, passes both ways.
+/// colour space: they keep the RGB blend and the inks it stores (measured against `craft-libs` `ab87db1a15`).
 #[test]
 fn the_unmeasured_cmyk_blend_modes_keep_todays_inks_in_the_working_colour_space() {
     for (mode, want) in [
-        ("hue", [0.960_784_3, 1.0, 0.0, 0.0]),
+        ("hue", [0.968_627_45, 1.0, 0.0, 0.0]),
         ("saturation", [0.0, 0.952_941_2, 0.996_078_43, 0.0]),
-        ("luminosity", [0.266_666_68, 0.988_235_3, 0.909_803_9, 0.364_705_9]),
+        ("luminosity", [0.262_745_1, 0.960_784_3, 0.862_745_1, 0.352_941_2]),
     ] {
         let mut s = cmyk_session(8);
         click(&mut s, 80, 30, mode);
@@ -346,21 +350,21 @@ fn the_unmeasured_cmyk_blend_modes_keep_todays_inks_in_the_working_colour_space(
 }
 
 /// Neighbour, an untagged CMYK document: no profile of its own, so the built-in coated conversions
-/// apply exactly as before. Guard test, passes both ways.
+/// apply as updated in `craft-libs` `ab87db1a15`.
 #[test]
 fn an_untagged_cmyk_document_keeps_todays_inks() {
     let mut s = cmyk_session(8);
     clear_profile(&mut s);
     assert!(CmykSpace::for_profile(s.active().unwrap().doc.icc_profile.as_ref()).is_none(), "untagged: the built-in CMYK applies");
     click(&mut s, 80, 30, "luminosity");
-    assert_inks_pinned("untagged luminosity", &inks(&s, 80, 30), [0.266_666_68, 0.988_235_3, 0.909_803_9, 0.364_705_9], 0.5 / 255.0);
+    assert_inks_pinned("untagged luminosity", &inks(&s, 80, 30), [0.262_745_1, 0.960_784_3, 0.862_745_1, 0.352_941_2], 0.5 / 255.0);
 }
 
 /// Neighbour, CMYK/16 (not measured in the issue): the RGB blend and the same inks, up to the finer
-/// quantum. Guard test, passes both ways.
+/// quantum (measured against `craft-libs` `ab87db1a15`).
 #[test]
 fn a_cmyk_16_bit_document_keeps_todays_inks() {
-    for (mode, want) in [("color", [0.959_304_2, 1.0, 0.0, 0.0]), ("luminosity", [0.268_467_22, 0.990_020_6, 0.909_620_8, 0.364_675_37])] {
+    for (mode, want) in [("color", [0.969_283_6, 1.0, 0.0, 0.0]), ("luminosity", [0.261_341_27, 0.962_340_7, 0.863_279_16, 0.353_429_47])] {
         let mut s = cmyk_session(16);
         click(&mut s, 80, 30, mode);
         assert_inks_pinned(&format!("16-bit {mode}"), &inks(&s, 80, 30), want, 1.0 / 65_535.0);
