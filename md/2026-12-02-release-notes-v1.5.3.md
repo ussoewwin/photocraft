@@ -190,11 +190,13 @@ The 42 dependency sources named the earlier craft-libs revision. With the fix co
 - Canvas regressions: 12 passed, 0 failed (27.923 s) at the final pin.
 - craft-libs at the pin: 21,789 passed, 0 failed, 67 skipped; the fork's twelve crates: 3,902 passed, 0 failed.
 - Gates: fmt, egui-fork, clippy, layers, panel-commands and scorecard passed; wasm32 check passed for 22 crates plus the heif feature; parity wrote a byte-identical checklist (restored); `panic_hunt` 8 passed, 0 failed.
+- `cargo xtask ci tests --no-gpu`: CI summary all 2 steps passed; 16,829 passed, 0 failed, 204 skipped.
+- `cargo xtask corpus --all`: all corpora present and verified; `cargo xtask test-corpus`: 2,962 passed, 0 failed, 29 ignored, exit 0.
 - Release build: 28 min 24 s, 0 errors; executable 308,581,376 bytes; launched with the window title `PhotoCraft`; backup SHA-256 prefix E0B4982CE776B508; cleanup left 4/4 product files present and equal to the backup.
 
 ## What these numbers do not prove
 
-The `test` gate step reports 140 tests not run locally because the corpus shards are excluded; `test-corpus` was not run without a fetched corpus. One GPU trial passed on retry in an earlier UI run, so a parallel GPU run can leave a trial unrun.
+The full gate selection includes the GPU group, which the local run replaces with `--no-gpu`; the GPU binaries are exercised in the UI package runs instead. One GPU trial passed on retry in an earlier UI run, so a parallel GPU run can leave a trial unrun.
 
 ## Re-derive
 
