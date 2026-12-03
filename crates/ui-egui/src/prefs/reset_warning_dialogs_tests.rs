@@ -34,6 +34,8 @@ fn harness(files: &Arc<MemoryFiles>, page: Option<&'static str>) -> H {
     let mut h = Harness::builder().with_size(vec2(1280.0, 1000.0)).build_eframe(move |cc| {
         PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
         let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), photocraft_engine::Session::new(), crate::testing::services_over(&files));
+        // Keep labels in English on non-English OS locales so AccessKit queries match upstream strings.
+        let _ = app.run("prefs.set", json!({"values": {"interface.language": "en"}}));
         if let Some(page) = page {
             super::open_preferences(&mut app, page);
         }
