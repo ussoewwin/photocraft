@@ -1394,39 +1394,39 @@ version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "craft-automation",
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
  "craft-browse",
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-cms",
  "craft-color-ui",
  "craft-control",
  "craft-dialogs",
  "craft-draw",
- "craft-font-catalog 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-font-catalog",
  "craft-font-manager",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-host",
+ "craft-i18n",
  "craft-imaging",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-keymap",
  "craft-layers",
  "craft-menu",
  "craft-pages",
  "craft-palette",
- "craft-platform 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-print 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-quit 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-platform",
+ "craft-print",
+ "craft-quit",
  "craft-review",
- "craft-settings 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-settings",
  "craft-table",
  "craft-text",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-theme",
  "craft-theme-editor",
  "craft-theme-store",
  "craft-timeline",
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-update 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-tracked",
+ "craft-ui",
+ "craft-update",
  "craft-webp",
- "craft-window 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-window",
  "egui",
  "toml",
 ]
@@ -1434,7 +1434,7 @@ dependencies = [
 [[package]]
 name = "craft-affinity"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "crc32fast",
  "flate2",
@@ -1455,18 +1455,6 @@ dependencies = [
 [[package]]
 name = "craft-appkit"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "block2 0.6.2",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-core-graphics",
- "objc2-foundation 0.3.2",
-]
-
-[[package]]
-name = "craft-appkit"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "block2 0.6.2",
@@ -1474,14 +1462,6 @@ dependencies = [
  "objc2-app-kit 0.3.2",
  "objc2-core-graphics",
  "objc2-foundation 0.3.2",
-]
-
-[[package]]
-name = "craft-atomic"
-version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "rustix 1.1.6",
 ]
 
 [[package]]
@@ -1498,13 +1478,13 @@ version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "base64 0.23.1",
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
  "craft-control",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-platform 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-host",
+ "craft-keymap",
+ "craft-platform",
+ "craft-theme",
+ "craft-ui",
  "egui",
  "getrandom 0.3.4",
  "hmac",
@@ -1520,34 +1500,16 @@ dependencies = [
 [[package]]
 name = "craft-behavior"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "accesskit",
- "bitflags 2.13.2",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "emath",
- "kurbo 0.13.1",
- "serde",
- "smallvec",
-]
-
-[[package]]
-name = "craft-behavior"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "accesskit",
  "bitflags 2.13.2",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-host",
+ "craft-i18n",
+ "craft-keymap",
+ "craft-theme",
+ "craft-tracked",
+ "craft-ui-macros",
  "emath",
  "kurbo 0.13.1",
  "serde",
@@ -1559,14 +1521,14 @@ name = "craft-browse"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-docpath 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-platform 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-settings 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-docpath",
+ "craft-host",
+ "craft-i18n",
+ "craft-platform",
+ "craft-settings",
+ "craft-theme",
+ "craft-ui",
  "egui",
  "kurbo 0.13.1",
  "serde",
@@ -1575,26 +1537,9 @@ dependencies = [
 [[package]]
 name = "craft-cloud-ui"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "egui",
-]
-
-[[package]]
-name = "craft-cloud-ui"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "egui",
-]
-
-[[package]]
-name = "craft-cms"
-version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "md-5",
- "rayon",
 ]
 
 [[package]]
@@ -1605,11 +1550,6 @@ dependencies = [
  "md-5",
  "rayon",
 ]
-
-[[package]]
-name = "craft-codepage"
-version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
 
 [[package]]
 name = "craft-codepage"
@@ -1619,7 +1559,7 @@ source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d42718
 [[package]]
 name = "craft-color"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "serde",
 ]
@@ -1627,9 +1567,9 @@ dependencies = [
 [[package]]
 name = "craft-color-transform"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-cms",
  "craft-color",
  "serde",
 ]
@@ -1639,17 +1579,17 @@ name = "craft-color-ui"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-cms",
  "craft-drawingml",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-platform 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-settings 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-window 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-host",
+ "craft-i18n",
+ "craft-keymap",
+ "craft-platform",
+ "craft-settings",
+ "craft-theme",
+ "craft-ui",
+ "craft-window",
  "egui",
  "serde",
  "serde_json",
@@ -1661,10 +1601,10 @@ version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "craft-ai-agents",
- "craft-atomic 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-atomic",
  "craft-control-protocol",
  "craft-flags",
- "craft-platform 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-platform",
  "dirs",
  "log",
  "serde",
@@ -1684,17 +1624,17 @@ dependencies = [
 [[package]]
 name = "craft-crs"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "craft-metadata",
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-xml",
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "craft-crw"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -1702,7 +1642,7 @@ dependencies = [
 [[package]]
 name = "craft-dds"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "rayon",
 ]
@@ -1710,7 +1650,7 @@ dependencies = [
 [[package]]
 name = "craft-develop"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "craft-color",
  "craft-color-transform",
@@ -1725,7 +1665,7 @@ dependencies = [
 [[package]]
 name = "craft-develop-model"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "craft-geom",
  "craft-metadata",
@@ -1740,14 +1680,14 @@ version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "block2 0.6.2",
- "craft-appkit 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-atomic 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-appkit",
+ "craft-atomic",
+ "craft-behavior",
  "craft-browse",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-platform 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-host",
+ "craft-i18n",
+ "craft-platform",
+ "craft-ui",
  "egui",
  "futures-lite",
  "log",
@@ -1763,14 +1703,6 @@ dependencies = [
 [[package]]
 name = "craft-docpath"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "craft-docpath"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "serde",
@@ -1781,14 +1713,14 @@ name = "craft-draw"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
  "craft-color-ui",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-settings 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-host",
+ "craft-i18n",
+ "craft-keymap",
+ "craft-settings",
+ "craft-theme",
+ "craft-ui",
  "egui",
  "kurbo 0.13.1",
  "serde",
@@ -1801,7 +1733,7 @@ version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "chrono",
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-xml",
  "kurbo 0.13.1",
  "log",
  "serde",
@@ -1810,12 +1742,12 @@ dependencies = [
 [[package]]
 name = "craft-eps"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 
 [[package]]
 name = "craft-file-formats"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "craft-eps",
  "craft-idml",
@@ -1824,7 +1756,7 @@ dependencies = [
  "craft-ora",
  "craft-pcraft-bundle",
  "craft-raw",
- "craft-svg 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-svg",
  "craft-zip",
  "serde",
  "serde_json",
@@ -1835,23 +1767,9 @@ name = "craft-flags"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-atomic 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-atomic",
  "dirs",
  "toml_edit",
-]
-
-[[package]]
-name = "craft-font-catalog"
-version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "harfrust 0.13.3",
- "kurbo 0.13.1",
- "skrifa 0.47.0",
- "thiserror 2.0.21",
- "unicode-bidi",
- "unicode-segmentation",
- "windows-registry",
 ]
 
 [[package]]
@@ -1874,14 +1792,14 @@ name = "craft-font-manager"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-font-catalog 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-font-catalog",
  "craft-font-store",
- "craft-fonts-build 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-fonts-build",
+ "craft-host",
+ "craft-i18n",
+ "craft-theme",
+ "craft-ui",
  "egui",
  "epaint_default_fonts",
  "log",
@@ -1904,8 +1822,8 @@ version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "cap-primitives",
- "craft-atomic 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-font-catalog 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-atomic",
+ "craft-font-catalog",
  "craft-font-os-windows",
  "flate2",
  "log",
@@ -1924,17 +1842,12 @@ dependencies = [
 [[package]]
 name = "craft-fonts-build"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-
-[[package]]
-name = "craft-fonts-build"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 
 [[package]]
 name = "craft-geom"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "serde",
 ]
@@ -1942,7 +1855,7 @@ dependencies = [
 [[package]]
 name = "craft-heif"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "heic-rs",
  "rayon",
@@ -1951,57 +1864,14 @@ dependencies = [
 [[package]]
 name = "craft-host"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "bitflags 2.13.2",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "egui",
- "serde",
- "toml",
- "web-time",
-]
-
-[[package]]
-name = "craft-host"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "bitflags 2.13.2",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-i18n",
  "egui",
  "serde",
  "toml",
  "web-time",
-]
-
-[[package]]
-name = "craft-i18n"
-version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "brotli 9.1.3",
- "brotli-decompressor 6.3.2",
- "chrono",
- "fixed_decimal",
- "icu_calendar",
- "icu_collator",
- "icu_datetime",
- "icu_decimal",
- "icu_locale_core",
- "icu_locale_fallback",
- "icu_normalizer",
- "icu_plurals",
- "icu_properties",
- "icu_provider",
- "icu_provider_adapters",
- "icu_provider_blob",
- "icu_time",
- "log",
- "objc2-foundation 0.3.2",
- "sys-locale",
- "unicode-bidi",
- "windows-registry",
- "writeable",
 ]
 
 [[package]]
@@ -2037,9 +1907,9 @@ dependencies = [
 [[package]]
 name = "craft-idml"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-xml",
  "craft-zip",
  "thiserror 2.0.21",
 ]
@@ -2047,7 +1917,7 @@ dependencies = [
 [[package]]
 name = "craft-image-codecs"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "craft-dds",
  "craft-heif",
@@ -2077,13 +1947,13 @@ name = "craft-imaging"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
  "craft-color-ui",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-host",
+ "craft-i18n",
+ "craft-keymap",
+ "craft-theme",
+ "craft-ui",
  "egui",
  "kurbo 0.13.1",
  "serde",
@@ -2098,7 +1968,7 @@ source = "git+https://github.com/storytold/craft-libs?rev=26ea14b755616bd184fa65
 [[package]]
 name = "craft-jpeg"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -2106,28 +1976,13 @@ dependencies = [
 [[package]]
 name = "craft-keymap"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "egui",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "craft-keymap"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-host",
+ "craft-i18n",
+ "craft-tracked",
+ "craft-ui-macros",
+ "craft-xml",
  "egui",
  "serde",
  "serde_json",
@@ -2136,9 +1991,9 @@ dependencies = [
 [[package]]
 name = "craft-kra"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-xml",
  "craft-zip",
  "thiserror 2.0.21",
 ]
@@ -2148,11 +2003,11 @@ name = "craft-layers"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-i18n",
+ "craft-keymap",
+ "craft-theme",
+ "craft-ui",
  "egui",
  "serde",
 ]
@@ -2162,14 +2017,14 @@ name = "craft-menu"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-quit 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-window 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-host",
+ "craft-i18n",
+ "craft-keymap",
+ "craft-quit",
+ "craft-theme",
+ "craft-ui",
+ "craft-window",
  "egui",
  "serde",
  "serde_json",
@@ -2178,7 +2033,7 @@ dependencies = [
 [[package]]
 name = "craft-metadata"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "brotli-decompressor 6.3.2",
  "chrono",
@@ -2190,7 +2045,7 @@ dependencies = [
 [[package]]
 name = "craft-nightly"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "uds_windows",
  "winsafe",
@@ -2199,9 +2054,9 @@ dependencies = [
 [[package]]
 name = "craft-ora"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-xml",
  "craft-zip",
  "thiserror 2.0.21",
 ]
@@ -2211,11 +2066,11 @@ name = "craft-pages"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-keymap",
  "craft-text",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-theme",
+ "craft-ui",
  "egui",
  "kurbo 0.13.1",
  "serde",
@@ -2230,11 +2085,11 @@ source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d42718
 [[package]]
 name = "craft-pcraft-bundle"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "blake3",
- "craft-atomic 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-pcraft-format 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-atomic",
+ "craft-pcraft-format 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
  "craft-zip",
  "ruzstd",
  "thiserror 2.0.21",
@@ -2254,7 +2109,7 @@ dependencies = [
 [[package]]
 name = "craft-pcraft-format"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "flate2",
  "serde",
@@ -2265,7 +2120,7 @@ dependencies = [
 [[package]]
 name = "craft-pdf"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "bytemuck",
  "flate2",
@@ -2278,17 +2133,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-pdf"
-version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
-dependencies = [
- "serde",
-]
-
-[[package]]
 name = "craft-pdn"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "flate2",
  "thiserror 2.0.21",
@@ -2297,50 +2144,17 @@ dependencies = [
 [[package]]
 name = "craft-platform"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "async-channel",
- "async-io",
- "async-process",
- "craft-appkit 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-atomic 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-docpath 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "futures-lite",
- "js-sys",
- "log",
- "objc2-app-kit 0.3.2",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "rfd",
- "serde",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "web-time",
- "windows 0.62.2",
- "x11rb",
- "xcap",
- "zbus",
-]
-
-[[package]]
-name = "craft-platform"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "async-channel",
  "async-io",
  "async-process",
- "craft-appkit 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-atomic 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-docpath 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-appkit",
+ "craft-atomic",
+ "craft-docpath",
+ "craft-host",
+ "craft-i18n",
+ "craft-theme",
  "futures-lite",
  "js-sys",
  "log",
@@ -2363,7 +2177,7 @@ dependencies = [
 [[package]]
 name = "craft-plist"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -2371,32 +2185,12 @@ dependencies = [
 [[package]]
 name = "craft-print"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-winprint-gdi",
- "js-sys",
- "log",
- "miniz_oxide 0.9.1",
- "roxmltree 0.21.2",
- "serde",
- "serde_json",
- "tempfile",
- "wasm-bindgen",
- "web-sys",
- "winprint",
- "winsafe",
-]
-
-[[package]]
-name = "craft-print"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-host",
+ "craft-theme",
+ "craft-ui",
  "craft-winprint-gdi",
  "egui",
  "js-sys",
@@ -2415,24 +2209,12 @@ dependencies = [
 [[package]]
 name = "craft-psd"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "encoding_rs",
  "flate2",
  "rayon",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "craft-quit"
-version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "dispatch2",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "wasm-bindgen",
- "web-sys",
 ]
 
 [[package]]
@@ -2451,7 +2233,7 @@ dependencies = [
 [[package]]
 name = "craft-raw"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "chrono",
  "craft-crw",
@@ -2472,13 +2254,13 @@ version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "base64 0.23.1",
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-host",
+ "craft-i18n",
+ "craft-keymap",
  "craft-pages",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-theme",
+ "craft-ui",
  "egui",
  "image",
  "kurbo 0.13.1",
@@ -2488,27 +2270,10 @@ dependencies = [
 [[package]]
 name = "craft-settings"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "craft-atomic 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "dirs",
- "log",
- "serde",
- "serde_json",
- "toml",
- "toml_edit",
- "web-sys",
- "web-time",
-]
-
-[[package]]
-name = "craft-settings"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-atomic 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-atomic",
+ "craft-host",
  "dirs",
  "log",
  "serde",
@@ -2522,10 +2287,10 @@ dependencies = [
 [[package]]
 name = "craft-svg"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "craft-image-codecs",
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-xml",
  "data-url",
  "flate2",
  "gif",
@@ -2541,31 +2306,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-svg"
-version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
-dependencies = [
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "flate2",
- "kurbo 0.13.1",
- "quick-xml 0.41.0",
- "resvg 0.48.1",
- "roxmltree 0.21.2",
- "thiserror 2.0.21",
- "usvg 0.48.1",
- "vectorcraft-geom",
- "vectorcraft-pathops",
-]
-
-[[package]]
 name = "craft-table"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-keymap",
+ "craft-theme",
+ "craft-ui",
  "egui",
 ]
 
@@ -2584,12 +2332,12 @@ name = "craft-text"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
  "craft-font-manager",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-host",
+ "craft-keymap",
+ "craft-theme",
+ "craft-ui",
  "egui",
  "hypher",
  "miniz_oxide 0.8.9",
@@ -2605,26 +2353,11 @@ dependencies = [
 [[package]]
 name = "craft-theme"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "bitflags 2.13.2",
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "ecolor",
- "log",
- "serde",
- "serde_json",
- "smallvec",
-]
-
-[[package]]
-name = "craft-theme"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "bitflags 2.13.2",
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-tracked",
+ "craft-ui-macros",
  "ecolor",
  "log",
  "serde",
@@ -2637,9 +2370,9 @@ name = "craft-theme-editor"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-theme",
+ "craft-ui",
  "egui",
 ]
 
@@ -2648,10 +2381,10 @@ name = "craft-theme-store"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-atomic 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-atomic",
+ "craft-behavior",
+ "craft-theme",
+ "craft-ui",
  "dirs",
  "egui",
  "serde",
@@ -2661,7 +2394,7 @@ dependencies = [
 [[package]]
 name = "craft-tiff"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -2682,20 +2415,15 @@ name = "craft-timeline"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-keymap",
+ "craft-theme",
  "craft-time",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-ui",
  "egui",
  "serde",
  "web-time",
 ]
-
-[[package]]
-name = "craft-tracked"
-version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
 
 [[package]]
 name = "craft-tracked"
@@ -2708,45 +2436,15 @@ dependencies = [
 [[package]]
 name = "craft-ui"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "craft-cloud-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-canvas 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-contract 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-panels 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-patterns 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-shell 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-widgets 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
-]
-
-[[package]]
-name = "craft-ui"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-cloud-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-canvas 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-contract 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-panels 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-patterns 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-shell 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-widgets 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
-]
-
-[[package]]
-name = "craft-ui-canvas"
-version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-panels 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "egui",
- "serde",
- "serde_json",
+ "craft-cloud-ui",
+ "craft-ui-canvas",
+ "craft-ui-contract",
+ "craft-ui-panels",
+ "craft-ui-patterns",
+ "craft-ui-shell",
+ "craft-ui-widgets",
 ]
 
 [[package]]
@@ -2754,13 +2452,13 @@ name = "craft-ui-canvas"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-font-catalog 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-panels 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-font-catalog",
+ "craft-i18n",
+ "craft-keymap",
+ "craft-theme",
+ "craft-ui-macros",
+ "craft-ui-panels",
  "egui",
  "serde",
  "serde_json",
@@ -2769,63 +2467,25 @@ dependencies = [
 [[package]]
 name = "craft-ui-contract"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "accesskit",
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-codepage 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-font-catalog 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-fonts-build 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-platform 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-quit 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-settings 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-svg 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-window 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "egui",
- "epaint_default_fonts",
- "flate2",
- "inventory",
- "log",
- "scoped-tls",
- "serde",
- "serde_json",
- "siphasher",
- "skrifa 0.44.0",
- "smallvec",
- "toml",
- "typeid",
- "wasm-bindgen-futures",
- "web-time",
-]
-
-[[package]]
-name = "craft-ui-contract"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "accesskit",
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-codepage 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-font-catalog 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-fonts-build 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-platform 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-quit 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-settings 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-svg 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-codepage",
+ "craft-font-catalog",
+ "craft-fonts-build",
+ "craft-host",
+ "craft-i18n",
+ "craft-keymap",
+ "craft-platform",
+ "craft-quit",
+ "craft-settings",
+ "craft-svg",
  "craft-testkit",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-window 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-theme",
+ "craft-tracked",
+ "craft-ui-macros",
+ "craft-window",
  "egui",
  "egui_kittest",
  "epaint_default_fonts",
@@ -2849,17 +2509,6 @@ dependencies = [
 [[package]]
 name = "craft-ui-macros"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "proc-macro-crate",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "craft-ui-macros"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "proc-macro-crate",
@@ -2871,34 +2520,16 @@ dependencies = [
 [[package]]
 name = "craft-ui-panels"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-quit 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-widgets 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "egui",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "craft-ui-panels"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-quit 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-widgets 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-host",
+ "craft-i18n",
+ "craft-keymap",
+ "craft-quit",
+ "craft-theme",
+ "craft-ui-macros",
+ "craft-ui-widgets",
  "egui",
  "serde",
  "serde_json",
@@ -2907,37 +2538,16 @@ dependencies = [
 [[package]]
 name = "craft-ui-patterns"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-pdf 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-panels 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "egui",
- "serde",
- "serde_json",
- "toml",
- "toml_edit",
- "zeroize",
-]
-
-[[package]]
-name = "craft-ui-patterns"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-pdf 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-panels 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-host",
+ "craft-i18n",
+ "craft-keymap",
+ "craft-pdf",
+ "craft-theme",
+ "craft-ui-macros",
+ "craft-ui-panels",
  "egui",
  "serde",
  "serde_json",
@@ -2949,37 +2559,17 @@ dependencies = [
 [[package]]
 name = "craft-ui-shell"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-platform 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-svg 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-panels 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-window 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "egui",
- "raw-window-handle",
- "serde",
- "web-time",
-]
-
-[[package]]
-name = "craft-ui-shell"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-platform 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-svg 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-panels 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-window 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-host",
+ "craft-i18n",
+ "craft-platform",
+ "craft-svg",
+ "craft-theme",
+ "craft-ui-macros",
+ "craft-ui-panels",
+ "craft-window",
  "egui",
  "raw-window-handle",
  "serde",
@@ -2989,35 +2579,16 @@ dependencies = [
 [[package]]
 name = "craft-ui-widgets"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-svg 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-contract 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "egui",
- "log",
- "serde",
- "smallvec",
-]
-
-[[package]]
-name = "craft-ui-widgets"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-keymap 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-svg 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-contract 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-behavior",
+ "craft-host",
+ "craft-i18n",
+ "craft-keymap",
+ "craft-svg",
+ "craft-theme",
+ "craft-ui-contract",
+ "craft-ui-macros",
  "egui",
  "log",
  "serde",
@@ -3027,45 +2598,13 @@ dependencies = [
 [[package]]
 name = "craft-update"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "dunce",
- "ed25519-dalek",
- "egui",
- "flate2",
- "image",
- "log",
- "plist",
- "rustix 1.1.6",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tar",
- "tempfile",
- "toml",
- "ureq",
- "verifysign",
- "winreg",
- "winsafe",
- "zip",
-]
-
-[[package]]
-name = "craft-update"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "base64 0.22.1",
  "chrono",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-theme 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-host",
+ "craft-theme",
+ "craft-ui",
  "dunce",
  "ed25519-dalek",
  "egui",
@@ -3099,14 +2638,6 @@ dependencies = [
 [[package]]
 name = "craft-win32"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "winsafe",
-]
-
-[[package]]
-name = "craft-win32"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "winsafe",
@@ -3115,38 +2646,14 @@ dependencies = [
 [[package]]
 name = "craft-window"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "craft-appkit 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-atomic 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-settings 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-win32 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "egui",
- "muda",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "raw-window-handle",
- "serde",
- "serde_json",
- "wayland-client",
- "winsafe",
- "x11rb",
-]
-
-[[package]]
-name = "craft-window"
-version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
- "craft-appkit 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-atomic 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-behavior 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-host 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-settings 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-win32 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-appkit",
+ "craft-atomic",
+ "craft-behavior",
+ "craft-host",
+ "craft-settings",
+ "craft-win32",
  "egui",
  "muda",
  "objc2 0.6.5",
@@ -3171,19 +2678,9 @@ dependencies = [
 [[package]]
 name = "craft-xcf"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "flate2",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "craft-xml"
-version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
-dependencies = [
- "quick-xml 0.41.0",
- "serde",
  "thiserror 2.0.21",
 ]
 
@@ -3200,7 +2697,7 @@ dependencies = [
 [[package]]
 name = "craft-zip"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "flate2",
  "thiserror 2.0.21",
@@ -4724,7 +4221,7 @@ dependencies = [
 [[package]]
 name = "hayro"
 version = "0.7.1"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "bytemuck",
  "hayro-interpret",
@@ -4754,7 +4251,7 @@ dependencies = [
 [[package]]
 name = "hayro-interpret"
 version = "0.7.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "bitflags 2.13.2",
  "hayro-cmap",
@@ -4772,7 +4269,7 @@ dependencies = [
 [[package]]
 name = "hayro-jbig2"
 version = "0.3.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "fearless_simd",
  "hayro-ccitt",
@@ -4796,7 +4293,7 @@ checksum = "bc2d80da85f31c3fdc0366431f44cfd645a9da1e242ed1f4a61f213d9765660f"
 [[package]]
 name = "hayro-syntax"
 version = "0.7.2"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "flate2",
  "hayro-ccitt",
@@ -5905,7 +5402,7 @@ checksum = "d4a5ff6bcca6c4867b1c4fd4ef63e4db7436ef363e0ad7531d1558856bae64f4"
 [[package]]
 name = "linesweeper"
 version = "0.5.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "arrayvec",
  "kurbo 0.13.1",
@@ -7131,12 +6628,12 @@ dependencies = [
  "clap",
  "core-graphics2",
  "craft",
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-cms",
  "craft-image-codecs",
  "craft-nightly",
- "craft-svg 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-update 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-svg",
+ "craft-update",
+ "craft-xml",
  "eframe",
  "egui",
  "egui_kittest",
@@ -7184,7 +6681,7 @@ dependencies = [
  "craft-develop",
  "craft-develop-model",
  "craft-metadata",
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-xml",
  "criterion",
  "photocraft-color",
  "photocraft-geom",
@@ -7236,7 +6733,7 @@ dependencies = [
  "clap_complete",
  "clap_mangen",
  "craft",
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-cms",
  "craft-image-codecs",
  "craft-psd",
  "photocraft-automation",
@@ -7259,9 +6756,9 @@ dependencies = [
 name = "photocraft-color"
 version = "0.23.1"
 dependencies = [
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-cms",
+ "craft-tracked",
+ "craft-ui-macros",
  "serde",
 ]
 
@@ -7269,7 +6766,7 @@ dependencies = [
 name = "photocraft-compose"
 version = "0.23.1"
 dependencies = [
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-cms",
  "criterion",
  "photocraft-color",
  "photocraft-doc",
@@ -7285,8 +6782,8 @@ dependencies = [
 name = "photocraft-doc"
 version = "0.23.1"
 dependencies = [
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-tracked",
+ "craft-ui-macros",
  "photocraft-color",
  "photocraft-geom",
  "photocraft-raster",
@@ -7300,7 +6797,7 @@ version = "0.23.1"
 dependencies = [
  "blake3",
  "craft-affinity",
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-cms",
  "craft-develop-model",
  "craft-image-codecs",
  "craft-psd",
@@ -7335,16 +6832,16 @@ dependencies = [
  "chrono",
  "craft",
  "craft-affinity",
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-cms",
  "craft-develop-model",
  "craft-file-formats",
  "craft-image-codecs",
  "craft-pcraft-format 0.1.0 (git+https://github.com/storytold/craft-libs?rev=26ea14b755616bd184fa65709db5017f8d9c4e75)",
- "craft-print 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-print",
  "craft-psd",
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-tracked",
+ "craft-ui-macros",
+ "craft-xml",
  "exr",
  "flate2",
  "photocraft-algo",
@@ -7380,7 +6877,7 @@ dependencies = [
 name = "photocraft-engine-paint"
 version = "0.23.1"
 dependencies = [
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-cms",
  "craft-image-codecs",
  "photocraft-algo",
  "photocraft-color",
@@ -7404,9 +6901,9 @@ dependencies = [
  "base64 0.22.1",
  "blake3",
  "chrono",
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-cms",
  "craft-image-codecs",
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-xml",
  "flate2",
  "photocraft-algo",
  "photocraft-color",
@@ -7433,7 +6930,7 @@ dependencies = [
  "blake3",
  "craft-image-codecs",
  "craft-pcraft-bundle",
- "craft-pcraft-format 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-pcraft-format 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
  "craft-zip",
  "crc32fast",
  "exacl",
@@ -7456,8 +6953,8 @@ dependencies = [
 name = "photocraft-geom"
 version = "0.23.1"
 dependencies = [
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-tracked",
+ "craft-ui-macros",
  "serde",
 ]
 
@@ -7466,7 +6963,7 @@ name = "photocraft-gpu"
 version = "0.23.1"
 dependencies = [
  "bytemuck",
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-cms",
  "half",
  "log",
  "photocraft-algo",
@@ -7489,20 +6986,20 @@ dependencies = [
  "blake3",
  "craft",
  "craft-affinity",
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-cms",
  "craft-crs",
- "craft-docpath 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-docpath",
  "craft-file-formats",
  "craft-image-codecs",
  "craft-kra",
  "craft-ora",
- "craft-pdf 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-pdf",
  "craft-pdn",
  "craft-psd",
- "craft-svg 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-svg",
  "craft-tiff",
  "craft-xcf",
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-xml",
  "crc32fast",
  "encoding_rs",
  "flate2",
@@ -7549,8 +7046,8 @@ dependencies = [
 name = "photocraft-ops"
 version = "0.23.1"
 dependencies = [
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-tracked",
+ "craft-ui-macros",
  "photocraft-doc",
 ]
 
@@ -7559,9 +7056,9 @@ name = "photocraft-paint"
 version = "0.23.1"
 dependencies = [
  "base64 0.23.1",
- "craft-cms 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-cms",
+ "craft-tracked",
+ "craft-ui-macros",
  "photocraft-color",
  "photocraft-geom",
  "photocraft-raster",
@@ -7591,8 +7088,8 @@ dependencies = [
 name = "photocraft-raster"
 version = "0.23.1"
 dependencies = [
- "craft-tracked 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
- "craft-ui-macros 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-tracked",
+ "craft-ui-macros",
  "crc32fast",
  "lz4_flex",
  "photocraft-color",
@@ -7650,7 +7147,7 @@ name = "photocraft-text"
 version = "0.23.1"
 dependencies = [
  "base64 0.23.1",
- "craft-font-catalog 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c)",
+ "craft-font-catalog",
  "craft-font-manager",
  "craft-plist",
  "craft-psd",
@@ -7673,11 +7170,11 @@ dependencies = [
  "core-graphics",
  "craft",
  "craft-file-formats",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-i18n",
  "craft-image-codecs",
- "craft-print 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-print",
  "craft-psd",
- "craft-xml 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-xml",
  "eframe",
  "egui",
  "egui_extras",
@@ -10462,7 +9959,7 @@ dependencies = [
 [[package]]
 name = "vello_common"
 version = "0.0.8"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "bytemuck",
  "fearless_simd",
@@ -10510,7 +10007,7 @@ dependencies = [
 [[package]]
 name = "vello_cpu"
 version = "0.0.8"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 dependencies = [
  "bytemuck",
  "glifo 0.1.1",
@@ -11893,7 +11390,7 @@ version = "0.23.1"
 dependencies = [
  "chrono",
  "craft",
- "craft-i18n 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853)",
+ "craft-i18n",
  "serde",
  "serde_json",
  "tempfile",
@@ -12261,14 +11758,14 @@ source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f
 [[patch.unused]]
 name = "hayro-cmap"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 
 [[patch.unused]]
 name = "hayro-postscript"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
 
 [[patch.unused]]
 name = "krilla"
 version = "0.8.2"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=49164d2a34d6f8605dfc345bb8794aa7ce046853#49164d2a34d6f8605dfc345bb8794aa7ce046853"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=a27c5c7d8ef45746d427180e994239b3607b974c#a27c5c7d8ef45746d427180e994239b3607b974c"
