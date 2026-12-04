@@ -33,7 +33,8 @@ fn any_badge(c: &Option<Cursor>) -> Option<Option<CursorBadge>> {
     match c {
         Some(Cursor::Painted(PaintedCursor::Circle { badge, .. } | PaintedCursor::Outline { badge, .. } | PaintedCursor::Tool { badge, .. })) => Some(*badge),
         Some(Cursor::Painted(PaintedCursor::Badged { badge, .. })) => Some(Some(*badge)),
-        Some(Cursor::Painted(PaintedCursor::Crosshair)) => Some(None),
+        Some(Cursor::Painted(PaintedCursor::PointerTool { badge, .. })) => Some(*badge),
+        Some(Cursor::Painted(PaintedCursor::Crosshair | PaintedCursor::PreciseCrosshair)) => Some(None),
         _ => None,
     }
 }
