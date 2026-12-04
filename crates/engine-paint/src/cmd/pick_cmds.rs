@@ -132,6 +132,8 @@ fn pick_target_with_locked(doc: &Document, x: i32, y: i32, group: bool, move_aut
         return Some(hit);
     }
     Some(if group { top_group(doc, hit) } else { hit })
+}
+
 /// The layers the Move tool's Show Previous / Next Layer Boundary keys step through at (x, y),
 /// topmost first: the visible layers with pixels there that Auto-Select could pick (the same hit
 /// test, the same locks skipped), never the Background or an artboard.
