@@ -211,7 +211,7 @@ pub(crate) fn source_states(app: &PhotocraftApp, name: &'static str) -> std::syn
 }
 
 /// The Select and Mask… button; its enabled state is [`command_states`]'.
-fn select_and_mask(app: &PhotocraftApp, ui: &mut egui::Ui) {
+pub(crate) fn select_and_mask(app: &PhotocraftApp, ui: &mut egui::Ui) {
     if app.session.prefs().workspace.narrow_options_bar() {
         IconButton::command(IconId::new("layer_mask"), SELECT_AND_MASK).tooltip(label("Select and Mask…")).show(ui);
     } else {
