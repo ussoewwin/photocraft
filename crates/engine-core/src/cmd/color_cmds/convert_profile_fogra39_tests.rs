@@ -25,9 +25,9 @@ fn separate(background: &str, intent: &str, bpc: bool) -> [f32; 4] {
     [px[0], px[1], px[2], px[3]].map(|v| v * 100.0)
 }
 
-/// Within 2.5 % per ink (`craft-libs` `fogra39` suite tolerance after the 49-point BToA trilinear
-/// regeneration in craft-libs PR #4055): the Saturation red patch and 8-bit `#1e3cc8` Absolute
-/// separation lie within 2.5 % of the reference (`#1e3cc8` lands at ~90.6 % vs 92.6 % cyan).
+/// Within 2.5 % per ink, the limit craft-cms holds its own reference separations to. Lab PCS
+/// tables interpolate trilinearly since craft-libs#4055, which moves the absolute-intent blue
+/// just past 2 %.
 #[test]
 fn srgb_to_fogra39_matches_the_reference_inks() {
     let mut failures = Vec::new();

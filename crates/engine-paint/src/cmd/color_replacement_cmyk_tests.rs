@@ -161,7 +161,7 @@ fn the_four_clicks_land_on_the_issue_s_ink_table_in_the_space_it_was_measured_in
 /// unless the item asks for another profile). The rule runs there too and keeps the pixel's
 /// lightness; the inks it stores are not the table's, because that space renders the pure blue
 /// foreground as C96.9 M100 Y0 K0, and a Color blend takes its hue from the foreground. Measured
-/// against `craft-libs` `ab87db1a15` (Lab-PCS trilinear BToA), one click per row.
+/// with this change, one click per row.
 #[test]
 fn the_four_clicks_in_the_working_colour_space_store_that_space_s_inks() {
     let mut s = issue_document(None);
@@ -171,10 +171,12 @@ fn the_four_clicks_in_the_working_colour_space_store_that_space_s_inks() {
         [0.411_764_7, 0.423_529_42, 0.0, 0.0],
         [0.768_627_46, 0.788_235_3, 0.0, 0.0],
     ];
+    let mut misses = Vec::new();
     for (i, ((x, y, _), want)) in REFERENCE_ROWS.into_iter().zip(want).enumerate() {
         click(&mut s, x, y, "color");
-        assert_inks_pinned(&format!("working-space click {i} at ({x}, {y})"), &inks(&s, x, y), want, 0.5 / 255.0);
+        misses.extend(pinned_miss(&format!("working-space click {i} at ({x}, {y})"), &inks(&s, x, y), want, 0.5 / 255.0));
     }
+    assert_no_misses(&misses);
 }
 
 /// The lightness the issue is about: a Color click keeps the lightness of the pixel it lands on
@@ -289,6 +291,7 @@ fn a_live_cmyk_stroke_previews_the_documents_cmyk_profile() {
 /// clicks, whatever profile the document carried.
 #[test]
 fn a_tagged_cmyk_16_bit_document_blends_through_its_own_profile_too() {
+    let mut misses = Vec::new();
     for (mode, want, coated) in [
         ("color", [0.737_056_55, 0.603_967_37, 0.0, 0.0], [0.969_283_6, 1.0, 0.0, 0.0]),
         ("luminosity", [0.357_015_34, 0.972_091_26, 0.872_770_25, 0.618_081_9], [0.261_341_27, 0.962_340_7, 0.863_279_16, 0.353_429_47]),
@@ -296,18 +299,29 @@ fn a_tagged_cmyk_16_bit_document_blends_through_its_own_profile_too() {
         let mut s = cmyk_session(16);
         tag_cmyk_profile(&mut s, craft_cms::Builtin::CoatedFogra39.profile().to_bytes());
         click(&mut s, 80, 30, mode);
-        assert_inks_pinned(&format!("16-bit tagged {mode}"), &inks(&s, 80, 30), want, 1.0 / 65_535.0);
+        misses.extend(pinned_miss(&format!("16-bit tagged {mode}"), &inks(&s, 80, 30), want, 1.0 / 65_535.0));
         let apart = (0..4).map(|i| (inks(&s, 80, 30)[i] - coated[i]).abs()).fold(0.0f32, f32::max);
         assert!(apart > 0.05, "16-bit {mode}: the tagged document stored the built-in coated inks {coated:?}");
     }
+    assert_no_misses(&misses);
 }
 
 /// Compare stored inks with a pinned golden value, to the quantum of the depth. The tests say which
 /// run each value came from: a run of `upstream/main`, or a run of this change.
 fn assert_inks_pinned(what: &str, got: &[f32; 4], want: [f32; 4], quantum: f32) {
-    for i in 0..4 {
-        assert!((got[i] - want[i]).abs() < quantum, "{what}: ink {i} is {}, want {}", got[i], want[i]);
+    if let Some(miss) = pinned_miss(what, got, want, quantum) {
+        panic!("{miss}");
     }
+}
+
+/// The mismatch [`assert_inks_pinned`] reports, so a test over several rows can name every row
+/// that moved instead of stopping at the first.
+fn pinned_miss(what: &str, got: &[f32; 4], want: [f32; 4], quantum: f32) -> Option<String> {
+    (0..4).find(|&i| (got[i] - want[i]).abs() >= quantum).map(|i| format!("{what}: ink {i} is {}, want {}; inks {got:?}, want {want:?}", got[i], want[i]))
+}
+
+fn assert_no_misses(misses: &[String]) {
+    assert!(misses.is_empty(), "{}", misses.join("\n"));
 }
 
 /// Neighbour, an RGB document: the Color blend and the untouched pixels are exactly what they were
@@ -326,7 +340,7 @@ fn color_blend_on_an_rgb_document_keeps_todays_pixels() {
 /// `image.mode.cmyk` uses unless the item asks for another profile): the ink-channel rule runs
 /// there too, and stores these inks. They are NOT the table's: that space renders pure blue as
 /// C96.9 M100 Y0 K0, and a Color blend takes its hue from the foreground, so the C and M of the
-/// result follow that ratio rather than the table's 89 : 71. Measured against `craft-libs` `ab87db1a15`.
+/// result follow that ratio rather than the table's 89 : 71. Measured with this change.
 #[test]
 fn the_color_click_in_the_working_colour_space_blends_on_the_ink_channels() {
     let mut s = cmyk_session(8);
@@ -335,9 +349,10 @@ fn the_color_click_in_the_working_colour_space_blends_on_the_ink_channels() {
 }
 
 /// Neighbour, the three blend modes the issue leaves unmeasured, in a CMYK/8 document on the working
-/// colour space: they keep the RGB blend and the inks it stores (measured against `craft-libs` `ab87db1a15`).
+/// colour space: they keep the RGB blend and the inks it stores. Guard test, passes both ways.
 #[test]
 fn the_unmeasured_cmyk_blend_modes_keep_todays_inks_in_the_working_colour_space() {
+    let mut misses = Vec::new();
     for (mode, want) in [
         ("hue", [0.968_627_45, 1.0, 0.0, 0.0]),
         ("saturation", [0.0, 0.952_941_2, 0.996_078_43, 0.0]),
@@ -345,12 +360,13 @@ fn the_unmeasured_cmyk_blend_modes_keep_todays_inks_in_the_working_colour_space(
     ] {
         let mut s = cmyk_session(8);
         click(&mut s, 80, 30, mode);
-        assert_inks_pinned(&format!("{mode} mode"), &inks(&s, 80, 30), want, 0.5 / 255.0);
+        misses.extend(pinned_miss(&format!("{mode} mode"), &inks(&s, 80, 30), want, 0.5 / 255.0));
     }
+    assert_no_misses(&misses);
 }
 
 /// Neighbour, an untagged CMYK document: no profile of its own, so the built-in coated conversions
-/// apply as updated in `craft-libs` `ab87db1a15`.
+/// apply exactly as before. Guard test, passes both ways.
 #[test]
 fn an_untagged_cmyk_document_keeps_todays_inks() {
     let mut s = cmyk_session(8);
@@ -361,12 +377,14 @@ fn an_untagged_cmyk_document_keeps_todays_inks() {
 }
 
 /// Neighbour, CMYK/16 (not measured in the issue): the RGB blend and the same inks, up to the finer
-/// quantum (measured against `craft-libs` `ab87db1a15`).
+/// quantum. Guard test, passes both ways.
 #[test]
 fn a_cmyk_16_bit_document_keeps_todays_inks() {
+    let mut misses = Vec::new();
     for (mode, want) in [("color", [0.969_283_6, 1.0, 0.0, 0.0]), ("luminosity", [0.261_341_27, 0.962_340_7, 0.863_279_16, 0.353_429_47])] {
         let mut s = cmyk_session(16);
         click(&mut s, 80, 30, mode);
-        assert_inks_pinned(&format!("16-bit {mode}"), &inks(&s, 80, 30), want, 1.0 / 65_535.0);
+        misses.extend(pinned_miss(&format!("16-bit {mode}"), &inks(&s, 80, 30), want, 1.0 / 65_535.0));
     }
+    assert_no_misses(&misses);
 }

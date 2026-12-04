@@ -95,6 +95,8 @@ mod layer_params;
 mod layer_references;
 pub mod lens_cmds;
 pub mod magnetic_cmds;
+#[cfg(test)]
+mod mask_view_backslash_from_gray_tests;
 pub mod mask_view_cmds;
 pub mod migrate_cmds;
 pub mod mode_cmds;
@@ -114,6 +116,8 @@ pub mod photo_cmds;
 pub mod plugin_cmds;
 pub mod preset_import_cmds;
 pub mod print_cmds;
+#[cfg(test)]
+mod remove_background_mask_target_tests;
 pub mod render_cmds;
 pub mod sam3_select_cmds;
 
@@ -139,6 +143,8 @@ pub mod table;
 pub mod timeline_cmds;
 pub mod transform_cmds;
 pub mod type_cmds;
+#[cfg(test)]
+mod type_create_special_modes_refused_tests;
 pub mod type_extra_cmds;
 #[cfg(test)]
 mod type_indexed_mode_tests;
