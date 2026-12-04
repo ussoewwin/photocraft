@@ -315,7 +315,6 @@ impl CanvasTool for RetouchTool<'_> {
             },
             _ => (None, false),
         });
-        });
         match badge {
             Some(badge) => PaintedCursor::badged(CursorIcon::Crosshair, badge).into(),
             None if own && !cx.precise() => Cursor::Painted(PaintedCursor::pointer_tool(PointerGlyph::Arrow, crate::icons::tool_icon(self.tool))),
