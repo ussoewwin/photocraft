@@ -79,6 +79,8 @@ pub(crate) fn quick_selection_segments(app: &mut PhotocraftApp, ui: &mut egui::U
     if let Some(operation) = picked {
         app.ui.tool_options.quick_selection_mode = selection_mode_of(operation).min(2);
     }
+}
+
 
 /// Whether ⇧ alone is held with a marquee over the active canvas, no dialog open: a drag started now adds to the
 /// selection, so the segments show Add until the key is released (#18124). ⌥ and ⇧⌥, the lassos and the Magic Wand
@@ -210,10 +212,6 @@ pub(crate) fn source_states(app: &PhotocraftApp, name: &'static str) -> std::syn
 }
 
 /// The Select and Mask… button; its enabled state is [`command_states`]'.
-<<<<<<< HEAD
-pub(crate) fn select_and_mask(ui: &mut egui::Ui) {
-    Button::command(SELECT_AND_MASK).show(ui);
-=======
 fn select_and_mask(app: &PhotocraftApp, ui: &mut egui::Ui) {
     if app.session.prefs().workspace.narrow_options_bar() {
         IconButton::command(IconId::new("layer_mask"), SELECT_AND_MASK).tooltip(label("Select and Mask…")).show(ui);
@@ -229,7 +227,6 @@ pub(crate) fn select_subject(app: &mut PhotocraftApp, ui: &mut egui::Ui, empty: 
         let result = app.run("select.subject", serde_json::json!({}));
         crate::retouch_ui::report_smart_result(app, result, empty);
     }
->>>>>>> upstream/main
 }
 
 /// The marquee's Style, Width, swap and Height cells over the stored tool options.

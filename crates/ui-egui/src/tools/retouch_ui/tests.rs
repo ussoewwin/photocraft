@@ -1040,6 +1040,8 @@ fn the_quick_selection_cursor_shows_its_mode_badge_and_outline_drag_cursor() {
     assert_ne!(inside, outside, "hovering inside the selection in New mode switches to the selection-move cursor");
     // Ensure a clean release state.
     let _ = tool_event;
+}
+
 /// The bar names a state source as the History panel's row does (§16): the Content-Aware Move step names are
 /// translated, a snapshot the user named the same way stays literal.
 #[test]

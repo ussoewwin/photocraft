@@ -637,7 +637,7 @@ impl CanvasTool for PaintTool<'_> {
                 return cursor;
             }
             // This tool owns the paint state while the canvas host runs.
-            crate::brush_cursor::cursor(app, cx, self.state.stroke.is_some())
+            crate::brush_cursor::cursor(app, cx, self.state.borrow().stroke.is_some())
         })
     }
 

@@ -1,18 +1,20 @@
 //! The Retouch options bar's selection family: Quick Selection and Object Selection.
 
 use craft::behavior::IconId;
-use craft::ui::buttons::IconButton;
-use craft::ui::contract::{Entry, Props as _, Show as _, Trigger, bind_tracked, clicked};
+use craft::ui::buttons::{Button, IconButton};
+use craft::ui::contract::{Bind, Entry, Props as _, Show as _, Trigger, bind_tracked, clicked};
 use craft::ui::display::Divider;
 use craft::ui::menu::Menu;
 use craft::ui::runtime::access::PopupKind;
-use craft::ui::text::RangeAlert;
+use craft::ui::runtime::env::Label;
+use craft::ui::text::{RangeAlert, TextField};
+use serde_json::json;
 
 use super::heal::check;
 use crate::PhotocraftApp;
-use crate::option_cells::hint;
+use crate::option_cells::{hint, number};
 use crate::panels::options_bar::selection::select_subject;
-use crate::state::ObjectFinderMode;
+use crate::state::{ObjectFinderMode, Tool};
 
 /// Quick Selection's options.
 pub(super) fn quick_selection(ui: &mut egui::Ui, app: &mut PhotocraftApp) -> Option<RangeAlert> {
