@@ -453,7 +453,8 @@ fn copy_to_document(s: &mut Session, p: &Value) -> Result<Value> {
         })?;
     }
     s.set_active(dest);
-    let label = if ids.len() == 1 { "Duplicate Layer" } else { "Duplicate Layers" };
+    // One layer or several, the step is "Duplicate Layer" (#14611).
+    let label = "Duplicate Layer";
     let edited = s.edit(label, |doc, active| {
         doc.patterns.extend(patterns);
         land_text_styles(doc, styles);

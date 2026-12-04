@@ -12,9 +12,11 @@ rust-version = "1.95"
 [workspace.dependencies]
 # The craft framework through its facade (`craft::ui::…`). The egui `[patch]` below must match
 # `craft::egui_fork::REV` (checked by `cargo xtask ci`).
-craft = { git = "https://github.com/ussoewwin/craft-libs", rev = "49164d2a34d6f8605dfc345bb8794aa7ce046853", default-features = false }
-craft-tracked = { git = "https://github.com/ussoewwin/craft-libs", rev = "49164d2a34d6f8605dfc345bb8794aa7ce046853" }
-craft-ui-macros = { git = "https://github.com/ussoewwin/craft-libs", rev = "49164d2a34d6f8605dfc345bb8794aa7ce046853" }
+craft = { git = "https://github.com/ussoewwin/craft-libs", rev = "a27c5c7d8ef45746d427180e994239b3607b974c", default-features = false }
+craft-font-catalog = { git = "https://github.com/ussoewwin/craft-libs", rev = "a27c5c7d8ef45746d427180e994239b3607b974c", default-features = false }
+craft-font-manager = { git = "https://github.com/ussoewwin/craft-libs", rev = "a27c5c7d8ef45746d427180e994239b3607b974c", default-features = false }
+craft-tracked = { git = "https://github.com/ussoewwin/craft-libs", rev = "a27c5c7d8ef45746d427180e994239b3607b974c" }
+craft-ui-macros = { git = "https://github.com/ussoewwin/craft-libs", rev = "a27c5c7d8ef45746d427180e994239b3607b974c" }
 # internal
 photocraft-geom = { path = "crates/geom" }
 photocraft-color = { path = "crates/color" }
