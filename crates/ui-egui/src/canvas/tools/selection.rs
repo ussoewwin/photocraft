@@ -498,7 +498,13 @@ pub(crate) fn tool<'a>(scope: &'a ToolScope<'a>, state: &'a mut SelectionTools, 
             // PLAN: assumed `magnetic_lasso_ui::prepare(app: &mut PhotocraftApp, tool: &mut MagneticLassoTool<PcEdges>)` (tools-w64).
             magnetic_lasso_ui::prepare(app, &mut state.magnetic);
         }
-        (PcSelection::of(app), tool, crate::tool_feedback::selection_op(tool, crate::tool_feedback::bar_mode(app, tool), Mods::NONE, true), constraint(app), app.current_zoom())
+        (
+            PcSelection::of(app),
+            tool,
+            crate::tool_feedback::selection_op(tool, crate::tool_feedback::bar_mode(app, tool), Mods::NONE, true),
+            constraint(app),
+            app.current_zoom(),
+        )
     });
     if zoom == 1.0
         && matches!(tool, Tool::RectMarquee | Tool::EllipseMarquee | Tool::SingleRowMarquee | Tool::SingleColumnMarquee)

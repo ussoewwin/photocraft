@@ -81,7 +81,6 @@ pub(crate) fn quick_selection_segments(app: &mut PhotocraftApp, ui: &mut egui::U
     }
 }
 
-
 /// Whether ⇧ alone is held with a marquee over the active canvas, no dialog open: a drag started now adds to the
 /// selection, so the segments show Add until the key is released (#18124). ⌥ and ⇧⌥, the lassos and the Magic Wand
 /// keep showing the stored mode.
