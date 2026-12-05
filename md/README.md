@@ -41,6 +41,11 @@ Products: `photocraft.exe` 320,222,208 B `4C19316D41B427BC`; `photocraft.pdb` 23
 `crates/text/src/fonts.rs` and its test are now identical to upstream (`0` lines of diff), so that
 capability is the official implementation and the fork keeps no copy or guard for it.
 
+Object Selection needs no marker for the same reason: upstream now carries `ObjectFinderMode`
+(`state/tool_options.rs:13`), `object_finder_mode` (line 36), `finder_buttons` and
+`object_selection`, and the fork's copies are byte-identical to upstream (`0` lines of diff), so the
+fork contributes nothing there and nothing has to be released.
+
 ## Round documents
 
 Newest first. Each set is `-00-index`, `-01-craft-libs`, `-02-photocraft`,
