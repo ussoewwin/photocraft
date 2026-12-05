@@ -162,7 +162,6 @@ pub(crate) fn cursor(app: &PhotocraftApp, cx: &ToolContext<'_>, painting: bool) 
         return Cursor::Painted(PaintedCursor::Hidden);
     }
     let centre = crate::canvas::cursor_policy::brush_tip_centre(tool, option, prefs.show_crosshair_in_brush_tip);
-    let painting = crate::canvas::paint_tool::stroking(app).is_some();
     let held = crate::canvas::paint_tool::stroking(app).map_or(cx.mods, |s| s.live);
     let badge = crate::canvas::cursor_policy::quick_selection_badge(app, held);
     // The framework's Standard cursor is the tool's icon.
