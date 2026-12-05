@@ -276,12 +276,7 @@ fn check_native_text_fixture(doc: &photocraft_doc::Document, kind: NativeTextFix
 /// ten-second receive bound observes that dependency, not font-loading latency.
 /// Release the mutex before joining or asserting, then compare model and pixels
 /// with the unlocked import so the expected timeout cannot strand the worker.
-/// The three `*_with_engine_held` cases take the process-wide text engine lock; run them one at a
-/// time so one case's held lock is never mistaken for another case's engine wait.
-static TEXT_ENGINE_CASES: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
 fn native_text_dependency_case(tag: &str, kind: NativeTextFixture) {
-    let _serial = TEXT_ENGINE_CASES.lock().unwrap_or_else(|e| e.into_inner());
     use std::sync::mpsc;
     use std::time::Duration;
     let dir = TempDir::new(tag);
