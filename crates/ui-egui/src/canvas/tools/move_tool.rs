@@ -673,7 +673,7 @@ impl CanvasTool for MoveRun<'_> {
                     }
                 });
             }
-            Kind::LockedDrag if self.scope.with_app(crate::panels::layer_transfer::armed) => {}
+            Kind::LockedDrag if self.scope.with_app(|app| crate::panels::layer_transfer::armed(app)) => {}
             Kind::LockedDrag if run.gesture.is_none() => run.moved = true,
             Kind::Layers | Kind::Pixels | Kind::LockedDrag => self.scope.with_app(|app| follow(run, app, pointer, cx, true, pre_pick_snap)),
         }
@@ -698,7 +698,7 @@ impl CanvasTool for MoveRun<'_> {
         if run.kind == Kind::LockedDrag {
             // The layer stays and no history step is added: the drag ends with the message, its guides kept until the
             // alert closes — unless a cross-document transfer is armed (#11971).
-            if run.moved && !self.scope.with_app(crate::panels::layer_transfer::armed) {
+            if run.moved && !self.scope.with_app(|app| crate::panels::layer_transfer::armed(app)) {
                 let id = self.scope.with_app(crate::move_lock::prompt);
                 cx.add_snapped(run.lines.iter().copied());
                 let canvas = self.scope.with_app(|app| canvas_of(app, self.host));
