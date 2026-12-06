@@ -27,7 +27,12 @@ impl Default for Runtime {
         Self {
             #[cfg(not(target_arch = "wasm32"))]
             updater: stable_updater(crate::os_window::identity(), || {
-                craft::update::updater::Updater::new(&crate::UPDATE_APP, photocraft_engine::build_info::VERSION)
+                let updater = craft::update::updater::Updater::new(&crate::UPDATE_APP, photocraft_engine::build_info::VERSION);
+                if cfg!(test) || std::env::var_os("PHOTOCRAFT_NO_UPDATE_CHECK").is_some() {
+                    updater.with_source(std::sync::Arc::new(|| Ok(None)))
+                } else {
+                    updater
+                }
             }),
             #[cfg(not(target_arch = "wasm32"))]
             result_dialog: None,
