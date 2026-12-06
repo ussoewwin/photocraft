@@ -357,14 +357,11 @@ pub(crate) fn cursor(app: &mut PhotocraftApp, cx: &ToolContext<'_>, painting: bo
     // The badge is the fork's selection read (`tool_feedback::selection_op`), which the options bar shows too; the
     // framework puts it on whichever pointer the Painting Cursors setting gives (`BrushCursor::badge`), so the same
     // rule covers the ring, the tool's icon and the precise crosshair.
-    BrushCursor::new(tip)
-        .pose(pose(brush, cx.pointer.as_ref().map(|p| p.sample)))
-        .centre(centre)
-        .painting(painting)
-        .icon(icon)
-        .tone(tone)
-        .badge(badge)
-        .cursor(cx, &options, &space.view)
+    BrushCursor::new(tip).pose(pose(brush, cx.pointer.as_ref().map(|p| p.sample))).centre(centre).painting(painting).icon(icon).tone(tone).badge(badge).cursor(
+        cx,
+        &options,
+        &space.view,
+    )
 }
 
 #[cfg(test)]
