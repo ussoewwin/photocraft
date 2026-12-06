@@ -83,6 +83,10 @@ pub enum Tool {
     Frame,
     /// SAM 3.1 selection: an open-vocabulary prompt, a click, or a box (joins the `W` group).
     Sam3Select,
+    /// The toolbar's "•••" button made current by a plain click while Extra Tools is empty (#17833): a tool that does
+    /// nothing on the canvas and has no options or letter. It is not in [`Tool::ALL`], so no toolbar slot, Edit Toolbar
+    /// list or shortcut page shows it.
+    EditToolbar,
 }
 
 impl Tool {
@@ -161,11 +165,15 @@ impl Tool {
             Self::Frame => "frame",
             Self::LamaCleaner => "lamaCleaner",
             Self::Sam3Select => "sam3Select",
+            Self::EditToolbar => "editToolbar",
         }
     }
 
-    /// Resolve an exact tool identifier.
+    /// Resolve an exact tool identifier, the Edit Toolbar pseudo-tool's too.
     pub fn from_id(id: &str) -> Option<Self> {
+        if id == Self::EditToolbar.id() {
+            return Some(Self::EditToolbar);
+        }
         static IDS: std::sync::OnceLock<std::collections::HashMap<&'static str, Tool>> = std::sync::OnceLock::new();
         IDS.get_or_init(|| Self::ALL.into_iter().filter(|tool| Self::from_name(tool.id()) == Some(*tool)).map(|tool| (tool.id(), tool)).collect())
             .get(id)
@@ -321,6 +329,7 @@ impl Tool {
             Tool::Star => "Star Tool",
             Tool::Line => "Line Tool",
             Tool::CustomShape => "Custom Shape Tool",
+            Tool::EditToolbar => "Edit Toolbar",
         }
     }
     pub fn is_type(self) -> bool {
@@ -394,6 +403,7 @@ impl Tool {
             Tool::AddAnchorPoint | Tool::DeleteAnchorPoint | Tool::ConvertPoint => '\0',
             Tool::PathSelection | Tool::DirectSelection => 'A',
             Tool::Rectangle | Tool::EllipseShape | Tool::Triangle | Tool::Polygon | Tool::Star | Tool::Line | Tool::CustomShape => 'U',
+            Tool::EditToolbar => ' ',
         }
     }
     /// Glyph drawn in the toolbar (vector icons come later).
@@ -420,7 +430,8 @@ impl Tool {
         }
     }
     /// The tool `s` names: its variant name, that name without "marquee", or its label, in any case and with spaces,
-    /// `_` and `-` ignored. The first tool of [`Tool::ALL`] a spelling names wins.
+    /// `_` and `-` ignored. The first tool of [`Tool::ALL`] a spelling names wins; the Edit Toolbar pseudo-tool resolves
+    /// too, after them, so a tool preset made while it is current reads back (#17833).
     pub fn from_name(s: &str) -> Option<Tool> {
         let n = s.to_ascii_lowercase().replace([' ', '_', '-'], "");
         if matches!(n.as_str(), "samselection" | "sam3selection" | "sam3") {
@@ -431,7 +442,7 @@ impl Tool {
         static NAMES: std::sync::OnceLock<std::collections::HashMap<String, Tool>> = std::sync::OnceLock::new();
         let names = NAMES.get_or_init(|| {
             let mut names = std::collections::HashMap::new();
-            for t in Tool::ALL {
+            for t in Tool::ALL.into_iter().chain([Tool::EditToolbar]) {
                 let a = format!("{t:?}").to_ascii_lowercase();
                 for spelling in [a.replace("marquee", ""), t.label().to_ascii_lowercase().replace(' ', ""), a] {
                     names.entry(spelling).or_insert(t);
