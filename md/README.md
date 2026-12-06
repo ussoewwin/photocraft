@@ -41,6 +41,10 @@ Products: `photocraft.exe` 320,222,208 B `4C19316D41B427BC`; `photocraft.pdb` 23
 `crates/text/src/fonts.rs` and its test are now identical to upstream (`0` lines of diff), so that
 capability is the official implementation and the fork keeps no copy or guard for it.
 
+The SAM 3 bar lives in `crates/ui-egui/src/tools/retouch_ui/bar/sam3_select.rs`; `bar/select.rs` is
+upstream's file plus the two lines the fork adds to it (the bar's Select and Mask), so a future
+upstream change there has a 2-line surface to conflict with.
+
 Object Selection needs no marker for the same reason: upstream now carries `ObjectFinderMode`
 (`state/tool_options.rs:13`), `object_finder_mode` (line 36), `finder_buttons` and
 `object_selection`, and the fork's copies are byte-identical to upstream (`0` lines of diff), so the

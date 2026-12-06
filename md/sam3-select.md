@@ -3,7 +3,7 @@
 This document describes the whole implementation of the SAM Selection tool (`Tool::Sam3Select`, command `select.sam3`). It runs SAM 3.1 Multiplex open-vocabulary detection and interactive segmentation directly in **pure Rust + CUDA (`candle-core` / `candle-nn`)**. Neither ComfyUI nor Python is used at all at run time. ComfyUI's SAM 3.1 implementation serves only as a numerical reference (a development-time oracle), and `plugins/sam3/data/*_reference.py` is a copy of it (clean room).
 
 - Key commits: `395be2eff` (adds the SAM Selection tool), `a4d67a60c` (restores the Japanese labels inside the tree)
-- Key files: `plugins/sam3/src/` (inference helper `sam3-select`), `crates/engine/src/cmd/sam3_select_cmds.rs` (command `select.sam3`), `crates/ui-egui/src/tools/retouch_ui.rs` (options bar and gestures)
+- Key files: `plugins/sam3/src/` (inference helper `sam3-select`), `crates/engine/src/cmd/sam3_select_cmds.rs` (command `select.sam3`), `crates/ui-egui/src/tools/retouch_ui/bar/sam3_select.rs` (the options bar) and `crates/ui-egui/src/tools/retouch_ui.rs` (gestures)
 - Source of the plan and the verification: `plugins/sam3/PLAN.md` (Revision 5, including the measured records). This document is a summary brought in line with the current main
 
 ---
@@ -181,9 +181,9 @@ Command spec (`sam3_select_cmds.rs:606`):
 | `panels/toolbar.rs:26` | The same 4 items in the W slot's flyout (SAM last) |
 | `icons.rs` | The `scan` glyph |
 | `state/tool_options.rs:106-115` | `sam3_prompt: String`, `sam3_threshold: f32` (0.5), `sam3_refine: u8` (2), `sam3_individual: bool` + `SampleAllLayers::sam3_select` |
-| `tools/retouch_ui.rs:689` | `sam3_select_params`: click (nudge < 2px) → `point`, drag → `box` (document pixels). **If a prompt has been entered, it sends the prompt rather than point/box** (because the text path covers the whole document and box is ignored). Modifiers are ⇧⌥ for intersect, ⇧ for add, ⌥ for subtract, otherwise the options bar's mode |
-| `tools/retouch_ui.rs:720` | `finish_sam3_selection`: runs `select.sam3` on release |
-| `tools/retouch_ui.rs:1315, 1394` | The options bar (`sam3_select_options_bar`): 4 mode buttons, Sample All Layers, Prompt (placeholder `e.g. face`), Detect, Threshold, Refine, Individual Masks, a hint line |
+| `tools/retouch_ui.rs:912` | `sam3_select_params`: click (nudge < 2px) → `point`, drag → `box` (document pixels). **If a prompt has been entered, it sends the prompt rather than point/box** (because the text path covers the whole document and box is ignored). Modifiers are ⇧⌥ for intersect, ⇧ for add, ⌥ for subtract, otherwise the options bar's mode |
+| `tools/retouch_ui.rs:956` | `finish_sam3_selection`: runs `select.sam3` on release |
+| `tools/retouch_ui/bar/sam3_select.rs` | The options bar (`sam3_select`): 4 mode buttons, Sample All Layers, Prompt (placeholder `e.g. face`), Detect, Threshold, Refine, Individual Masks, a hint line |
 | `canvas/gesture.rs:110` | Commits on release. Modifiers are judged by whether they were held at press time (`alt: d.modifiers.alt && !d.released.alt`) — so an early release still keeps the mode |
 | `canvas/paint.rs` | The marching-ants rectangle while dragging |
 | `canvas/tool_feedback.rs` | The mode badge (+ / − / ×) |
