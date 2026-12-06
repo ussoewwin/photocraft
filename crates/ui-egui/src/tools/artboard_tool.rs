@@ -123,18 +123,44 @@ fn shown_of(b: ArtboardBackground) -> Shown {
     }
 }
 
+/// Collects visible leaf content rects inside `layer` clipped to `board_rect`.
+fn collect_board_content(layer: &Layer, doc_bounds: photocraft_geom::Rect, board_rect: DocRect, out: &mut Vec<DocRect>) {
+    if !layer.visible {
+        return;
+    }
+    if let Some(children) = layer.children() {
+        for child in children {
+            collect_board_content(child, doc_bounds, board_rect, out);
+        }
+        return;
+    }
+    if let Some(bounds) = photocraft_compose::composite_bounds(layer, doc_bounds)
+        && !bounds.is_empty()
+    {
+        let r = DocRect::new(f64::from(bounds.x0), f64::from(bounds.y0), f64::from(bounds.x1), f64::from(bounds.y1)).intersect(board_rect);
+        if r.width() > 0.0 && r.height() > 0.0 {
+            out.push(r);
+        }
+    }
+}
+
 /// The boards, rebuilt from the document each pass.
 pub(crate) fn items(app: &PhotocraftApp) -> Boards {
     let mut out = Boards::default();
     let Some(st) = app.session.active() else { return out };
     let active = active_board(app).map(|b| b.0);
+    let doc_bounds = st.doc.bounds();
     for b in st.doc.artboards().iter() {
         let id = b.0;
         let r = b.2.rect;
-        let name = st.doc.layer(id).map(|l| l.name.clone()).unwrap_or_default();
+        let layer = st.doc.layer(id);
+        let name = layer.map(|l| l.name.clone()).unwrap_or_default();
         let rect = DocRect::new(f64::from(r.x0), f64::from(r.y0), f64::from(r.x1), f64::from(r.y1));
         let mut item = ArtboardItem::new(name, rect);
         item.background = shown_of(b.2.background);
+        if let Some(layer) = layer {
+            collect_board_content(layer, doc_bounds, rect, &mut item.content);
+        }
         if Some(id) == active {
             out.selected = vec![out.items.len()];
         }
@@ -283,6 +309,10 @@ pub(crate) fn apply(app: &mut PhotocraftApp, events: Vec<ArtboardEvent>) {
                 let Some(id) = indices.first().copied().and_then(id_of) else { continue };
                 app.run("layer.delete", json!({"layer": id.0}))
             }
+            ArtboardEvent::HandOff { .. } => {
+                app.ui.tool = Tool::Move;
+                continue;
+            }
             _ => continue,
         };
         report(app, result);
@@ -376,8 +406,11 @@ mod tests {
         assert_eq!(steps(&app), s0 + 2);
         app.run("edit.undo", json!({})).unwrap();
         assert_eq!(boards(&app), vec![photocraft_geom::Rect::new(20, 30, 120, 110)]);
-        // From inside: the board moves.
-        drag(&mut app, [60.0, 60.0], [70.0, 50.0]);
+        // By the board's name label: the board moves in one step (#19827).
+        let view = crate::canvas::testing::view(&app).expect("canvas view");
+        let corner = view.to_screen(craft::behavior::kurbo::Point::new(20.0, 30.0));
+        let label = view.to_doc(egui::Pos2::new(corner.x + 12.0, corner.y - 10.0));
+        drag(&mut app, [label.x, label.y], [label.x + 10.0, label.y - 10.0]);
         assert_eq!(boards(&app), vec![photocraft_geom::Rect::new(30, 20, 130, 100)]);
         // A click on empty canvas draws nothing.
         drag(&mut app, [300.0, 250.0], [300.0, 250.0]);

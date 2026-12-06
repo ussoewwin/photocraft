@@ -307,6 +307,22 @@ pub(crate) fn filter_index(doc: &Document, id: &LayerId, row: usize) -> Option<u
     smart_filter_count(doc, id).checked_sub(1)?.checked_sub(row)
 }
 
+pub(crate) fn blend_modes_list(group: bool, current: &str) -> Vec<Entry<String>> {
+    static CACHE: crate::i18n::LangCache<(bool, BlendMode), Vec<Entry<String>>> = crate::i18n::LangCache::new();
+    let current = BlendMode::from_key(current).or_else(|| blend_of(current)).unwrap_or(BlendMode::Normal);
+    let current = if current.has_psd_equivalent() { BlendMode::Normal } else { current };
+    CACHE.get_or_build((group, current), || {
+        let modes: Vec<BlendKeyEntry<BlendMode>> = super::layers::blend_options(group, current).into_iter().map(|(m, _)| super::blend_entry(m, m)).collect();
+        blend_entries(&modes, |mode| Label::from(tl!(mode.key.label()).to_string()))
+            .into_iter()
+            .map(|entry| match entry.value() {
+                Some(mode) => Entry::new(mode.key().to_string(), entry.label().clone()),
+                None => Entry::separator(),
+            })
+            .collect()
+    })
+}
+
 impl LayerTree for PhotoLayers {
     type Id = LayerId;
 
@@ -506,20 +522,7 @@ impl LayerTree for PhotoLayers {
     }
 
     fn blend_modes(&self, group: bool, current: &str) -> Vec<Entry<String>> {
-        static CACHE: crate::i18n::LangCache<(bool, BlendMode), Vec<Entry<String>>> = crate::i18n::LangCache::new();
-        let current = BlendMode::from_key(current).or_else(|| blend_of(current)).unwrap_or(BlendMode::Normal);
-        let current = if current.has_psd_equivalent() { BlendMode::Normal } else { current };
-        CACHE.get_or_build((group, current), || {
-            let modes: Vec<BlendKeyEntry<BlendMode>> =
-                super::layers::blend_options(group, current).into_iter().map(|(m, _)| super::blend_entry(m, m)).collect();
-            blend_entries(&modes, |mode| Label::from(tl!(mode.key.label()).to_string()))
-                .into_iter()
-                .map(|entry| match entry.value() {
-                    Some(mode) => Entry::new(mode.key().to_string(), entry.label().clone()),
-                    None => Entry::separator(),
-                })
-                .collect()
-        })
+        blend_modes_list(group, current)
     }
 
     fn footer(&self) -> LayersFooterState {

@@ -6,11 +6,14 @@ use serde_json::json;
 use crate::input::shortcut_dispatch::tests::app_harness;
 use crate::{PhotocraftApp, Services};
 
-fn icon_texture(shape: &Shape, row: Rect) -> Option<TextureId> {
+fn icon_texture(shape: &Shape, row: Rect) -> Option<(TextureId, Rect)> {
     match shape {
         Shape::Vec(shapes) => shapes.iter().find_map(|shape| icon_texture(shape, row)),
         Shape::PaintChunk(shapes) => shapes.iter().find_map(|shape| icon_texture(&shape.shape, row)),
-        Shape::Mesh(mesh) if mesh.texture_id != TextureId::default() && row.contains(mesh.calc_bounds().center()) => Some(mesh.texture_id),
+        Shape::Mesh(mesh) if mesh.texture_id != TextureId::default() && row.contains(mesh.calc_bounds().center()) => {
+            let uv = Rect::from_points(&mesh.vertices.iter().map(|v| v.uv).collect::<Vec<_>>());
+            Some((mesh.texture_id, uv))
+        }
         _ => None,
     }
 }

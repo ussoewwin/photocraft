@@ -13,12 +13,13 @@ const LABEL: &str = "Edit in Quick Mask Mode";
 const MASKED: &str = "Color marks masked areas";
 const SELECTED: &str = "Color marks selected areas";
 
-fn icon_texture(shape: &Shape, button: Rect, found: &mut Vec<(f32, TextureId)>) {
+fn icon_texture(shape: &Shape, button: Rect, found: &mut Vec<(f32, (TextureId, Rect))>) {
     match shape {
         Shape::Vec(shapes) => shapes.iter().for_each(|shape| icon_texture(shape, button, found)),
         Shape::PaintChunk(shapes) => shapes.iter().for_each(|shape| icon_texture(&shape.shape, button, found)),
         Shape::Mesh(mesh) if mesh.texture_id != TextureId::default() && button.contains_rect(mesh.calc_bounds()) => {
-            found.push((mesh.calc_bounds().center().distance(button.center()), mesh.texture_id));
+            let uv = Rect::from_points(&mesh.vertices.iter().map(|v| v.uv).collect::<Vec<_>>());
+            found.push((mesh.calc_bounds().center().distance(button.center()), (mesh.texture_id, uv)));
         }
         _ => {}
     }
@@ -29,7 +30,7 @@ fn icon_texture(shape: &Shape, button: Rect, found: &mut Vec<(f32, TextureId)>) 
 /// (The rail's "Edit Toolbar…" row and the footer's buttons can share rect space in a short panel, so the lookup never
 /// trusts a glyph that only overlaps the button; the footer rects at a normal panel size are pinned by
 /// `toolbar_add_image_slot_tests::the_footer_buttons_keep_their_own_rects_beside_the_rail`.)
-fn glyph(h: &Harness<'_, Box<PhotocraftApp>>, pressed: Toggled, description: Option<&str>) -> TextureId {
+fn glyph(h: &Harness<'_, Box<PhotocraftApp>>, pressed: Toggled, description: Option<&str>) -> (TextureId, Rect) {
     let button = h.get_by_role_and_label(Role::Button, LABEL);
     assert_eq!(button.accesskit_node().toggled(), Some(pressed));
     assert_eq!(button.accesskit_node().description().as_deref(), description);
