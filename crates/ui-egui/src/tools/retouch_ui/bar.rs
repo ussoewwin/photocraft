@@ -11,6 +11,7 @@ use crate::tools::option_cells::range_alert;
 
 mod heal;
 pub(crate) mod history;
+mod sam3_select;
 mod select;
 mod tone;
 
@@ -46,7 +47,7 @@ pub(crate) fn options_bar(ui: &mut egui::Ui, app: &mut PhotocraftApp, tool: Tool
         Tool::ColorReplacement => tone::color_replacement(ui, app),
         Tool::QuickSelection => select::quick_selection(ui, app),
         Tool::ObjectSelection => select::object_selection(ui, app),
-        Tool::Sam3Select => select::sam3_select(ui, app),
+        Tool::Sam3Select => sam3_select::sam3_select(ui, app),
         Tool::HistoryBrush => history::history_brush(ui, app),
         Tool::ArtHistoryBrush => history::art_history(ui, app),
         Tool::PatternStamp => history::pattern_stamp(ui, app),
