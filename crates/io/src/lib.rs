@@ -825,6 +825,10 @@ fn import_psd(
     }
     *damaged = psd_damaged;
     document.name = name.to_string();
+    // Pixel decoding (`parse` + `psd_to_document_owned`) is complete; release the PSD decode
+    // gate before acquiring `photocraft_text::shared()` so no-type imports never block behind a
+    // held text engine.
+    drop(admission_guard.into_inner());
     text_import::prepare(&mut document, txt2.as_ref());
     Ok(ImportResult { document, warnings, source_read_only: false, preview_only: false })
 }
