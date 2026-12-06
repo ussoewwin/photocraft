@@ -1963,7 +1963,7 @@ dependencies = [
 [[package]]
 name = "craft-ipp"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=a7fb3c3cd8e88628bf9edaf9ec07fb38c66b210e#a7fb3c3cd8e88628bf9edaf9ec07fb38c66b210e"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=8f00aad601dd848e5883c2f678378e855d749f1a#8f00aad601dd848e5883c2f678378e855d749f1a"
 
 [[package]]
 name = "craft-jpeg"
@@ -2089,7 +2089,7 @@ source = "git+https://github.com/ussoewwin/craft-libs?rev=8f00aad601dd848e5883c2
 dependencies = [
  "blake3",
  "craft-atomic",
- "craft-pcraft-format 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=8f00aad601dd848e5883c2f678378e855d749f1a)",
+ "craft-pcraft-format",
  "craft-zip",
  "ruzstd",
  "thiserror 2.0.21",
@@ -2099,17 +2099,6 @@ dependencies = [
 name = "craft-pcraft-format"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=8f00aad601dd848e5883c2f678378e855d749f1a#8f00aad601dd848e5883c2f678378e855d749f1a"
-dependencies = [
- "flate2",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "craft-pcraft-format"
-version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=a7fb3c3cd8e88628bf9edaf9ec07fb38c66b210e#a7fb3c3cd8e88628bf9edaf9ec07fb38c66b210e"
 dependencies = [
  "flate2",
  "serde",
@@ -6932,7 +6921,7 @@ dependencies = [
  "craft-develop-model",
  "craft-file-formats",
  "craft-image-codecs",
- "craft-pcraft-format 0.1.0 (git+https://github.com/storytold/craft-libs?rev=a7fb3c3cd8e88628bf9edaf9ec07fb38c66b210e)",
+ "craft-pcraft-format",
  "craft-print",
  "craft-psd",
  "craft-tracked",
@@ -7026,7 +7015,7 @@ dependencies = [
  "blake3",
  "craft-image-codecs",
  "craft-pcraft-bundle",
- "craft-pcraft-format 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=8f00aad601dd848e5883c2f678378e855d749f1a)",
+ "craft-pcraft-format",
  "craft-zip",
  "crc32fast",
  "exacl",
