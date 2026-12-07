@@ -650,7 +650,7 @@ impl CanvasTool for PaintTool<'_> {
     }
 
     fn key(&mut self, key: &ToolKey, cx: &mut ToolContext<'_>) -> bool {
-        let stroking = self.state.stroke.is_some();
+        let stroking = self.state.borrow().stroke.is_some();
         self.scope.with_app(|app| {
             // The Selection Brush's plain Enter (#20341): ignored during a stroke, else it puts the
             // keyboard in the options bar's Opacity field with the value selected.
