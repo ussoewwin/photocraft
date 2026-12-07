@@ -3,41 +3,44 @@
 This directory holds the round documents (one set per upstream sync), the fork's feature
 specifications, and the procedures that keep the two repositories in step.
 
-## Current state (2026-12-07, `v1.5.7`)
+## Current state (2026-12-07, `v1.5.8`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.5.7`, tag `9cf5a2e6f7` on `c752d62cb4` |
-| Verified code | `0c0b0729d1` (`CHANGELOG.md` and `md/` documents are the only commits after it) |
-| Upstream `photocraft` merged | `914cf666d9..418946bfbb` (720 commits, 421 non-merge) at merge `8c0b2de3f1` (441 files, +28,872 / -1,858) |
-| `craft-libs` merged | upstream `bccf5694d9` (1,011 commits, 572 non-merge) at `8f00aad601` (`v1.2.3`) |
-| `craft-libs` pins | `98` `Cargo.lock` entries / `44+2` manifest refs to `ussoewwin/craft-libs` `8f00aad601` |
-| `egui` | `f587623d46802985d60616a8fe0137913e8f16c9` (= `craft::egui_fork::REV`) |
+| Release | `v1.5.8` on verified code `7a7d530e08` |
+| Verified code | `7a7d530e08` (`CHANGELOG.md` and `md/` documents are the only commits after it) |
+| Upstream `photocraft` merged | `5f38b7ea0d..921d1e6072` (`408` commits, `204` non-merge) at merge `19757ed53d` (`230 files changed, 11,126 insertions(+), 1,669 deletions(-)`) |
+| `craft-libs` merged | upstream `55ce4428be` (`500` commits, `292` non-merge) at `086f04bd7f` (`v1.2.4`) |
+| `craft-libs` pins | `99` `Cargo.lock` entries / `44+2` manifest refs to `ussoewwin/craft-libs` `086f04bd7f` |
+| `egui` | `6efc317490d9aaac118cd7a2bc9471b0a2eca96d` (= `craft::egui_fork::REV`) |
 | `winit` | `3fd7ae64762f82a73b78bd24f453f82c4291067d` |
-| Menu wiring | `671 of 671` live (`100.0%`) |
+| Menu wiring & tools | `672 of 672` live (`100.0%`), `73` tools |
 | Behind upstream | 0 in both repositories |
 
 ### Verified suites (all exit 0)
 
 | Stage | Commit | Result |
 |---|---|---|
-| `photocraft_gates` | `0c0b0729d1` | exit 0, `673.56s` |
-| `photocraft_targeted_tests` | `0c0b0729d1` | `4,361 passed (5 slow), 12 skipped` + `210 passed, 6,959 skipped`, `689.1s` |
-| `photocraft_workspace_tests` | `0c0b0729d1` | `20,289 passed (5 slow), 0 failed`, 102 skipped, `2,060.27s` |
-| `photocraft_panic_hunt` | `0c0b0729d1` | `8 passed, 0 failed`, `57.31s` |
-| `photocraft_test_corpus` | `0c0b0729d1` | `1 + 35 + 1,326 + 1 + 229 + 782 + 700 passed, 0 failed`, `1,218.95s` |
-| `photocraft_build_release` | `0c0b0729d1` | 4/4 products, smoke `WINDOW: PhotoCraft`, `1,926.65s` |
-| `craftlibs_*` (4 suites) | `8f00aad601` | `29 / 5,246 + 132 / exit 0 / 24,946` passed, `3,400s` |
+| `photocraft_gates` | `7a7d530e08` | exit 0, `913.69s` |
+| `photocraft_targeted_tests` | `7a7d530e08` | `4,375 passed (6 slow), 12 skipped` + `210 passed, 7,113 skipped`, `860.26s` |
+| `photocraft_workspace_tests` | `7a7d530e08` | `20,553 passed (6 slow, 1 flaky), 0 failed`, 102 skipped, `1,913.63s` |
+| `photocraft_panic_hunt` | `7a7d530e08` | `8 + 1` passed, `0 failed`, `75.92s` |
+| `photocraft_test_corpus` | `7a7d530e08` | `35 + 1,330 + 1 + 239 + 782 + 701 passed, 0 failed`, `1,572.22s` |
+| `photocraft_build_release` | `7a7d530e08` | 4/4 products, smoke `EXITED: 0`, `2,116.67s` |
+| `craftlibs_*` (4 suites) | `086f04bd7f` | `29 / 5,357 + 135 / exit 0 / 25,535` passed, `2,131.60s` |
 
-Products: `photocraft.exe` 324,107,776 B `09559260990958C3`; `photocraft.pdb` 23,375,872 B
-`141FFAF54F818235`; `photocraft-cli.exe` 142,048,256 B `5A70E05ECBAAB396`;
-`photocraft_cli.pdb` 11,464,704 B `E6660FE4B2484FCD`; `photocraft-cli 0.24.1 (dev build, 0c0b0729d)`.
+Products: `photocraft.exe` 325,338,624 B `2620B8B093840CF7`; `photocraft.pdb` 23,375,872 B
+`0FB842C6492C694E`; `photocraft-cli.exe` 142,197,248 B `72F040D31D673D42`;
+`photocraft_cli.pdb` 11,497,472 B `94D601E2C0D3706C`; `photocraft-cli 0.24.2 (dev build, 7a7d530e0)`.
 
-Note on upstream convergence (`v1.5.7` / `craft-libs v1.2.3`): `craft-libs` retired its temporary
-`os_reported` filter in `crates/ui-contract/src/runtime/windows.rs` (`8f00aad601`) and follows
-upstream's `follow_touch` / `injected::held_button` implementation directly; in `photocraft`,
+Note on upstream convergence (`v1.5.7`–`v1.5.8` / `craft-libs v1.2.3`–`v1.2.4`): `craft-libs`
+retired its temporary `os_reported` filter in `crates/ui-contract/src/runtime/windows.rs`
+(`8f00aad601`) and follows upstream `follow_touch` / `injected::held_button`; in `photocraft`,
 `crates/io/src/lib.rs` releases `psd_gate::AdmissionGuard` before `text_import::prepare`
-(`0c0b0729d1`) so concurrent no-type PSD imports do not contend with a held text engine.
+(`0c0b0729d1`), `crates/ui-egui/src/panels/layers.rs` (`7a7d530e08`) retires the fork's `#17660`
+outer `LayerFilterBar` workaround now that upstream `#21144` renders the greyed bar inside
+`LayersPanel` (`filter_enabled(false)`), and `artboard_tool.rs` / `tool_presets_row_icon_tests.rs` /
+`toolbar_quick_mask_icon_tests.rs` adopt upstream `content_rects` and `Glyph` directly.
 
 ### Fork markers still required after a merge (8)
 
@@ -61,7 +64,7 @@ fork contributes nothing there and nothing has to be released.
 Newest first. Each set is `-00-index`, `-01-craft-libs`, `-02-photocraft`,
 `-03-upstream-inventory`, `-04-upstream-code`.
 
-- 2026-12-07: `2026-12-07-merge-code-00-index.md` (this round, `v1.5.7`)
+- 2026-12-07: `2026-12-07-v158-merge-code-00-index.md` (`v1.5.8`) and `2026-12-07-merge-code-00-index.md` (`v1.5.7`)
 - 2026-12-05: `2026-12-05-merge-code-00-index.md` (`v1.5.6`)
 - 2026-12-03: `2026-12-03-v155-merge-code-00-index.md` (`v1.5.5`) and
   `2026-12-03-merge-code-00-index.md`
