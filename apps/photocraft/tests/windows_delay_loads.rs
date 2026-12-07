@@ -4,10 +4,14 @@
 //! them; this reads the built exe's PE import tables to prove it.
 #![cfg(all(target_os = "windows", target_env = "msvc", target_pointer_width = "64",))]
 
-/// Loaded on first use by the print commands, which check them first.
-const PRINT_ONLY: [&str; 2] = ["windows.data.pdf.dll", "prntvpt.dll"];
+/// Loaded on first use by the print commands, which check them first. Since craft-libs `32fb22de8c`
+/// (`winprint` 148d4a68), `windows.data.pdf.dll` is resolved dynamically via `LoadLibrary`/`GetProcAddress`, so
+/// it appears in neither the load-time import table nor the linker `/DELAYLOAD` table, while `prntvpt.dll`
+/// remains delay-loaded.
+const NO_LOAD_TIME_IMPORT: [&str; 2] = ["windows.data.pdf.dll", "prntvpt.dll"];
+const DELAY_LOADED: [&str; 1] = ["prntvpt.dll"];
 
-/// The built exe names each print-only DLL in its delay-load table, never its import table.
+/// The built exe never names any print-only DLL in its load-time import table, and still delay-loads `prntvpt.dll`.
 #[test]
 fn print_only_system_dlls_are_delay_loaded() {
     // The run-time variable first: a run from a nextest archive points it at the extracted exe,
@@ -18,8 +22,10 @@ fn print_only_system_dlls_are_delay_loaded() {
     let imports = pe.dll_names(1, 20, 12);
     let delayed = pe.dll_names(13, 32, 4);
     assert!(imports.iter().any(|d| d == "kernel32.dll"), "the import table parses: {imports:?}");
-    for dll in PRINT_ONLY {
+    for dll in NO_LOAD_TIME_IMPORT {
         assert!(!imports.iter().any(|d| d == dll), "{dll} is a load-time import: {imports:?}");
+    }
+    for dll in DELAY_LOADED {
         assert!(delayed.iter().any(|d| d == dll), "{dll} is not delay-loaded: {delayed:?}");
     }
 }

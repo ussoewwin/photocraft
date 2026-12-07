@@ -51,24 +51,19 @@ pub(super) fn layers(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         crop_rows(app, ui, st, rows);
         return;
     }
-    // Keep the filter bar in the same flow slot as `crop_rows`, so committing a pending crop on a panel press never
-    // shifts the `LayersPanel` Stack vertically on the press pass (#17660).
-    let mut filter = app.ui.layer_filter.clone();
-    let before = filter.clone();
-    if app.ui.layers_settings.show_filters {
-        let modes = layers_tree::blend_modes_list(false, &filter.mode);
-        let _ = craft::layers::ui::filter::LayerFilterBar::new(Bind::bound(&mut filter)).blend_modes(&modes).focus_name(app.find_layers_focus).show(ui);
-    }
     // While the drag shows another document, its rows take no drop.
     let foreign = crate::layer_transfer::source(app, &ctx).is_some_and(|source| source != st.doc.id);
     let settings = &app.ui.layers_settings;
+    // The tree borrows the app for the pass, so the filter is bound through a copy and stored back after it;
+    // the panel draws its own filter bar here just as `crop_rows` draws it greyed (#21144), keeping the rows in place.
+    let mut filter = app.ui.layer_filter.clone();
+    let before = filter.clone();
     let picked = crate::smart_ui::selected(&app.smart_filter_picks, &st.doc, st.active_layer);
     let model = layers_tree::model(app, st, &filter, foreign, picked);
     let Some(tree) = &*model else { return };
     let thumbs = Thumbnails::<LayerThumb<LayerId>>::in_context(&ctx, "photocraft-layer-thumbs", ThumbnailOptions::new());
     let source = PhotoThumbs::new(app, &st.doc);
-    let mut panel =
-        LayersPanel::new(tree).settings(settings).thumbnails(&thumbs, &source).filter(Bind::given(filter.clone())).filter_bar(false).document(st.doc.id);
+    let mut panel = LayersPanel::new(tree).settings(settings).thumbnails(&thumbs, &source).filter(Bind::bound(&mut filter)).document(st.doc.id);
     if !holds_menu {
         panel = panel.row_menu(|target| layers_tree::row_menu_rows(app, tree, target));
     }
