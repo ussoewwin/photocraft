@@ -15,7 +15,7 @@
    - Threaded `RowText { text, auto }` into `style_sample` and its call site in `popup` so style rows compile and respect `auto` Japanese kana sample rules identically to family rows.
 2. `8f00aad601` — `fix(ui-contract): adopt upstream windows lost-button handling for touch`
    - Upstream updated `crates/ui-contract/src/runtime/windows.rs` (`lines 434-447`) with `touching` and `injected::held_button(ctx, viewport, *button)`.
-   - Adopted upstream's lost-button filter cleanly and removed the fork's stale `os_reported: HeldButtons` tracking so `a_contact_canceled_under_a_modal_in_another_window_lets_its_press_go`, `a_contact_without_a_delivered_press_does_not_hold_a_mouse_press`, and `a_touch_contacts_press_stays_down_while_the_platform_reports_the_mouse_button_up` pass.
+   - Adopted upstream's lost-button filter directly and retired the fork's temporary `os_reported: HeldButtons` guard (`a9619090c014^2..8f00aad601` leaves only a 1-line comment delta in `synthesized_releases`), so `a_contact_canceled_under_a_modal_in_another_window_lets_its_press_go`, `a_contact_without_a_delivered_press_does_not_hold_a_mouse_press`, and `a_touch_contacts_press_stays_down_while_the_platform_reports_the_mouse_button_up` pass.
 
 ## Verification Results (`8f00aad601`)
 

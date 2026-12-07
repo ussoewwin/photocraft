@@ -3,16 +3,16 @@
 This directory holds the round documents (one set per upstream sync), the fork's feature
 specifications, and the procedures that keep the two repositories in step.
 
-## Current state (2026-12-05, `v1.5.6`)
+## Current state (2026-12-07, `v1.5.7`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.5.6`, tag `afdf273b1b` on `526f965a6d` |
-| Verified code | `5a9eb99bb5` (release notes and the round documents are the only commits after it) |
-| Upstream `photocraft` merged | `48be1a73a0..f70dc2b6f6` (133 commits) at merge `c2edfabefb` (110 files, +4,028 / -436) |
-| `craft-libs` merged | upstream `d056a1a1f9` (21 commits) at `bd781e62f8` |
-| `craft-libs` pins | 44 references to `ussoewwin/craft-libs` `bd781e62f8` |
-| `egui` | `399fc6e0ea65059e37de680f11ebbd177bf7d4ff` (= `craft::egui_fork::REV`) |
+| Release | `v1.5.7`, tag `9cf5a2e6f7` on `c752d62cb4` |
+| Verified code | `0c0b0729d1` (`CHANGELOG.md` and `md/` documents are the only commits after it) |
+| Upstream `photocraft` merged | `914cf666d9..418946bfbb` (720 commits, 421 non-merge) at merge `8c0b2de3f1` (441 files, +28,872 / -1,858) |
+| `craft-libs` merged | upstream `bccf5694d9` (1,011 commits, 572 non-merge) at `8f00aad601` (`v1.2.3`) |
+| `craft-libs` pins | `98` `Cargo.lock` entries / `44+2` manifest refs to `ussoewwin/craft-libs` `8f00aad601` |
+| `egui` | `f587623d46802985d60616a8fe0137913e8f16c9` (= `craft::egui_fork::REV`) |
 | `winit` | `3fd7ae64762f82a73b78bd24f453f82c4291067d` |
 | Menu wiring | `671 of 671` live (`100.0%`) |
 | Behind upstream | 0 in both repositories |
@@ -21,17 +21,23 @@ specifications, and the procedures that keep the two repositories in step.
 
 | Stage | Commit | Result |
 |---|---|---|
-| `photocraft_gates` | `5a9eb99bb5` | 9/9 steps, `98.33s` |
-| `photocraft_targeted_tests` | `5a9eb99bb5` | `4250 passed` + `179 passed`, `423.19s` |
-| `photocraft_workspace_tests` | `5a9eb99bb5` | `19677 passed (5 slow, 1 flaky)`, 102 skipped, `1581.25s` |
-| `photocraft_panic_hunt` | `5a9eb99bb5` | exit 0, `20.32s` |
-| `photocraft_test_corpus` | `5a9eb99bb5` | `700 passed` (io it), `81.79s` |
-| `photocraft_build_release` | `5a9eb99bb5` | 4/4 products, smoke `EXITED: 0`, `1600.69s` |
-| `craftlibs_*` (4 suites) | `bd781e62f8` | `28 / 4836 / 129 / 22860` passed, `2467.49s` |
+| `photocraft_gates` | `0c0b0729d1` | exit 0, `673.56s` |
+| `photocraft_targeted_tests` | `0c0b0729d1` | `4,361 passed (5 slow), 12 skipped` + `210 passed, 6,959 skipped`, `689.1s` |
+| `photocraft_workspace_tests` | `0c0b0729d1` | `20,289 passed (5 slow), 0 failed`, 102 skipped, `2,060.27s` |
+| `photocraft_panic_hunt` | `0c0b0729d1` | `8 passed, 0 failed`, `57.31s` |
+| `photocraft_test_corpus` | `0c0b0729d1` | `1 + 35 + 1,326 + 1 + 229 + 782 + 700 passed, 0 failed`, `1,218.95s` |
+| `photocraft_build_release` | `0c0b0729d1` | 4/4 products, smoke `WINDOW: PhotoCraft`, `1,926.65s` |
+| `craftlibs_*` (4 suites) | `8f00aad601` | `29 / 5,246 + 132 / exit 0 / 24,946` passed, `3,400s` |
 
-Products: `photocraft.exe` 320,222,208 B `4C19316D41B427BC`; `photocraft.pdb` 23,220,224 B
-`BCC4B6D881F80B27`; `photocraft-cli.exe` 141,607,936 B `237F608DC054E99D`;
-`photocraft_cli.pdb` 11,456,512 B `041DCA566707E4F2`; `photocraft-cli 0.23.1 (dev build, 5a9eb99bb)`.
+Products: `photocraft.exe` 324,107,776 B `09559260990958C3`; `photocraft.pdb` 23,375,872 B
+`141FFAF54F818235`; `photocraft-cli.exe` 142,048,256 B `5A70E05ECBAAB396`;
+`photocraft_cli.pdb` 11,464,704 B `E6660FE4B2484FCD`; `photocraft-cli 0.24.1 (dev build, 0c0b0729d)`.
+
+Note on upstream convergence (`v1.5.7` / `craft-libs v1.2.3`): `craft-libs` retired its temporary
+`os_reported` filter in `crates/ui-contract/src/runtime/windows.rs` (`8f00aad601`) and follows
+upstream's `follow_touch` / `injected::held_button` implementation directly; in `photocraft`,
+`crates/io/src/lib.rs` releases `psd_gate::AdmissionGuard` before `text_import::prepare`
+(`0c0b0729d1`) so concurrent no-type PSD imports do not contend with a held text engine.
 
 ### Fork markers still required after a merge (8)
 
@@ -55,7 +61,8 @@ fork contributes nothing there and nothing has to be released.
 Newest first. Each set is `-00-index`, `-01-craft-libs`, `-02-photocraft`,
 `-03-upstream-inventory`, `-04-upstream-code`.
 
-- 2026-12-05: `2026-12-05-merge-code-00-index.md` (this round, `v1.5.6`)
+- 2026-12-07: `2026-12-07-merge-code-00-index.md` (this round, `v1.5.7`)
+- 2026-12-05: `2026-12-05-merge-code-00-index.md` (`v1.5.6`)
 - 2026-12-03: `2026-12-03-v155-merge-code-00-index.md` (`v1.5.5`) and
   `2026-12-03-merge-code-00-index.md`
 - 2026-12-02: `2026-12-02-fix-code-00-index.md`
