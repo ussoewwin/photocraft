@@ -11,6 +11,8 @@ pub enum Tool {
     SingleRowMarquee,
     /// Selects one pixel column down the whole canvas at the clicked x.
     SingleColumnMarquee,
+    /// Paints the selection with a round brush (#20339), the first tool of the lasso slot.
+    SelectionBrush,
     Lasso,
     PolygonLasso,
     MagneticLasso,
@@ -99,6 +101,7 @@ impl Tool {
             Self::EllipseMarquee => "ellipseMarquee",
             Self::SingleRowMarquee => "singleRowMarquee",
             Self::SingleColumnMarquee => "singleColumnMarquee",
+            Self::SelectionBrush => "selectionBrush",
             Self::Lasso => "lasso",
             Self::PolygonLasso => "polygonLasso",
             Self::MagneticLasso => "magneticLasso",
@@ -180,13 +183,14 @@ impl Tool {
             .copied()
     }
 
-    pub const ALL: [Tool; 72] = [
+    pub const ALL: [Tool; 73] = [
         Tool::Move,
         Tool::Artboard,
         Tool::RectMarquee,
         Tool::EllipseMarquee,
         Tool::SingleRowMarquee,
         Tool::SingleColumnMarquee,
+        Tool::SelectionBrush,
         Tool::Lasso,
         Tool::PolygonLasso,
         Tool::MagneticLasso,
@@ -276,6 +280,7 @@ impl Tool {
             Tool::Ruler => "Ruler Tool",
             Tool::Note => "Note Tool",
             Tool::Count => "Count Tool",
+            Tool::SelectionBrush => "Selection Brush Tool",
             Tool::Lasso => "Lasso Tool",
             Tool::PolygonLasso => "Polygonal Lasso Tool",
             Tool::MagneticLasso => "Magnetic Lasso Tool",
@@ -379,7 +384,7 @@ impl Tool {
             Tool::Brush | Tool::Pencil | Tool::MixerBrush | Tool::ColorReplacement | Tool::LamaCleaner => 'B',
             Tool::Eraser | Tool::BackgroundEraser | Tool::MagicEraser => 'E',
             Tool::Eyedropper | Tool::ColorSampler | Tool::Ruler | Tool::Note | Tool::Count => 'I',
-            Tool::Lasso | Tool::PolygonLasso | Tool::MagneticLasso => 'L',
+            Tool::SelectionBrush | Tool::Lasso | Tool::PolygonLasso | Tool::MagneticLasso => 'L',
             Tool::MagicWand => 'W',
             Tool::Crop | Tool::PerspectiveCrop | Tool::Slice | Tool::SliceSelect => 'C',
             Tool::Frame => 'K',
@@ -417,7 +422,7 @@ impl Tool {
             Tool::Eraser => "⌫",
             Tool::Eyedropper => "💧",
             Tool::ColorSampler => "◎",
-            Tool::Lasso | Tool::PolygonLasso | Tool::MagneticLasso => "L",
+            Tool::SelectionBrush | Tool::Lasso | Tool::PolygonLasso | Tool::MagneticLasso => "L",
             Tool::MagicWand => "W",
             Tool::Sam3Select => "✳",
             Tool::Crop => "C",

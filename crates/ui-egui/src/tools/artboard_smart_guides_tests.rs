@@ -86,14 +86,14 @@ fn moving_a_board_shows_the_lines_it_shares() {
     release(&mut app, [799.0, 400.0]);
     let second = *boards(&app).last().unwrap();
     let before = steps(&app);
-    let view = crate::canvas::testing::view(&app).expect("canvas view");
-    let corner = view.to_screen(craft::behavior::kurbo::Point::new(599.0, 100.0));
-    let label = view.to_doc(egui::Pos2::new(corner.x + 12.0, corner.y - 10.0));
-    let lines = hold_drag(&mut app, [label.x, label.y], &[[label.x, label.y + 30.0], [label.x, label.y + 4.0]]);
+    // The board has no content, so it moves by its name label, just above its top-left corner (#19827).
+    let zoom = crate::canvas::testing::view(&app).expect("the canvas was shown").zoom;
+    let label = [f64::from(second.x0) + 8.0 / zoom, f64::from(second.y0) - 10.0 / zoom];
+    let lines = hold_drag(&mut app, label, &[[label[0], label[1] + 30.0], [label[0], label[1] + 4.0]]);
     for y in [BOARD_1[1], BOARD_1[3], (BOARD_1[1] + BOARD_1[3]) / 2.0] {
         assert!(has_row(&lines, y), "a line at y={y}: {lines:?}");
     }
-    release(&mut app, [label.x, label.y + 4.0]);
+    release(&mut app, [label[0], label[1] + 4.0]);
     assert_eq!(*boards(&app).last().unwrap(), second, "the board snapped back to where it was");
     assert_eq!(steps(&app), before, "a move back to the start adds no step");
 }

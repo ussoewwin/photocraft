@@ -25,6 +25,7 @@ pub fn is_selection_tool(tool: Tool) -> bool {
             | Tool::MagneticLasso
             | Tool::MagicWand
             | Tool::QuickSelection
+            | Tool::SelectionBrush
             | Tool::ObjectSelection
             | Tool::Sam3Select
     )
@@ -35,16 +36,25 @@ pub fn is_selection_tool(tool: Tool) -> bool {
 /// subtract from or intersect with, so it draws a new selection, as in Photoshop; an options-bar
 /// Subtract or Intersect is kept (#1106).
 pub fn selection_op(tool: Tool, bar: u8, mods: Mods, has_selection: bool) -> SelectionOperation {
-    // Every selection tool, the Quick Selection and Object Selection (#12853) included, follows
-    // the options bar's mode (New / Add / Subtract / Intersect): ⇧ adds, ⌥ subtracts, ⇧⌥
-    // intersects, and ⌥ with nothing selected draws a new one (#1106).
-    // The Quick Selection has no Intersect, as in Photoshop, and `select.quick` has no intersect
-    // mode (it would add): ⇧⌥ subtracts, as ⌥ alone does (#11837).
-    if tool == Tool::QuickSelection {
-        let mods = if mods.shift && mods.alt { Mods { shift: false, ..mods } } else { mods };
-        return SelectionOperation::resolve(SelectionOperation::ALL[usize::from(bar.min(2))], mods, has_selection);
+    match tool {
+        // Quick Selection follows its own New / Add / Subtract bar (#11837), with no Intersect:
+        // ⇧ adds, ⌥ subtracts, ⇧⌥ subtracts, and ⌥ with nothing selected draws a new selection.
+        Tool::QuickSelection => {
+            let mods = if mods.shift && mods.alt { Mods { shift: false, ..mods } } else { mods };
+            SelectionOperation::resolve(SelectionOperation::ALL[usize::from(bar.min(2))], mods, has_selection)
+        }
+        // Selection Brush always adds (⌥ subtracts) with no New mode (#20339).
+        Tool::SelectionBrush => {
+            if mods.alt {
+                SelectionOperation::Subtract
+            } else {
+                SelectionOperation::Add
+            }
+        }
+        // Every other selection tool, Object Selection included (#12853): the options bar's mode, with ⇧ adding, ⌥
+        // subtracting and ⇧⌥ intersecting.
+        _ => SelectionOperation::resolve(SelectionOperation::ALL[usize::from(bar.min(3))], mods, has_selection),
     }
-    SelectionOperation::resolve(SelectionOperation::ALL[usize::from(bar.min(3))], mods, has_selection)
 }
 
 /// The options-bar mode that applies to `tool`: the Quick Selection keeps its own New / Add /

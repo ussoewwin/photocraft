@@ -6,13 +6,17 @@ use serde_json::json;
 use crate::input::shortcut_dispatch::tests::app_harness;
 use crate::{PhotocraftApp, Services};
 
-fn icon_texture(shape: &Shape, row: Rect) -> Option<(TextureId, Rect)> {
+/// An icon: its texture and the region of it the mesh samples. Icons share packed atlas pages, so the texture alone
+/// doesn't tell two icons apart.
+type Glyph = (TextureId, [u32; 4]);
+
+fn icon_texture(shape: &Shape, row: Rect) -> Option<Glyph> {
     match shape {
         Shape::Vec(shapes) => shapes.iter().find_map(|shape| icon_texture(shape, row)),
         Shape::PaintChunk(shapes) => shapes.iter().find_map(|shape| icon_texture(&shape.shape, row)),
         Shape::Mesh(mesh) if mesh.texture_id != TextureId::default() && row.contains(mesh.calc_bounds().center()) => {
-            let uv = Rect::from_points(&mesh.vertices.iter().map(|v| v.uv).collect::<Vec<_>>());
-            Some((mesh.texture_id, uv))
+            let uv = mesh.vertices.iter().fold(Rect::NOTHING, |r, v| r.union(Rect::from_min_max(v.uv, v.uv)));
+            Some((mesh.texture_id, [uv.min.x, uv.min.y, uv.max.x, uv.max.y].map(f32::to_bits)))
         }
         _ => None,
     }
