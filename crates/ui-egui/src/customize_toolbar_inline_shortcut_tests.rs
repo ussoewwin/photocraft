@@ -73,13 +73,31 @@ fn row_rect(h: &H, tool: Tool) -> egui::Rect {
 }
 
 /// The rect of `tool`'s letter (its node is named "Keyboard Shortcut: <tool> <letter>").
-fn letter_rect(h: &H, tool: Tool) -> egui::Rect {
+/// Scrolls the Toolbar list if a fork tool ahead of `tool` (such as `Sam3Select`) pushed it below
+/// the initial unscrolled viewport.
+fn letter_rect(h: &mut H, tool: Tool) -> egui::Rect {
     let prefix = format!("Keyboard Shortcut: {} ", name(tool));
+    for _ in 0..8 {
+        if let Some(rect) = h.query_all_by_label_contains(&prefix).map(|n| n.rect()).next() {
+            return rect;
+        }
+        let anchor = row_rect(h, Tool::Move).center();
+        h.hover_at(anchor);
+        h.run_steps(1);
+        h.event(egui::Event::MouseWheel {
+            source: egui::MouseWheelSource::Unknown,
+            unit: egui::MouseWheelUnit::Line,
+            delta: egui::vec2(0.0, -3.0),
+            modifiers: Modifiers::NONE,
+            phase: egui::TouchPhase::Move,
+        });
+        h.run_steps(4);
+    }
     h.query_all_by_label_contains(&prefix).map(|n| n.rect()).next().expect("the tool's letter")
 }
 
 /// A point on `tool`'s letter.
-fn letter_point(h: &H, tool: Tool) -> Pos2 {
+fn letter_point(h: &mut H, tool: Tool) -> Pos2 {
     letter_rect(h, tool).center()
 }
 
@@ -157,7 +175,7 @@ fn the_letter_has_the_tooltip_and_a_double_click_on_it_opens_the_editor() {
     assert_eq!(editing(&h), None, "a double-click on the name leaves the letter alone");
     // Past the double-click time, so the next clicks count on their own: one click on the letter opens nothing.
     h.run_steps(60);
-    let at = letter_point(&h, Tool::Move);
+    let at = letter_point(&mut h, Tool::Move);
     h.hover_at(at);
     h.run_steps(1);
     for pressed in [true, false] {
@@ -172,7 +190,7 @@ fn the_letter_has_the_tooltip_and_a_double_click_on_it_opens_the_editor() {
     assert_eq!(field(&h).as_deref(), Some("V"), "the field holds the tool's letter");
     // The letter's tooltip.
     press(&mut h, Key::Escape);
-    let at = letter_point(&h, Tool::Crop);
+    let at = letter_point(&mut h, Tool::Crop);
     h.hover_at(at);
     h.run_steps(60);
     assert!(h.query_all_by_label_contains(LETTER_TIP).next().is_some(), "hovering the letter shows its tooltip");
@@ -181,7 +199,7 @@ fn the_letter_has_the_tooltip_and_a_double_click_on_it_opens_the_editor() {
 #[test]
 fn the_field_holds_one_character_in_uppercase_and_enter_or_tab_commits_it() {
     let mut h = harness(app());
-    let at = letter_point(&h, Tool::Move);
+    let at = letter_point(&mut h, Tool::Move);
     double_click(&mut h, at);
     h.key_press_modifiers(Modifiers::COMMAND, Key::A);
     type_text(&mut h, "yk");
@@ -200,7 +218,7 @@ fn the_field_holds_one_character_in_uppercase_and_enter_or_tab_commits_it() {
 #[test]
 fn escape_ends_the_edit_without_committing_and_a_second_escape_cancels_the_dialog() {
     let mut h = harness(app());
-    let at = letter_point(&h, Tool::Move);
+    let at = letter_point(&mut h, Tool::Move);
     double_click(&mut h, at);
     h.key_press_modifiers(Modifiers::COMMAND, Key::A);
     type_text(&mut h, "y");
