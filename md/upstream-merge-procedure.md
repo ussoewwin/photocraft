@@ -31,18 +31,21 @@ merge these tests are the definition of "not broken".
 
 | Fork feature | Lives in | Guarding tests |
 |---|---|---|
-| LaMa Cleaner tool | `crates/engine/src/cmd/retouch_cmds/lama_cleaner.rs`, `crates/ui-egui/src/tools/retouch_ui.rs`, `crates/engine/src/cmd/retouch_cmds.rs` | `retouch_ui` (90 tests), engine lib suite, `the_default_toolbar_lists_every_tool` |
-| SAM Selection tool (SAM 3.1 on CUDA) | `crates/ui-egui/src/tools/sam3*`, `plugins/sam3-select.exe` | `sam3_toolbar`, `sam3_canvas`, `sam3_options_bar`, `every_selectable_tool_has_a_toolbar_slot` |
-| SAM Selection Japanese labels (tool name, options bar, both status lines) | `crates/ui-egui/src/i18n.rs` (`JA_TEXT_OVERRIDES`, read by `tr()` before the catalog) | `retouch_ui::tests::sam_selection_strings_are_translated_in_japanese` (in a catalog build, §9) |
-| Japanese typography / CJK font engine | `craft-libs` (`craft-font-manager/rank.rs`), `crates/text/src/cjk.rs`, `crates/text/src/fonts.rs`, `crates/ui-egui/src/text/font_preview.rs` | `cjk_fonts`, `craft-font-manager` tests (60 passed) |
-| Canvas Space-Key Hand Tool Preservation | `craft-libs` (`craft-ui-contract`, `craft-ui-panels`, `craft-ui-widgets`) | `cargo test -p craft-ui-contract` (538 passed), `cargo test -p craft-ui-panels` (222 passed) |
-| Resilient Remembered Printer Retention | `craft-libs` (`craft-print/ui/mod.rs`) | `cargo test -p craft-print` (51 passed) |
-| PSD Layr / Mt16 Merged Transparency | `craft-libs` (`craft-psd/merged.rs`) | `cargo test -p craft-psd` (189 passed) |
-| Large ZIP Archive EOCD64 Chunked Scanner | `craft-libs` (`craft-zip/guard.rs`) | `cargo test -p craft-zip` (45 passed) |
-| AccessKit Windows UIA Crash Prevention | `craft-libs` (`craft-ui-contract/runtime/egui/access.rs`) | `photocraft#15597` UIA menu click sweep, upstream PR #2328 |
-| Japanese transform-menu labels (`Skew` / `Distort` wording) | `crates/ui-egui/src/i18n.rs` (`JA_TEXT_OVERRIDES` at line 433, `JA_ID_OVERRIDES` at line 434, applied in `tr()` / `tr_id()`) | `i18n::tests::japanese_transform_labels_keep_skew_and_distinct` |
-| Move tool cross-document transfer (incl. background-layer drag) | `crates/ui-egui/src/panels/layer_transfer.rs` (`move_drag()` line 74, `arm_move_transfer()` line 112), `crates/ui-egui/src/tools/move_box.rs`, `crates/ui-egui/src/canvas/tool_input.rs` (`record_move_blocked()` line 403) | `layer_transfer` (26 tests) |
-| Windows directory-flush fix (dir sync: 1 / 50 / 120 are non-fatal) | `crates/format/src/atomic.rs` | `crates/format/src/atomic/tests.rs` |
+| LaMa Cleaner tool (`paint.lamaCleaner`) | `crates/engine-paint/src/cmd/retouch_cmds/lama_cleaner.rs`, `crates/engine-paint/src/cmd/retouch_cmds.rs:372`, `crates/ui-egui/src/tools/retouch_ui.rs:294` | `retouch_ui` tests, `photocraft-engine-paint` lib suite, `the_default_toolbar_lists_every_tool` |
+| SAM Selection tool (`select.sam3`, Group 4 beside `SelectionBrush`, `73` tools total) | `crates/engine-core/src/cmd/sam3_select_cmds.rs`, `crates/ui-egui/src/tools/retouch_ui/bar/sam3_select.rs`, `crates/ui-egui/src/panels/toolbar.rs`, `crates/engine-core/src/prefs.rs` | `sam3_toolbar` (`crates/ui-egui/src/lib.rs:979`), `sam3_canvas`, `sam3_options_bar`, `every_selectable_tool_has_a_toolbar_slot`, `customize_toolbar_inline_shortcut_tests` |
+| SAM Selection Japanese labels | `crates/ui-egui/src/tools/retouch_ui/tests.rs:1242` (embedded `craft-i18n` catalog when `CRAFT_I18N_DIR` is set) | `sam_selection_strings_are_translated_in_japanese` |
+| Quick Selection New/Add/Subtract bar & cursor badges (`#11837` / `#16822`, kept separate from `SelectionBrush`) | `crates/ui-egui/src/panels/options_bar/selection.rs`, `crates/ui-egui/src/canvas/tool_feedback.rs` (`selection_op`, `bar_mode`), `crates/ui-egui/src/canvas/cursor_policy.rs` (`quick_selection_badge`), `crates/ui-egui/src/tools/brush_cursor.rs` | `quick_selection_cursor_tests`, `selection_brush_keys_tests`, `selection_brush_options_tests`, `selection_brush_tool_tests` |
+| Japanese typography / CJK font engine | `craft-libs` (`craft-font-manager/src/picker/{rank.rs, rows.rs}`), `crates/text/src/cjk.rs`, `crates/ui-egui/src/tools/type_tool/fonts.rs:134` (`english_font_names`), `crates/ui-egui/src/i18n.rs:73` (`JAPANESE_FONT_SAMPLE`). Note: `crates/text/src/fonts.rs` converged with upstream (`0` diff since `2026-12-05`); `font_preview.rs` was retired in `#15449` | `font_names_tests`, `cjk_fonts`, `craft-font-manager` picker suite |
+| Canvas Space-Key Hand Tool Preservation | `craft-libs` (`craft-ui-contract`, `craft-ui-panels`, `craft-ui-widgets`) | `craftlibs_fork_tests` (`craft-ui-contract`, `craft-ui-panels`, `craft-ui-widgets`) |
+| Resilient Remembered Printer Retention | `craft-libs` (`craft-print/src/ui/mod.rs`) | `cargo test -p craft-print` |
+| PSD Layr / Mt16 Merged Transparency | `craft-libs` (`craft-psd/src/merged.rs`) | `cargo test -p craft-psd` |
+| Large ZIP Archive EOCD64 Chunked Scanner | `craft-libs` (`craft-zip/src/guard.rs`) | `cargo test -p craft-zip` |
+| AccessKit Windows UIA Crash Prevention | `craft-libs` (`craft-ui-contract/src/runtime/egui/access.rs`) | upstreamed PR #2328 / `craftlibs_fork_tests` |
+| Move tool cross-document transfer & `clear_move_blocked()` beside `#19855` | `crates/ui-egui/src/panels/layer_transfer.rs` (`move_drag` `L131`, `arm_move_transfer` `L174`, `begin_from_panel` `L426`), `crates/ui-egui/src/tools/move_box.rs:48`, `crates/ui-egui/src/app.rs:294`, `crates/ui-egui/src/canvas/tools/move_tool.rs:635` | `layer_transfer` tests, `move_tool` lock/drag tests |
+| Windows directory-flush fix (dir sync: 1 / 50 / 120 are non-fatal) | `crates/format/src/atomic.rs:387,417,418` | `photocraft-format` `atomic` tests |
+| Single-instance mutex & blocked launch status | `apps/photocraft/src/main.rs`, `apps/photocraft/src/launch_args.rs` | `apps/photocraft` tests (`single_instance`) |
+| Dynamic `winprint` PDF loading test alignment | `apps/photocraft/tests/windows_delay_loads.rs` (`winprint 148d4a68` via `craft-libs` `32fb22de8c`; retires static `/DELAYLOAD:windows.data.pdf.dll` assertion while keeping `!imports` check and `/DELAYLOAD:prntvpt.dll`) | `photocraft::windows_delay_loads` |
+| Layers panel crop commit & filter alignment (`deselect_hidden`) | `crates/ui-egui/src/panels/layers.rs` (`#17660` outer `LayerFilterBar` retired in `v1.5.8` `7a7d530e08` in favor of upstream `#21144` `filter_enabled(false)`; `deselect_hidden` retained) | `crop_layers_panel_commit_tests` |
 | HEIF/HEIC support | upstream-owned since the `craft-heif` (craft-libs) swap; the fork carries no private copy | `crates/codecs` HEIF tests |
 | Craft-fonts script coverage at runtime | `crates/text/src/craft_fonts.rs`, `crates/text/build.rs` (compiled in only when `CRAFT_FONTS_DIR` is set) | `cjk_fonts`, `text` suite |
 
@@ -81,7 +84,7 @@ check is mechanical, so run it rather than eyeballing it:
 # every tool the engine can select has a slot in the toolbar's own sections ...
 cargo test -p photocraft-ui-egui --lib every_selectable_tool_has_a_toolbar_slot
 # ... and in the stored layout's default, not pushed into Extra Tools
-cargo test -p photocraft-engine  --lib the_default_toolbar_lists_every_tool
+cargo test -p photocraft-engine-core --lib the_default_toolbar_lists_every_tool
 # the fork tools' own behaviour, so a "restored" entry is not an empty icon
 cargo test -p photocraft-ui-egui --lib sam3_toolbar
 cargo test -p photocraft-ui-egui --lib toolbar_group_order
@@ -547,27 +550,29 @@ space and list what remains and why.
 - [ ] All §1 fork-feature suites green, including the §1.1 default-table guards
 - [ ] The suites ran with `CRAFT_I18N_DIR` and `CRAFT_FONTS_DIR` set (§9); a green run without them
       is not evidence
-- [ ] Every fork string is Japanese from the **pinned** catalog, or carried in `JA_TEXT_OVERRIDES`
-      (§1.2)
+- [ ] Every fork string is Japanese from the **pinned** catalog (`CRAFT_I18N_DIR`) or `crates/ui-egui/src/i18n.rs:73` (`framework_catalogs` / `JAPANESE_FONT_SAMPLE`)
 - [ ] Every file an open request touches is identical in `main` and in the branch; no difference was
       written off as drift (§10.5)
 - [ ] Every upstream default table / name list / id registry the merge touched lists the fork's
       entries (not merely compiles)
 - [ ] Every touched crate's tests compile (`cargo test --lib` builds, not just `cargo check`)
 - [ ] fmt / clippy (`-D warnings`) / workspace `cargo check --all-targets` exit 0
-- [ ] ui-egui, engine, codecs: 0 failed, counts at or above the §9 baseline
-- [ ] Fork wording lives in the repository (override table), not in a local catalog checkout
+- [ ] `ui-egui`, `engine-core`, `engine-paint`, `image-codecs`: 0 failed, or `photocraft_all` 6/6 stages exit 0 via `photocraft_sync` MCP
+- [ ] Fork wording lives in the repository (`i18n.rs` / pinned `craft-i18n`), not in a local ad-hoc catalog edit
 - [ ] Open pull-request branches updated or closed per the two-track section of §10
 - [ ] No temporary logs, probes, or backup directories left anywhere
 - [ ] Merge commit plus separate repair commits, correct author identity, nothing pushed or
       published without instruction
 
-> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
-> document was written against; what the tree holds now:
+> Paths updated 2026-12-07, against `photocraft v1.5.8` (`7a7d530e08`). Historical walkthrough examples in §2–§9 still name the earlier `6d99175b1` paths; what the tree holds now:
 > - `crates/engine/src/cmd/retouch_cmds.rs` -> `crates/engine-paint/src/cmd/retouch_cmds.rs`
 > - `crates/engine/src/cmd/retouch_cmds/lama_cleaner.rs` -> `crates/engine-paint/src/cmd/retouch_cmds/lama_cleaner.rs`
+> - `crates/engine/src/cmd/sam3_select_cmds.rs` -> `crates/engine-core/src/cmd/sam3_select_cmds.rs`
 > - `crates/engine/src/prefs.rs` -> `crates/engine-core/src/prefs.rs`
 > - `crates/codecs/src/codecs/tiff/decode.rs` -> `crates/image-codecs/src/codecs/tiff/decode.rs` (craft-libs; the `codecs` crate is now `image-codecs`)
-> - `crates/ui-egui/src/canvas/tool_input.rs` -> no such file: the `tool_input` function is in `crates/ui-egui/src/control/dispatch.rs`
-> - `crates/ui-egui/src/text/font_preview.rs` -> no such file: the framework migration (#15449) removed it; the type font preview is now `crates/ui-egui/src/tools/type_font_preview.rs`
+> - `crates/ui-egui/src/canvas/tool_input.rs` (`record_move_blocked()`) -> retired; `tool_input` is in `crates/ui-egui/src/control/dispatch.rs`, blocked Move presses clear via `app.clear_move_blocked()` (`crates/ui-egui/src/app.rs:294`, `canvas/tools/move_tool.rs:635` beside upstream `#19855`)
+> - `crates/ui-egui/src/text/font_preview.rs` -> removed in `#15449`; the type font preview is `crates/ui-egui/src/tools/type_font_preview.rs`, and font name localization lives in `crates/ui-egui/src/tools/type_tool/fonts.rs:134` (`crates/text/src/fonts.rs` converged with upstream on `2026-12-05`)
+> - `JA_TEXT_OVERRIDES` / `JA_ID_OVERRIDES` -> retired from `crates/ui-egui/src/i18n.rs`; SAM strings use `CRAFT_I18N_DIR` (`tools/retouch_ui/tests.rs:1242`)
+> - `crates/ui-egui/src/panels/layers.rs`: temporary `#17660` outer `LayerFilterBar` retired in `7a7d530e08` (`v1.5.8`) in favor of upstream `#21144` (`LayersPanel::filter_enabled(false)`), keeping `deselect_hidden`.
+> - `apps/photocraft/tests/windows_delay_loads.rs`: aligned in `7a7d530e08` (`v1.5.8`) for dynamic `windows.data.pdf.dll` loading in `craft-libs` `winprint` (`32fb22de8c`).
 

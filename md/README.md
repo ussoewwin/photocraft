@@ -7,7 +7,7 @@ specifications, and the procedures that keep the two repositories in step.
 
 | Item | Value |
 |---|---|
-| Release | `v1.5.8` on verified code `7a7d530e08` |
+| Release | `v1.5.8`, tag `aa7b638bef` on `7ff281a7f3` |
 | Verified code | `7a7d530e08` (`CHANGELOG.md` and `md/` documents are the only commits after it) |
 | Upstream `photocraft` merged | `5f38b7ea0d..921d1e6072` (`408` commits, `204` non-merge) at merge `19757ed53d` (`230 files changed, 11,126 insertions(+), 1,669 deletions(-)`) |
 | `craft-libs` merged | upstream `55ce4428be` (`500` commits, `292` non-merge) at `086f04bd7f` (`v1.2.4`) |
@@ -39,8 +39,9 @@ retired its temporary `os_reported` filter in `crates/ui-contract/src/runtime/wi
 `crates/io/src/lib.rs` releases `psd_gate::AdmissionGuard` before `text_import::prepare`
 (`0c0b0729d1`), `crates/ui-egui/src/panels/layers.rs` (`7a7d530e08`) retires the fork's `#17660`
 outer `LayerFilterBar` workaround now that upstream `#21144` renders the greyed bar inside
-`LayersPanel` (`filter_enabled(false)`), and `artboard_tool.rs` / `tool_presets_row_icon_tests.rs` /
-`toolbar_quick_mask_icon_tests.rs` adopt upstream `content_rects` and `Glyph` directly.
+`LayersPanel` (`filter_enabled(false)`), `apps/photocraft/tests/windows_delay_loads.rs` (`7a7d530e08`) aligns with dynamic `windows.data.pdf.dll` resolution in `craft-libs` `winprint` (`32fb22de8c`), and `artboard_tool.rs` / `tool_presets_row_icon_tests.rs` / `toolbar_quick_mask_icon_tests.rs` adopt upstream `content_rects` and `Glyph` directly.
+
+In Group 4 (`Toolbar`), fork `Tool::Sam3Select` now sits beside upstream `Tool::SelectionBrush` (`73` tools total), while [cursor_policy.rs](file:///D:/USERFILES/GitHub/photocraft/crates/ui-egui/src/canvas/cursor_policy.rs) and [brush_cursor.rs](file:///D:/USERFILES/GitHub/photocraft/crates/ui-egui/src/tools/brush_cursor.rs) keep fork `#11837` New/Add/Subtract `BrushCursor::badge` behavior for `Tool::QuickSelection` distinct from `Tool::SelectionBrush`'s ring-only `ring.marked` badge.
 
 ### Fork markers still required after a merge (8)
 

@@ -252,7 +252,9 @@ M4 record: the UI-wiring regression set `canvas:: hold_keys:: tool_feedback marq
 - **Timeout**: 180 seconds (`REPLY_TIMEOUT`). It includes the first pack load.
 - The ONNX + `ort` configuration (up to PLAN Revision 4) was retired: it eliminated the difficulty of dynamic control flow, the roughly 2.5 GB intermediate `.onnx`, and the version dependency on the external cuDNN / provider DLL (the Revision 5 decision).
 
-> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
-> document was written against; what the tree holds now:
-> - `crates/engine/src/cmd/sam3_select_cmds.rs` -> `crates/engine-core/src/cmd/sam3_select_cmds.rs`
+> Paths & integration status updated 2026-12-07 (`photocraft v1.5.8`):
+> - `crates/engine/src/cmd/sam3_select_cmds.rs` -> `crates/engine-core/src/cmd/sam3_select_cmds.rs` (`select.sam3` specs at `L668`, `prompt_from` at `L256`, `mod resident` at `L294`, `run_helper` at `L490`)
+> - `crates/ui-egui/src/state/tool.rs`: `Tool::ALL` is now `[Tool; 73]` with `Tool::Sam3Select`, fork `Tool::LamaCleaner`, and upstream `Tool::SelectionBrush` (`Group 4` in `prefs.rs` and `panels/toolbar.rs`: `[Sam3Select, SelectionBrush, Lasso, PolygonLasso, MagneticLasso]`)
+> - `crates/ui-egui/src/sam3_toolbar_tests.rs` -> wired via `crates/ui-egui/src/lib.rs:979` (`sam3_toolbar`)
+> - `crates/ui-egui/src/tools/retouch_ui/tests.rs:1242` (`sam_selection_strings_are_translated_in_japanese`): looks up translations via the embedded `craft-i18n` checkout (`CRAFT_I18N_DIR`) via `crate::i18n::tr`; `JA_TEXT_OVERRIDES` in `i18n.rs` was retired.
 

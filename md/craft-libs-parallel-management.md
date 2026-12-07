@@ -12,9 +12,11 @@ Get the relationship between these three wrong and you end up in a state where "
 
 ---
 
-## 1. Premise: PhotoCraft tracks `next`
+## 1. Premise: both repositories track `main` (historical note: formerly `next`)
 
-`docs/craft-framework.md` (on the craft-libs side) sets the policy.
+> **Current status (2026-12-07, `v1.5.8` / `craft-libs v1.2.4`):** Upstream retired `craft-libs`'s `next` branch, so both `storytold/craft-libs` and `ussoewwin/craft-libs` track `main` (`086f04bd7fa25789f6d1a50c729b8c1e677e2b16`), and `photocraft` pins `44` root + `2` member entries to it. Automated pin syncing (`cargo xtask craftlibs off`) and cleanup are driven by `photocraft_sync` MCP (`photocraft_sync_pins`, `photocraft_cleanup`). The original 2026-11-22 walkthrough below is preserved for command mechanics.
+
+`docs/craft-framework.md` (on the craft-libs side) set the original `next` policy:
 
 > The framework lands on one storytold branch, `next`, and reaches `main` in one pull request at the end.
 > An app keeps its `craft-libs` pin on `main` until its port is done. **It then moves its pin to a `next` commit**, and to `main` after `next` merges.

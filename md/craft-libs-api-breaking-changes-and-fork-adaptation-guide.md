@@ -435,12 +435,9 @@ VERIFICATION_CRATES = [
 
 ---
 
-## 6. Status, 2026-11-27
+## 6. Status, 2026-12-07 (`photocraft v1.5.8` / `craft-libs v1.2.4`)
 
-- The upstream lines merged since this document was written are in `md/2026-11-26-merge-code-03-upstream-inventory.md` (craft-libs) and `md/2026-11-26-merge-code-03-upstream-inventory.md` (photocraft); the measurements of the last round are in the same files.
-- The newest breaking item is `crates/menu/src/mac.rs`: upstream's AppKit rebuild retry keeps `std::time::Instant` behind a `contract/motion` marker and registers it in `design/exceptions/craft-menu/crate.toml`. The fork's own marker and `design/exceptions/craft-menu/mac.toml` were a duplicate of that entry and were removed; `design-lint` reports 28/28 with one entry.
-- `Prompt::layer_role` is `#[prop(vis = "pub(super)")]` upstream; the fork's plain `#[prop]` is superseded by it, and the hand-written setter stays gone.
+- Historical sync walkthroughs (`2026-11-26` / `2026-11-27`) remain archived in `md/2026-11-*`. For the current pin alignment (`craft-libs v1.2.4` `086f04bd7f`, `egui` `6efc317490d9aaac118cd7a2bc9471b0a2eca96d`, `winit` `3fd7ae64762f82a73b78bd24f453f82c4291067d`) and live conflict/convergence resolutions (`os_reported` retired in `8f00aad601`, `#17660` outer `LayerFilterBar` retired for `#21144` in `7a7d530e08`, `content_rects` and `Glyph` adopted in `19757ed53d`), see [md/README.md](README.md) and [2026-12-07-v158-merge-code-00-index.md](2026-12-07-v158-merge-code-00-index.md).
+- Upstream retired `design/exceptions/craft-menu/mac.toml`, `design/exceptions/craft-draw/bezier.toml`, and `crates/menu/src/mac.rs` duplicates from earlier rounds.
 
-> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
-> document was written against; what the tree holds now:
-> - `design/exceptions/craft-menu/mac.toml` -> no such file: upstream removed the site and its exception
+> Paths updated 2026-12-07 against `photocraft v1.5.8` / `craft-libs v1.2.4`. Note `craft-libs` tracks `main` (`upstream/main` / `fork/main`), and `photocraft_sync` MCP automates `craftlibs_all` / `photocraft_all`, pin alignment, and cleanup.

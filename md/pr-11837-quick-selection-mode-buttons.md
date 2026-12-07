@@ -1437,7 +1437,8 @@ A detail about `reset!` worth recording: the lists are not exhaustive over the s
 
 The order of the list also serves as the answer to "which fields does this tool own": a reader looking at the line sees exactly the two, and `quick_selection_mode` being second says it was added later than `enhance_edge`, which is the same order the struct declares. If the struct order ever changed, this line would be the second place to update, and a reviewer would see the two adjacent.
 
-> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
-> document was written against; what the tree holds now:
-> - `crates/ui-egui/src/egui_fonts.rs` -> no such file: `f44e18d6f` moved the text modules under `text/`, and no `egui_fonts.rs` remains
+> Paths & upstream interaction updated 2026-12-07 (`photocraft v1.5.8`):
+> - `crates/ui-egui/src/egui_fonts.rs` -> removed in `f44e18d6f` / `#15449`.
+> - `tool_feedback::selection_mode` -> superseded by `crates/ui-egui/src/canvas/tool_feedback.rs:38` (`selection_op`) and `L62` (`bar_mode`, reading `app.ui.tool_options.quick_selection_mode` for `Tool::QuickSelection`).
+> - `crates/ui-egui/src/canvas/cursor_policy.rs:75` (`quick_selection_badge`) and `crates/ui-egui/src/tools/brush_cursor.rs:329-368`: after upstream added `Tool::SelectionBrush` (`#20339`/`#16848`), `BrushCursor::badge` keeps `#11837`/`#16822` New/Add/Subtract badge inheritance (including Standard/Precise cursors) strictly for `Tool::QuickSelection`, while `Tool::SelectionBrush` applies `ring.marked(centre, Some(badge))` on the ring only so Caps Lock preserves `PaintedCursor::PreciseCrosshair`.
 

@@ -144,7 +144,8 @@ Windows system fallback chains provide seamless rendering across:
    - Built optimized production release binary `photocraft.exe`.
    - Validated font picker display with Windows native Japanese fonts.
 
-> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
-> document was written against; what the tree holds now:
-> - `crates/ui-egui/src/text/font_preview.rs` -> no such file: the framework migration (#15449) removed it
+> Paths & convergence status updated 2026-12-07 (`photocraft v1.5.8` / `craft-libs v1.2.4`):
+> - `crates/ui-egui/src/text/font_preview.rs` -> removed in `#15449`; Kana sample injection for `craft::font_manager` (`JAPANESE_FONT_SAMPLE`) now lives in `crates/ui-egui/src/i18n.rs:73` (`framework_catalogs`).
+> - `crates/text/src/fonts.rs` (`localized_fonts_text`) -> converged 100% with upstream (`0` diff as of `2026-12-05`); fork marker `localized_fonts_text` was retired.
+> - Fork UI localization rule (`localized_fonts_ui`) -> lives in `crates/ui-egui/src/tools/type_tool/fonts.rs:134` (`english_font_names`, keeping Japanese family names when the UI locale starts with `"ja"`) alongside `craft-font-manager/src/picker/{rank.rs, rows.rs}` (`RowText`, `localized_families`).
 
