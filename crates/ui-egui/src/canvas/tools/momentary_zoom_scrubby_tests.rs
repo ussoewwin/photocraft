@@ -95,6 +95,8 @@ fn temporary_zoom_preserves_scrubbing_alt_space_and_clicks() {
     let mut h = harness(true);
     for mods in [primary(), Modifiers::ALT] {
         let from = start_drag(&mut h, Key::Space, mods);
+        // First move >= 12 px starts the scrub; subsequent moves scrub from that offset (#18681).
+        pointer(&mut h, from + vec2(12.0, 0.0), mods);
         let to = from + vec2(100.0, 50.0);
         pointer(&mut h, to, mods);
         let old_zoom = zoom(&h);
@@ -106,6 +108,7 @@ fn temporary_zoom_preserves_scrubbing_alt_space_and_clicks() {
         if mods == Modifiers::ALT {
             h.state_mut().ui.tool_options.zoom_scrubby = false;
             let from = start_drag(&mut h, Key::Space, mods);
+            pointer(&mut h, from + vec2(12.0, 0.0), mods);
             let to = from + vec2(100.0, 50.0);
             pointer(&mut h, to, mods);
             assert!((zoom(&h) - old_zoom).abs() < 1e-6, "Alt+Space keeps its existing drag behavior");

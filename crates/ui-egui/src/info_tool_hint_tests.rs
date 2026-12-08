@@ -28,6 +28,8 @@ fn info_harness() -> Harness<'static, Box<PhotocraftApp>> {
     }
     app.run("window.panel.iconic", json!({"panel": "info", "iconic": false})).unwrap();
     panel_docking::show_panel(&mut app, "info", Some(true)).unwrap();
+    // Float Info with enough height so scrolled-out bottom hint lines aren't clamped to the dock edge.
+    app.run("window.panel.float", json!({"panel": "info", "x": 1100, "y": 100, "width": 300, "height": 420})).unwrap();
     app_harness(app)
 }
 

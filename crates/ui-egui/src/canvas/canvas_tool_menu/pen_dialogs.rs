@@ -56,7 +56,7 @@ fn number(key: &str, label: &str, range: (f64, f64), default: f64, decimals: u32
 }
 
 fn define_custom_shape(_: &PhotocraftApp) -> Vec<Param> {
-    vec![plain("name", "Name:", ParamKind::text(""))]
+    vec![plain("name", "Name:", ParamKind::text("")).beside()]
 }
 
 /// Photoshop's Make Selection dialog: Rendering (Feather Radius, Anti-aliased) and Operation.

@@ -430,6 +430,9 @@ pub(crate) fn params(app: &mut PhotocraftApp, command: &str, spec: &str) -> Vec<
         list = super::auto_align_ui::params(app);
     }
     if command == "edit.defineCustomShape" {
+        if let Some(name) = list.first_mut() {
+            *name = std::mem::replace(name, Param::new("", "", ParamKind::bool(false))).beside();
+        }
         list.insert(0, custom_shape_preview_row(app, None));
     }
     rows::custom_rows(app, command, &mut list);
@@ -477,8 +480,6 @@ pub(crate) fn custom_shape_preview_row(app: &PhotocraftApp, spec: Option<&str>) 
         let render = || image.as_ref().clone();
         Picture::new(tl!("Shape preview"), key, &render).extent(PictureSize::Sample(ThumbSize::Large)).checker(false).show(ui)
     })
-    .full_width()
-    .beside_next()
     .not_remembered()
 }
 

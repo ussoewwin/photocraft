@@ -91,6 +91,7 @@ fn zoom_scrub_drag_raises_zoom() {
         &mut app,
         json!({"tool": "zoom", "events": [
             {"kind": "down", "x": 16, "y": 16},
+            {"kind": "move", "x": 28, "y": 16},
             {"kind": "move", "x": 116, "y": 16},
             {"kind": "up", "x": 116, "y": 16},
         ]}),
