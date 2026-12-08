@@ -3,53 +3,50 @@
 This directory holds the round documents (one set per upstream sync), the fork's feature
 specifications, and the procedures that keep the two repositories in step.
 
-## Current state (2026-12-07, `v1.5.8`)
+## Current state (2026-12-09, `v1.5.9`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.5.8`, tag `aa7b638bef` on `7ff281a7f3` |
-| Verified code | `7a7d530e08` (`CHANGELOG.md` and `md/` documents are the only commits after it) |
-| Upstream `photocraft` merged | `5f38b7ea0d..921d1e6072` (`408` commits, `204` non-merge) at merge `19757ed53d` (`230 files changed, 11,126 insertions(+), 1,669 deletions(-)`) |
-| `craft-libs` merged | upstream `55ce4428be` (`500` commits, `292` non-merge) at `086f04bd7f` (`v1.2.4`) |
-| `craft-libs` pins | `99` `Cargo.lock` entries / `44+2` manifest refs to `ussoewwin/craft-libs` `086f04bd7f` |
-| `egui` | `6efc317490d9aaac118cd7a2bc9471b0a2eca96d` (= `craft::egui_fork::REV`) |
+| Release | `v1.5.9` (`CHANGELOG.md` and `md/` docs committed on top of verified code `1e336bf9d5`) |
+| Verified code | `1e336bf9d5` (`CHANGELOG.md` and `md/` documents are the only commit after it) |
+| Upstream `photocraft` merged | `6e4738d463..892970771c` (`916` commits, `517` non-merge) at merge `512975e9a1` (`391 files changed, +25,236 / -2,399`) |
+| `craft-libs` merged | upstream `d22f2af094..4583f8d7b6` (`2,475` commits, `1,585` non-merge) at `b850473458` (`v1.2.5`, docs/tag on `cf4fca5ab9`) |
+| `craft-libs` pins | `103` `Cargo.lock` entries / `44+2` manifest refs to `ussoewwin/craft-libs` `b850473458a59b75d7209d9d40819e4aa386950d` |
+| `egui` | `c4550042e06a4bb43b2c453464b21e247e295dff` (`= craft::egui_fork::REV`, 14 patches) |
 | `winit` | `3fd7ae64762f82a73b78bd24f453f82c4291067d` |
 | Menu wiring & tools | `672 of 672` live (`100.0%`), `73` tools |
-| Behind upstream | 0 in both repositories |
+| Behind upstream at merge | 0 in both repositories (`craft-libs` `4583f8d7b6`, `photocraft` `892970771c`) |
 
 ### Verified suites (all exit 0)
 
 | Stage | Commit | Result |
 |---|---|---|
-| `photocraft_gates` | `7a7d530e08` | exit 0, `913.69s` |
-| `photocraft_targeted_tests` | `7a7d530e08` | `4,375 passed (6 slow), 12 skipped` + `210 passed, 7,113 skipped`, `860.26s` |
-| `photocraft_workspace_tests` | `7a7d530e08` | `20,553 passed (6 slow, 1 flaky), 0 failed`, 102 skipped, `1,913.63s` |
-| `photocraft_panic_hunt` | `7a7d530e08` | `8 + 1` passed, `0 failed`, `75.92s` |
-| `photocraft_test_corpus` | `7a7d530e08` | `35 + 1,330 + 1 + 239 + 782 + 701 passed, 0 failed`, `1,572.22s` |
-| `photocraft_build_release` | `7a7d530e08` | 4/4 products, smoke `EXITED: 0`, `2,116.67s` |
-| `craftlibs_*` (4 suites) | `086f04bd7f` | `29 / 5,357 + 135 / exit 0 / 25,535` passed, `2,131.60s` |
+| `photocraft_gates` | `1e336bf9d5` | exit 0, `617.52s` |
+| `photocraft_targeted_tests` | `1e336bf9d5` | `4,493 passed (6 slow), 12 skipped` + `250 passed, 7,447 skipped`, `482.14s` |
+| `photocraft_workspace_tests` | `1e336bf9d5` | `21,138 passed (6 slow, 1 flaky), 0 failed`, 102 skipped, `2,307.72s` |
+| `photocraft_panic_hunt` | `1e336bf9d5` | `8 passed, 0 failed, 1 filtered out`, `85.55s` |
+| `photocraft_test_corpus` | `1e336bf9d5` | `8 + 1 + 35 + 1,330 + 1 (8 ignored) + 239 + 785 (2 ignored) + 703 (11 ignored)` (`3,102` passed, `0` failed), `1,488.33s` |
+| `photocraft_build_release` | `1e336bf9d5` | 4/4 products match backup, smoke `WINDOW: PhotoCraft`, `1,943.64s` |
+| `craftlibs_*` (4 suites) | `b850473458` | `29 / 5,935 + 148 / exit 0 / 27,617` passed, `3,130.76s` |
 
-Products: `photocraft.exe` 325,338,624 B `2620B8B093840CF7`; `photocraft.pdb` 23,375,872 B
-`0FB842C6492C694E`; `photocraft-cli.exe` 142,197,248 B `72F040D31D673D42`;
-`photocraft_cli.pdb` 11,497,472 B `94D601E2C0D3706C`; `photocraft-cli 0.24.2 (dev build, 7a7d530e0)`.
+Products: `photocraft.exe` 333,325,312 B `042FEEB558A1015B`; `photocraft.pdb` 23,736,320 B
+`2AA0A50457D90C54`; `photocraft-cli.exe` 143,710,208 B `39AF75771B251549`;
+`photocraft_cli.pdb` 11,587,584 B `B1A3A133E2B04C9D`; `photocraft-cli 0.24.3 (dev build, 1e336bf9d)`.
 
-Note on upstream convergence (`v1.5.7`–`v1.5.8` / `craft-libs v1.2.3`–`v1.2.4`): `craft-libs`
+Note on upstream convergence (`v1.5.7`–`v1.5.9` / `craft-libs v1.2.3`–`v1.2.5`): `craft-libs`
 retired its temporary `os_reported` filter in `crates/ui-contract/src/runtime/windows.rs`
 (`8f00aad601`) and follows upstream `follow_touch` / `injected::held_button`; in `photocraft`,
 `crates/io/src/lib.rs` releases `psd_gate::AdmissionGuard` before `text_import::prepare`
 (`0c0b0729d1`), `crates/ui-egui/src/panels/layers.rs` (`7a7d530e08`) retires the fork's `#17660`
-outer `LayerFilterBar` workaround now that upstream `#21144` renders the greyed bar inside
-`LayersPanel` (`filter_enabled(false)`), `apps/photocraft/tests/windows_delay_loads.rs` (`7a7d530e08`) aligns with dynamic `windows.data.pdf.dll` resolution in `craft-libs` `winprint` (`32fb22de8c`), and `artboard_tool.rs` / `tool_presets_row_icon_tests.rs` / `toolbar_quick_mask_icon_tests.rs` adopt upstream `content_rects` and `Glyph` directly.
+outer `LayerFilterBar` workaround, `apps/photocraft/tests/windows_delay_loads.rs` aligns with dynamic `windows.data.pdf.dll` resolution in `craft-libs` `winprint`, and in `v1.5.9` (`512975e9a1` / `1e336bf9d5`) `photocraft` retires the fork's `#11837` `QuickSelection` workaround (`quick_selection_mode_bar_tests.rs`, `bar_mode`, `inside_selection_op`, custom `InsideSelectionDrag`) in favor of upstream `#12925` (`QuickSelectionMode`), adapts Define Custom Shape row pairing to upstream `craft-libs` `Row::new().fill()` inside `show_across`, and updates 6 UI tests for `ZoomDrag::START = 12.0`, `ZoomScheme::PHOTOSHOP`, `EDGE_REVEAL_STRIP = 10.0`, `cmd_move_cursor`, and floated `Info` panel hints.
 
-In Group 4 (`Toolbar`), fork `Tool::Sam3Select` now sits beside upstream `Tool::SelectionBrush` (`73` tools total), while [cursor_policy.rs](file:///D:/USERFILES/GitHub/photocraft/crates/ui-egui/src/canvas/cursor_policy.rs) and [brush_cursor.rs](file:///D:/USERFILES/GitHub/photocraft/crates/ui-egui/src/tools/brush_cursor.rs) keep fork `#11837` New/Add/Subtract `BrushCursor::badge` behavior for `Tool::QuickSelection` distinct from `Tool::SelectionBrush`'s ring-only `ring.marked` badge.
+In Group 4 (`Toolbar`), fork `Tool::Sam3Select` sits beside upstream `Tool::SelectionBrush` (`73` tools total), while `Tool::QuickSelection` now follows upstream `#12925` (`QuickSelectionMode`) and upstream badge rendering directly.
 
-### Fork markers still required after a merge (8)
+### Fork markers still required after a merge (7)
 
-`command_ids_sam3_lama`, `quick_selection_mode`, `localized_fonts_ui`, `move_tool_pick_cmds`,
+`command_ids_sam3_lama`, `localized_fonts_ui`, `move_tool_pick_cmds`,
 `windows_dir_flush`, `single_instance_refused`, `lama_cleaner_engine_paint`,
-`lama_cleaner_plugin`. The ninth marker, `localized_fonts_text`, was retired on 2026-12-05:
-`crates/text/src/fonts.rs` and its test are now identical to upstream (`0` lines of diff), so that
-capability is the official implementation and the fork keeps no copy or guard for it.
+`lama_cleaner_plugin`. Two earlier markers have been retired: `localized_fonts_text` (2026-12-05, `crates/text/src/fonts.rs` matches upstream) and `quick_selection_mode` (2026-12-09 `v1.5.9`, superseded by upstream `#12925` `QuickSelectionMode`).
 
 The SAM 3 bar lives in `crates/ui-egui/src/tools/retouch_ui/bar/sam3_select.rs`; `bar/select.rs` is
 upstream's file plus the two lines the fork adds to it (the bar's Select and Mask), so a future
@@ -65,6 +62,7 @@ fork contributes nothing there and nothing has to be released.
 Newest first. Each set is `-00-index`, `-01-craft-libs`, `-02-photocraft`,
 `-03-upstream-inventory`, `-04-upstream-code`.
 
+- 2026-12-09: `2026-12-09-v159-merge-code-00-index.md` (`v1.5.9`)
 - 2026-12-07: `2026-12-07-v158-merge-code-00-index.md` (`v1.5.8`) and `2026-12-07-merge-code-00-index.md` (`v1.5.7`)
 - 2026-12-05: `2026-12-05-merge-code-00-index.md` (`v1.5.6`)
 - 2026-12-03: `2026-12-03-v155-merge-code-00-index.md` (`v1.5.5`) and
