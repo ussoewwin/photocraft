@@ -207,7 +207,7 @@ impl CanvasTool for RetouchTool<'_> {
         }
         // A press of another document never reaches here: the canvas pass ends it (`end_foreign_gesture`), which
         // cancels this tool and drops its press.
-        let drags = self.scope.with_app(|app| tool == Tool::ObjectSelection || retouch_ui::patch_drags_selection(app, at, mods));
+        let drags = self.scope.with_app(|app| tool == Tool::ObjectSelection || tool == Tool::Sam3Select || retouch_ui::patch_drags_selection(app, at, mods));
         if drags {
             state.press = Some(PatchPress::new(tool, at, mods));
             state.last = at;
@@ -266,6 +266,10 @@ impl CanvasTool for RetouchTool<'_> {
         self.scope.with_app(|app| match tool {
             // The rectangle combines as its press decided, as the cursor's badge showed.
             Tool::ObjectSelection => retouch_ui::finish_object_selection(app, start, end, press.modifiers),
+            Tool::Sam3Select => {
+                let m = Mods { alt: press.modifiers.alt && mods.alt, shift: press.modifiers.shift && mods.shift, ..press.modifiers };
+                retouch_ui::finish_sam3_selection(app, start, end, m)
+            }
             // A click with no drag moves nothing.
             _ if end == start => {}
             Tool::Patch => {
@@ -326,6 +330,10 @@ impl CanvasTool for RetouchTool<'_> {
             return crate::canvas::cursor_policy::object_selection_cursor(bar, cx.precise());
         }
         let (badge, own) = self.scope.with_app(|app| match self.tool {
+            Tool::Sam3Select => {
+                let mods = press.map_or(cx.mods, |(_, mods)| mods);
+                (tool_feedback::selection_op(self.tool, app.ui.selection_mode(), mods, tool_feedback::has_selection(app)).badge(), false)
+            }
             Tool::Patch | Tool::ContentAwareMove => match state.lasso.outline_operation() {
                 Some(op) => (op.badge(), true),
                 None => {

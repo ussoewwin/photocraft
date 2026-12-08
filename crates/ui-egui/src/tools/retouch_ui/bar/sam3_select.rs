@@ -42,7 +42,7 @@ pub(super) fn sam3_select(ui: &mut egui::Ui, app: &mut PhotocraftApp) -> Option<
     if clicked(&Button::new(tl!("Detect")).enabled(can_detect).show(ui)) {
         let mode = crate::canvas::tool_feedback::mode_name(crate::canvas::tool_feedback::selection_op(
             Tool::Sam3Select,
-            app.ui.selection_mode,
+            app.ui.selection_mode(),
             craft::keymap::Mods::NONE,
             crate::canvas::tool_feedback::has_selection(app),
         ));

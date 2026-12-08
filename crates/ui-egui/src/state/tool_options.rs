@@ -753,6 +753,7 @@ impl ToolOptions {
                 | Tool::MagneticLasso
                 | Tool::MagicWand
                 | Tool::ObjectSelection
+                | Tool::Sam3Select
                 | Tool::Patch
                 | Tool::ContentAwareMove
         )
