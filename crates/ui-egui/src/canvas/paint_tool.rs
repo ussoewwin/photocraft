@@ -9,13 +9,9 @@
 //! at once. `PaintResize` lives in `app.brush_resize`: each call that needs the app too takes it out
 //! with `std::mem::take` first.
 
-use std::cell::RefCell;
 use std::time::Duration;
 
-use craft::behavior::geometry::SelectionOperation;
-use craft::behavior::kurbo::Point;
 use craft::behavior::{CancelReason, Cursor, CursorIcon, PaintedCursor, PointerButton, PointerKind};
-use craft::imaging::ui::select::{DragKind, PressRule, SelectionProbe, drag_kind};
 use craft::keymap::{Chord, Key, Mods};
 use craft::ui::canvas::{CanvasTool, ToolAction, ToolClaims, ToolContext, ToolHostResponse, ToolKey, ToolPath, ToolPointer};
 use craft::ui::primitives::Draw;
@@ -29,7 +25,6 @@ use super::strokes::{
     HOLD_REPEAT_MS, begin_live_stroke, feed_live_stroke, live_stroke, live_stroke_busy, paint_target, snap_aliased_tip, stroke_params, stroke_wants_time,
     strokes_live, tap_at_peak_pressure,
 };
-use super::tools::selection::{InsideSelectionDrag, PcSelection, drag_delta};
 use super::tools::{FamilyTool, ToolScope};
 use crate::state::Tool;
 use serde_json::json;
@@ -69,6 +64,12 @@ pub(crate) struct PaintStroke {
     pub(crate) line: bool,
     /// A confirmed Background Eraser Shift-click begun with a mouse or trackpad.
     pub(crate) background_mouse_line: bool,
+    /// The pointer's last constrained position in the drag, also when the move was too small to add
+    /// a point: Escape ends the stroke there, as a release would (#17608).
+    pub(crate) pointer_at: Option<[f64; 2]>,
+    /// The press came from a pen, by the pointer's own kind: with Windows Ink the tablet feed reads
+    /// nothing, so the feed alone does not tell a pen from a mouse.
+    pub(crate) pen: bool,
 }
 
 impl PaintStroke {
@@ -88,6 +89,8 @@ impl PaintStroke {
             constrain: None,
             line: false,
             background_mouse_line: false,
+            pointer_at: None,
+            pen: false,
         }
     }
 
@@ -105,13 +108,10 @@ impl PaintStroke {
 }
 
 /// The paint family's state, in `CanvasTools::paint`.
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub(crate) struct PaintState {
     /// The stroke being drawn, from the press to the release.
     pub(crate) stroke: Option<PaintStroke>,
-    /// The Quick Selection's New-mode press inside its selection (#11837): a click deselects and a
-    /// drag moves the outline, as with the other selection tools (#11782).
-    pub(crate) drag: InsideSelectionDrag,
     /// Where the Paint Bucket was pressed: it fills there on the release (#17744).
     pub(crate) bucket: Option<[f64; 2]>,
     /// The previous stroke's end, held outside the Background Eraser's live stroke until a ⇧-click is confirmed.
@@ -133,42 +133,15 @@ impl PaintState {
     }
 }
 
-impl PaintState {
-    /// The whole-pixel offset of the Quick Selection's outline drag in progress, for `selection::shown_offset`.
-    pub(crate) fn drag_offset(&self) -> Option<(i32, i32)> {
-        drag_delta(self.drag.phase())
-    }
-}
-
 /// The paint tool for one pass.
 pub(crate) struct PaintTool<'a> {
     scope: &'a ToolScope<'a>,
-    state: RefCell<&'a mut PaintState>,
-    tool: Tool,
-    probe: PcSelection,
-    bar: SelectionOperation,
-}
-
-impl PaintTool<'_> {
-    /// In New mode, a Quick Selection press inside a non-floating selection acts on the selection
-    /// (#11837): a click deselects and a drag moves the outline, as the other selection tools do
-    /// (#11782). Shift adds and Alt subtracts.
-    fn drags_outline(&self, at: [f64; 2], mods: Mods) -> bool {
-        self.tool == Tool::QuickSelection
-            && !self.probe.floating()
-            && drag_kind(&self.probe, Point::new(at[0], at[1]), mods, self.bar, PressRule::Drags) == Some(DragKind::Outline)
-    }
+    state: &'a mut PaintState,
 }
 
 /// The paint family's tool for this pass.
 pub(crate) fn tool<'a>(scope: &'a ToolScope<'a>, state: &'a mut PaintState, _host: CanvasHost) -> FamilyTool<'a> {
-    let (tool, probe, bar) = scope.with_app(|app| {
-        let tool = app.ui.tool;
-        let bar = crate::tool_feedback::selection_op(tool, crate::tool_feedback::bar_mode(app, tool), Mods::NONE, true);
-        (tool, PcSelection::of(app), bar)
-    });
-    state.drag.operation(bar);
-    Box::new(PaintTool { scope, state: RefCell::new(state), tool, probe, bar })
+    Box::new(PaintTool { scope, state })
 }
 
 /// The stroke being drawn, for readers outside the host's run (tests, `retouch_ui`, the clone
@@ -181,7 +154,6 @@ pub(crate) fn stroking(app: &PhotocraftApp) -> Option<&PaintStroke> {
 /// so the stroke shows them in the same pass. Only the points not yet fed are fed, so a second
 /// pass of the same frame (which sees only its own moves) never repeats the first one's.
 pub(crate) fn drain(app: &mut PhotocraftApp, state: &mut PaintState, _response: &ToolHostResponse) {
-    state.drag.drain(app, Tool::QuickSelection);
     let Some(stroke) = state.stroke.as_ref() else { return };
     feed_live_stroke(app, stroke);
     let ctx = app.ctx().clone();
@@ -432,6 +404,7 @@ fn begin(app: &mut PhotocraftApp, state: &mut PaintState, pointer: &ToolPointer,
     let mut stroke = PaintStroke::new(tool, from.map_or([x, y], |p| [p[0], p[1]]), points, mods, erase);
     stroke.clear = clear;
     stroke.line = from.is_some();
+    stroke.pen = pointer.kind == PointerKind::Pen;
     if tool == Tool::Pencil
         && app.ui.tool_options.pencil_auto_erase
         && !clear
@@ -472,11 +445,11 @@ impl CanvasTool for PaintTool<'_> {
     /// stroke whose document or revision moved on is dropped (its uncommitted paint belongs to the
     /// old picture).
     fn each_pass(&mut self, cx: &mut ToolContext<'_>) {
-        let mut state = self.state.borrow_mut();
-        state.drag.each_pass(&self.probe, cx);
+        let Self { scope, state } = self;
         let now_ms = cx.time * 1000.0;
-        self.scope.with_app(|app| {
+        scope.with_app(|app| {
             crate::brush_cursor::sync_tip(app);
+            with_resize(app, |r, app| r.each_pass(app, cx));
             // The readout request lasts one pass: a pass without pointer input repeats it.
             app.brush_resize.hud(app, cx);
             let Some(stroke) = state.stroke.as_ref() else { return };
@@ -484,7 +457,7 @@ impl CanvasTool for PaintTool<'_> {
             let stale_mixer =
                 stroke.tool == Tool::MixerBrush && app.live_stroke.is_some() && app.session.active_index().is_none_or(|idx| live_stroke(app, idx).is_none());
             if stale_mixer {
-                drop_stroke(app, &mut state);
+                drop_stroke(app, state);
                 return;
             }
             // The Selection Brush's preview follows every pass, not only a move: a press that never
@@ -503,20 +476,13 @@ impl CanvasTool for PaintTool<'_> {
 
     fn press(&mut self, pointer: &ToolPointer, cx: &mut ToolContext<'_>) -> ToolAction {
         let Some(at) = doc_point(cx, pointer.pos) else { return ToolAction::Ignored };
-        if pointer.button == PointerButton::Primary && self.drags_outline(at, pointer.mods) {
-            return self.state.borrow_mut().drag.press(&self.probe, pointer, cx);
-        }
-        let mut state = self.state.borrow_mut();
-        self.scope.with_app(|app| begin(app, &mut state, pointer, at, cx))
+        let Self { scope, state } = self;
+        scope.with_app(|app| begin(app, state, pointer, at, cx))
     }
 
     fn drag(&mut self, pointer: &ToolPointer, cx: &mut ToolContext<'_>) {
-        let mut state = self.state.borrow_mut();
-        if state.drag.active() {
-            state.drag.drag(&self.probe, pointer, cx);
-            return;
-        }
-        self.scope.with_app(|app| {
+        let Self { scope, state } = self;
+        scope.with_app(|app| {
             if with_resize(app, |r, app| {
                 let active = r.active();
                 if active {
@@ -537,6 +503,7 @@ impl CanvasTool for PaintTool<'_> {
             let zoom = app.point_zoom();
             let start = stroke.constraint_start();
             let [x, y] = crate::stroke_constraint::constrain(stroke.tool, &mut stroke.constrain, start, last, at, pointer.mods.shift, zoom);
+            stroke.pointer_at = Some([x, y]);
             let moved = stroke.points.last().is_none_or(|p| (p[0] - x).abs() + (p[1] - y).abs() > 0.25);
             if moved || hold_due(app, now_ms) {
                 push_point(app, stroke, [x, y]);
@@ -558,13 +525,9 @@ impl CanvasTool for PaintTool<'_> {
     }
 
     fn release(&mut self, pointer: &ToolPointer, cx: &mut ToolContext<'_>) {
-        let mut state = self.state.borrow_mut();
-        if state.drag.active() {
-            state.drag.release(&self.probe, pointer, cx);
-            return;
-        }
         let at = doc_point(cx, pointer.pos);
-        self.scope.with_app(|app| {
+        let Self { scope, state } = self;
+        scope.with_app(|app| {
             if with_resize(app, |r, app| {
                 let active = r.active();
                 if active {
@@ -616,12 +579,14 @@ impl CanvasTool for PaintTool<'_> {
         });
     }
 
-    fn cancel(&mut self, reason: CancelReason, cx: &mut ToolContext<'_>) {
-        let mut state = self.state.borrow_mut();
-        state.drag.cancel(&self.probe, reason, cx);
-        self.scope.with_app(|app| {
+    fn cancel(&mut self, reason: CancelReason, _cx: &mut ToolContext<'_>) {
+        let Self { scope, state } = self;
+        scope.with_app(|app| {
             // Escape ends a Selection Brush stroke where it is and keeps it: what was painted up to the
-            // key is one step, and the rest of the drag paints nothing (#20341). Other strokes drop.
+            // key is one step, and the rest of the drag paints nothing (#20341). Escape during a mouse Brush
+            // stroke keeps it too, as if the button were released there (#17608): pen strokes and Airbrush
+            // (Build-up) were not measured and keep the discard, as do Mixer Brush and the other cancel reasons.
+            let keep_brush = app.stylus.feed.get().is_none() && !app.session.tools.brush.build_up;
             match state.stroke.take() {
                 Some(stroke) if reason == CancelReason::Escape && stroke.tool == Tool::SelectionBrush => {
                     state.background_connection = None;
@@ -629,13 +594,30 @@ impl CanvasTool for PaintTool<'_> {
                     app.trail = None;
                     crate::selection_brush_preview::clear(app);
                 }
+                // As `release` ends it. A Brush ⇧-click already holds its connecting point in the stroke's
+                // points (`background_connection` is only the Background Eraser's), and the live stroke stays
+                // for `finish`, whose commit reads its seed.
+                Some(mut stroke) if reason == CancelReason::Escape && stroke.tool == Tool::Brush && !stroke.pen && keep_brush => {
+                    state.background_connection = None;
+                    // The release adds the pointer's end point when the last move was too small for one.
+                    if let Some([x, y]) = stroke.pointer_at {
+                        let (x, y) = snap_aliased_tip(app, stroke.tool, x, y);
+                        if stroke.points.last().is_none_or(|p| p[0] != x || p[1] != y) {
+                            let pressure = stroke.points.last().map_or(1.0, |p| p[2]);
+                            stroke.points.push([x, y, pressure]);
+                            app.stylus.record_point();
+                        }
+                    }
+                    super::strokes::finish(app, stroke);
+                    app.trail = None;
+                }
                 stroke => {
                     state.stroke = stroke;
-                    drop_stroke(app, &mut state);
+                    drop_stroke(app, state);
                 }
             }
             state.bucket = None;
-            with_resize(app, |r, app| r.cancel(app, cx));
+            with_resize(app, |r, app| r.cancel(app, reason));
             // A cancelled right-press (Escape) ends the HUD whoever opened it; the held button's release is then no gesture.
             crate::color_hud::close(&mut app.ui);
         });
@@ -650,7 +632,7 @@ impl CanvasTool for PaintTool<'_> {
     }
 
     fn key(&mut self, key: &ToolKey, cx: &mut ToolContext<'_>) -> bool {
-        let stroking = self.state.borrow().stroke.is_some();
+        let stroking = self.state.stroke.is_some();
         self.scope.with_app(|app| {
             // The Selection Brush's plain Enter (#20341): ignored during a stroke, else it puts the
             // keyboard in the options bar's Opacity field with the value selected.
@@ -679,13 +661,6 @@ impl CanvasTool for PaintTool<'_> {
     fn paint(&self, _draw: &Draw<'_>, _cx: &ToolContext<'_>) {}
 
     fn cursor(&self, cx: &ToolContext<'_>) -> Cursor {
-        {
-            let mut state = self.state.borrow_mut();
-            let over = state.stroke.is_none() && cx.pointer.as_ref().and_then(|p| doc_point(cx, p.pos)).is_some_and(|at| self.drags_outline(at, cx.mods));
-            if state.drag.active() || over {
-                return state.drag.cursor(&self.probe, cx);
-            }
-        }
         self.scope.with_app(|app| {
             if app.brush_resize.active() {
                 return Cursor::Painted(PaintedCursor::Hidden);
@@ -706,7 +681,7 @@ impl CanvasTool for PaintTool<'_> {
                 return cursor;
             }
             // This tool owns the paint state while the canvas host runs.
-            crate::brush_cursor::cursor(app, cx, self.state.borrow().stroke.is_some())
+            crate::brush_cursor::cursor(app, cx, self.state.stroke.is_some())
         })
     }
 
@@ -762,3 +737,7 @@ mod color_hud_pasteboard_tests;
 #[cfg(test)]
 #[path = "../selection_brush_keys_tests.rs"]
 mod selection_brush_keys_tests;
+
+#[cfg(test)]
+#[path = "brush_escape_keeps_stroke_tests.rs"]
+mod brush_escape_keeps_stroke_tests;

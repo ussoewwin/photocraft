@@ -441,6 +441,42 @@ fn selection_tools_send_their_bar_values() {
     }
 }
 
+#[test]
+fn object_selection_finder_click_on_a_uniform_background_selects_the_whole_canvas() {
+    // #12863: an Object Finder click on a flat white Background selects the canvas in one
+    // step; it no longer answers "No object found there".
+    let mut app = app();
+    app.ui.tool = Tool::ObjectSelection;
+    app.ui.tool_options.object_finder = true;
+    let m = egui::Modifiers::NONE;
+    tool_event(&mut app, ToolEvent::Down { x: 50.0, y: 30.0, pressure: 1.0 }, m);
+    tool_event(&mut app, ToolEvent::Up { x: 50.0, y: 30.0 }, m);
+    assert!(!app.ui.status_error, "{}", app.ui.status);
+    let st = app.session.active().unwrap();
+    let sel = st.doc.selection.as_ref().expect("the whole canvas is selected");
+    assert!(sel.sample_channel(1, 1, 0) > 0.99 && sel.sample_channel(98, 58, 0) > 0.99, "every corner of the 100 x 60 canvas");
+    assert!(app.ui.status.is_empty(), "no empty-result message for a click that selects: {:?}", app.ui.status);
+}
+
+#[test]
+fn object_selection_finder_click_that_finds_nothing_stays_silent() {
+    // #12863 (shared with #12861): a click that finds nothing selects nothing, shows no
+    // message and adds no History step.
+    let mut app = app();
+    app.run("paint.pencil", json!({"points": [[20, 10]], "size": 8, "color": "#ff0000"})).unwrap();
+    app.ui.tool = Tool::ObjectSelection;
+    app.ui.tool_options.object_finder = true;
+    let before = app.session.active().unwrap().history.past_len();
+    let m = egui::Modifiers::NONE;
+    tool_event(&mut app, ToolEvent::Down { x: 85.0, y: 45.0, pressure: 1.0 }, m);
+    tool_event(&mut app, ToolEvent::Up { x: 85.0, y: 45.0 }, m);
+    assert!(!app.ui.status_error, "{}", app.ui.status);
+    assert!(app.ui.status.is_empty(), "silent: {:?}", app.ui.status);
+    let st = app.session.active().unwrap();
+    assert!(st.doc.selection.is_none(), "nothing selected");
+    assert_eq!(st.history.past_len(), before, "no history step");
+}
+
 /// Bug #668: setting the source (⌥-click) leaves nothing on the canvas; the marker shows while a stroke is painted.
 #[test]
 fn clone_marker_shows_only_while_painting() {
@@ -505,7 +541,7 @@ fn patch_cursor_shows_the_selection_mode_badge() {
         assert_eq!(badge(&app, outside, shift()), Some(CursorBadge::Add), "{tool:?}");
         assert_eq!(badge(&app, outside, alt), Some(CursorBadge::Subtract), "{tool:?}");
         assert_eq!(badge(&app, outside, both), Some(CursorBadge::Intersect), "{tool:?}");
-        app.ui.selection_mode = 1;
+        app.ui.set_selection_mode(1);
         assert_eq!(badge(&app, outside, none), Some(CursorBadge::Add), "{tool:?}: the options-bar mode outside the selection");
         let over = (tool == Tool::Patch).then_some(CursorBadge::Arrow);
         assert_eq!(badge(&app, [20.0, 30.0], none), over, "{tool:?}: a press over the selection drags the patch (Patch shows an arrow, #12130)");
@@ -872,72 +908,12 @@ fn history_source_caption_names_the_source() {
     assert!(matches!(source_caption(&app), SourceCaption::Deleted), "discarded redo state");
 }
 
-/// The reference application starts the Quick Selection in New and Reset Tool puts it back to
-/// New, so the tool's mode is New unless the user picks another one.
-#[test]
-fn the_quick_selection_starts_in_new_and_reset_returns_to_it() {
-    let mut app = app();
-    app.ui.tool = Tool::QuickSelection;
-    assert_eq!(app.ui.tool_options.quick_selection_mode, 0, "the tool starts in New mode");
-    app.ui.tool_options.quick_selection_mode = 1;
-    crate::menus::invoke(&mut app, &egui::Context::default(), crate::tool_reset::RESET, json!({})).unwrap();
-    assert_eq!(app.ui.tool_options.quick_selection_mode, 0, "Reset Tool returns to New mode");
-}
-
-/// Shift always adds and Alt (also Shift+Alt) always subtracts, whatever the Quick Selection's
-/// own mode is (#11837).
-#[test]
-fn the_quick_selection_modifiers_follow_the_mode() {
-    use crate::canvas::tool_feedback::{mode_name, selection_op};
-    const SHIFT: Mods = Mods { shift: true, ..Mods::NONE };
-    const ALT: Mods = Mods { alt: true, ..Mods::NONE };
-    const BOTH: Mods = Mods { shift: true, alt: true, ..Mods::NONE };
-    let m = |bar: u8, mods: Mods| mode_name(selection_op(Tool::QuickSelection, bar, mods, true));
-    assert_eq!(m(1, Mods::NONE), "add");
-    assert_eq!(m(1, ALT), "subtract");
-    assert_eq!(m(1, SHIFT), "add");
-    assert_eq!(m(2, Mods::NONE), "subtract");
-    assert_eq!(m(2, SHIFT), "add", "Shift always adds");
-    assert_eq!(m(2, ALT), "subtract", "Alt always subtracts");
-    assert_eq!(m(2, BOTH), "subtract", "Alt subtracts even with Shift");
-    assert_eq!(m(0, Mods::NONE), "replace");
-    assert_eq!(m(0, ALT), "subtract");
-    assert_eq!(m(0, SHIFT), "add");
-}
-
-/// New flips to Add after its first stroke on an empty selection; with a selection there, a
-/// Shift stroke adds and keeps New, and a plain stroke replaces it and keeps New too.
-#[test]
-fn a_new_mode_stroke_flips_to_add_only_on_the_first_one() {
-    use crate::canvas::{ToolEvent, tool_event};
-    use egui::Modifiers;
-    let mut app = app();
-    app.ui.tool = Tool::QuickSelection;
-    // A filled patch gives the Quick Selection something to segment.
-    app.run("layer.new.layer", json!({"name": "Patch"})).unwrap();
-    app.run("select.rect", json!({"x": 60, "y": 20, "width": 20, "height": 20})).unwrap();
-    app.run("edit.fill", json!({"color": "#ff0000"})).unwrap();
-    app.run("select.deselect", json!({})).unwrap();
-
-    // The first stroke on an empty selection switches New to Add.
-    app.ui.tool_options.quick_selection_mode = 0;
-    tool_event(&mut app, ToolEvent::Down { x: 70.0, y: 30.0, pressure: 1.0 }, Modifiers::NONE);
-    tool_event(&mut app, ToolEvent::Up { x: 70.0, y: 30.0 }, Modifiers::NONE);
-    assert_eq!(app.ui.tool_options.quick_selection_mode, 1, "the first stroke on an empty selection switches to Add");
-
-    // With a selection there, a plain stroke replaces it and keeps New.
-    app.run("select.rect", json!({"x": 10, "y": 10, "width": 30, "height": 30})).unwrap();
-    app.ui.tool_options.quick_selection_mode = 0;
-    tool_event(&mut app, ToolEvent::Down { x: 70.0, y: 30.0, pressure: 1.0 }, Modifiers::NONE);
-    tool_event(&mut app, ToolEvent::Up { x: 70.0, y: 30.0 }, Modifiers::NONE);
-    assert_eq!(app.ui.tool_options.quick_selection_mode, 0, "a stroke with a selection there keeps New");
-}
-
 #[test]
 /// An empty selection (Select All followed by Inverse) is no selection for the New-to-Add
 /// transition: the stroke that makes one flips New to Add instead of keeping New.
 fn an_empty_selection_counts_as_none_for_the_new_to_add_transition() {
     use crate::canvas::{ToolEvent, tool_event};
+    use crate::state::QuickSelectionMode;
     use egui::Modifiers;
     let mut app = app();
     app.ui.tool = Tool::QuickSelection;
@@ -952,57 +928,17 @@ fn an_empty_selection_counts_as_none_for_the_new_to_add_transition() {
     assert!(app.session.active().unwrap().doc.selection.is_some(), "an empty selection is still Some");
 
     // The stroke that makes a selection out of the empty one flips New to Add.
-    app.ui.tool_options.quick_selection_mode = 0;
+    app.ui.tool_options.quick_selection_mode = QuickSelectionMode::New;
     tool_event(&mut app, ToolEvent::Down { x: 70.0, y: 30.0, pressure: 1.0 }, Modifiers::NONE);
     tool_event(&mut app, ToolEvent::Up { x: 70.0, y: 30.0 }, Modifiers::NONE);
-    assert_eq!(app.ui.tool_options.quick_selection_mode, 1, "the stroke out of the empty selection switches to Add");
+    assert_eq!(app.ui.tool_options.quick_selection_mode, QuickSelectionMode::Add, "the stroke out of the empty selection switches to Add");
 }
 
-/// In New mode a press inside the selection acts on it, as the other selection tools do
-/// (#11782): a click deselects it, one Deselect step, and a drag moves the outline by the
-/// pointer's delta, one Move Selection step. The mode stays New in both cases, and no pixels
-/// are painted.
+/// The Quick Selection's brush cursor carries its effective selection-mode badge (+ or −).
 #[test]
-fn a_click_or_drag_inside_the_selection_in_new_mode_acts_on_the_selection() {
-    use crate::canvas::{ToolEvent, tool_event};
-    use egui::Modifiers;
-    let mut app = app();
-    app.ui.tool = Tool::QuickSelection;
-    app.run("select.rect", json!({"x": 10, "y": 10, "width": 30, "height": 30})).unwrap();
-    app.ui.tool_options.quick_selection_mode = 0;
-    let bounds = |app: &PhotocraftApp| app.session.active().unwrap().doc.selection.as_ref().map(|s| s.content_bounds());
-
-    // A click inside the selection deselects it.
-    let steps = app.session.active().unwrap().history.past_len();
-    tool_event(&mut app, ToolEvent::Down { x: 20.0, y: 20.0, pressure: 1.0 }, Modifiers::NONE);
-    tool_event(&mut app, ToolEvent::Up { x: 20.0, y: 20.0 }, Modifiers::NONE);
-    assert!(bounds(&app).is_none(), "a click inside the selection deselects it");
-    assert_eq!(app.ui.tool_options.quick_selection_mode, 0, "the mode stays New");
-    let labels: Vec<String> = app.session.active().unwrap().history.entries().into_iter().skip(steps + 1).map(|e| e.to_string()).collect();
-    assert_eq!(labels.first().map(String::as_str), Some("Deselect"), "{labels:?}");
-
-    // A drag inside the selection moves its outline, leaving the pixels where they are.
-    app.ui.extras.snap = false;
-    app.run("select.rect", json!({"x": 10, "y": 10, "width": 30, "height": 30})).unwrap();
-    app.ui.tool_options.quick_selection_mode = 0;
-    let steps = app.session.active().unwrap().history.past_len();
-    tool_event(&mut app, ToolEvent::Down { x: 20.0, y: 20.0, pressure: 1.0 }, Modifiers::NONE);
-    tool_event(&mut app, ToolEvent::Move { x: 30.0, y: 20.0, pressure: 1.0 }, Modifiers::NONE);
-    assert_eq!(crate::canvas::tools::selection::shown_offset(&app), Some((10, 0)), "the marching ants follow the drag live");
-    tool_event(&mut app, ToolEvent::Up { x: 30.0, y: 20.0 }, Modifiers::NONE);
-    let moved = bounds(&app).expect("the selection is still there");
-    assert_eq!((moved.width(), moved.height()), (30, 30), "the outline kept its size");
-    assert_eq!((moved.x0, moved.y0), (20, 10), "the outline moved with the pointer");
-    assert_eq!(app.ui.tool_options.quick_selection_mode, 0, "the mode stays New");
-    let labels: Vec<String> = app.session.active().unwrap().history.entries().into_iter().skip(steps + 1).map(|e| e.to_string()).collect();
-    assert_eq!(labels.first().map(String::as_str), Some("Move Selection"), "{labels:?}");
-}
-
-/// The Quick Selection's brush cursor carries its effective selection-mode badge (+ or −), and
-/// shows the selection-move cursor when hovering or dragging inside the selection in New mode.
-#[test]
-fn the_quick_selection_cursor_shows_its_mode_badge_and_outline_drag_cursor() {
+fn the_quick_selection_cursor_shows_its_mode_badge() {
     use crate::canvas::{ToolEvent, tool_event, tool_event_response};
+    use crate::state::QuickSelectionMode;
     use craft::behavior::{Cursor, CursorBadge, PaintedCursor};
     use egui::Modifiers;
 
@@ -1017,28 +953,20 @@ fn the_quick_selection_cursor_shows_its_mode_badge_and_outline_drag_cursor() {
     };
 
     // New mode with nothing selected: no badge, and Alt shows no − badge either.
-    app.ui.tool_options.quick_selection_mode = 0;
+    app.ui.tool_options.quick_selection_mode = QuickSelectionMode::New;
     assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::NONE)), None);
     assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::ALT)), None, "nothing selected to subtract from");
     assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::SHIFT)), Some(CursorBadge::Add));
 
     // Add mode: + badge, − with Alt.
-    app.ui.tool_options.quick_selection_mode = 1;
+    app.ui.tool_options.quick_selection_mode = QuickSelectionMode::Add;
     assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::NONE)), Some(CursorBadge::Add));
     assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::ALT)), Some(CursorBadge::Subtract));
 
     // Subtract mode: − badge, + with Shift.
-    app.ui.tool_options.quick_selection_mode = 2;
+    app.ui.tool_options.quick_selection_mode = QuickSelectionMode::Subtract;
     assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::NONE)), Some(CursorBadge::Subtract));
     assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::SHIFT)), Some(CursorBadge::Add));
-
-    // With a selection in New mode, hovering inside the selection shows the selection-move cursor, not the brush tip.
-    app.run("select.rect", json!({"x": 10, "y": 10, "width": 30, "height": 30})).unwrap();
-    app.ui.tool_options.quick_selection_mode = 0;
-    let inside = cursor_at(&mut app, 20.0, 20.0, Modifiers::NONE);
-    let outside = cursor_at(&mut app, 70.0, 30.0, Modifiers::NONE);
-    assert_ne!(inside, outside, "hovering inside the selection in New mode switches to the selection-move cursor");
-    // Ensure a clean release state.
     let _ = tool_event;
 }
 

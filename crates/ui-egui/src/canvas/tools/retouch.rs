@@ -75,7 +75,7 @@ impl RetouchTools {
 pub(crate) fn tool<'a>(scope: &'a ToolScope<'a>, state: &'a mut RetouchTools, _host: CanvasHost) -> FamilyTool<'a> {
     let (tool, probe, bar, finder) = scope.with_app(|app| {
         let tool = app.ui.tool;
-        let bar = tool_feedback::selection_op(tool, tool_feedback::bar_mode(app, tool), Mods::NONE, true);
+        let bar = tool_feedback::selection_op(tool, app.ui.tool_options.selection_mode(tool), Mods::NONE, true);
         // Indexed Color and Bitmap refuse Object Selection: the press must reach `finish_object_selection` for the
         // tool's alert (#12867), never deselect or move the outline.
         let refused = app.session.active().is_some_and(|st| photocraft_engine::smartselect_cmds::object_mode_refusal(st.doc.mode).is_some());
@@ -121,9 +121,16 @@ pub(crate) fn drain(app: &mut PhotocraftApp, state: &mut RetouchTools, _response
         // deselect events do not arise here.
         let tool = app.ui.tool;
         // A click, or an outline of fewer than three points, reaches the app as the lasso's deselect: it selects no
-        // pixel, which the Content-Aware Move tool answers with its alert.
-        if matches!(event, SelectEvent::Deselect) && tool == Tool::ContentAwareMove {
-            retouch_ui::content_aware_move_no_pixels(app, &[]);
+        // pixel, which the Content-Aware Move tool answers with its alert. The Patch tool deselects, as the Lasso
+        // does (#21822).
+        if matches!(event, SelectEvent::Deselect) {
+            match tool {
+                Tool::ContentAwareMove => {
+                    retouch_ui::content_aware_move_no_pixels(app, &[]);
+                }
+                Tool::Patch => super::selection::deselect(app),
+                _ => {}
+            }
             continue;
         }
         let SelectEvent::Commit { shape, operation, .. } = event else { continue };
@@ -200,7 +207,7 @@ impl CanvasTool for RetouchTool<'_> {
         }
         // A press of another document never reaches here: the canvas pass ends it (`end_foreign_gesture`), which
         // cancels this tool and drops its press.
-        let drags = self.scope.with_app(|app| tool == Tool::ObjectSelection || tool == Tool::Sam3Select || retouch_ui::patch_drags_selection(app, at, mods));
+        let drags = self.scope.with_app(|app| tool == Tool::ObjectSelection || retouch_ui::patch_drags_selection(app, at, mods));
         if drags {
             state.press = Some(PatchPress::new(tool, at, mods));
             state.last = at;
@@ -259,10 +266,6 @@ impl CanvasTool for RetouchTool<'_> {
         self.scope.with_app(|app| match tool {
             // The rectangle combines as its press decided, as the cursor's badge showed.
             Tool::ObjectSelection => retouch_ui::finish_object_selection(app, start, end, press.modifiers),
-            Tool::Sam3Select => {
-                let m = Mods { alt: press.modifiers.alt && mods.alt, shift: press.modifiers.shift && mods.shift, ..press.modifiers };
-                retouch_ui::finish_sam3_selection(app, start, end, m)
-            }
             // A click with no drag moves nothing.
             _ if end == start => {}
             Tool::Patch => {
@@ -317,14 +320,12 @@ impl CanvasTool for RetouchTool<'_> {
         let at = cx.pointer.as_ref().map(|pointer| doc_point(pointer, cx));
         if self.tool == Tool::ObjectSelection {
             // No + / − / × for ⇧, ⌥ or ⇧⌥ (#12865): only the options bar's own mode shows.
-            let bar = self.scope.with_app(|app| tool_feedback::selection_op(Tool::ObjectSelection, app.ui.selection_mode, Mods::NONE, true).badge());
+            let bar = self.scope.with_app(|app| {
+                tool_feedback::selection_op(Tool::ObjectSelection, app.ui.tool_options.selection_mode(Tool::ObjectSelection), Mods::NONE, true).badge()
+            });
             return crate::canvas::cursor_policy::object_selection_cursor(bar, cx.precise());
         }
         let (badge, own) = self.scope.with_app(|app| match self.tool {
-            Tool::Sam3Select => {
-                let mods = press.map_or(cx.mods, |(_, mods)| mods);
-                (tool_feedback::selection_op(self.tool, app.ui.selection_mode, mods, tool_feedback::has_selection(app)).badge(), false)
-            }
             Tool::Patch | Tool::ContentAwareMove => match state.lasso.outline_operation() {
                 Some(op) => (op.badge(), true),
                 None => {

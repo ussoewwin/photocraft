@@ -299,8 +299,11 @@ select.focusArea
 select.sam3
 layer.removeBackground
 paint.setSymmetry
+paint.transformSymmetry
 paint.symmetryFromPath
 paint.symmetryDisable
+paint.symmetryLastUsed
+paint.symmetryHide
 edit.cut
 edit.copy
 edit.copyMerged

@@ -282,24 +282,13 @@ pub(crate) fn finish_stroke_with(app: &mut PhotocraftApp, tool: Tool, points: &[
                 "area": o.art_history_area,
                 "tolerance": o.art_history_tolerance,
                 "opacity": app.session.tools.brush.opacity * 100.0,
+                "pressureOpacity": app.session.tools.brush.pressure_opacity,
             }),
         ),
         Tool::Blur | Tool::Sharpen | Tool::Smudge | Tool::Dodge | Tool::Burn | Tool::Sponge => match dab_params(app, tool) {
             Some(cp) => cp,
             None => return false,
         },
-        Tool::LamaCleaner => {
-            let b = &app.session.tools.brush;
-            (
-                "paint.lamaCleaner",
-                json!({
-                    "points": points,
-                    "size": b.size,
-                    "hardness": b.hardness * 100.0,
-                    "spacing": b.spacing * 100.0,
-                }),
-            )
-        }
         Tool::SelectionBrush => {
             selection_brush_stroke(app, points, mods.alt);
             return true;
@@ -311,19 +300,55 @@ pub(crate) fn finish_stroke_with(app: &mut PhotocraftApp, tool: Tool, points: &[
                 return true;
             }
             let size = app.session.tools.brush.size;
-            // Its own New / Add / Subtract bar, with ⇧ adding and ⌥ subtracting (#11837).
-            let had_selection = crate::tool_feedback::has_selection(app);
-            let bar = crate::tool_feedback::bar_mode(app, Tool::QuickSelection);
-            let mode = crate::tool_feedback::mode_name(crate::tool_feedback::selection_op(Tool::QuickSelection, bar, mods, had_selection));
             let xy: Vec<[f64; 2]> = points.iter().map(|q| [q[0], q[1]]).collect();
             let (sample_all, enhance) = (o.sample_all.quick_selection, o.enhance_edge);
-            let r = app.run("select.quick", json!({"points": xy, "size": size, "mode": mode, "enhanceEdge": enhance, "sampleAllLayers": sample_all}));
-            let changed = matches!(r, Ok(ref v) if v.get("changed").and_then(Value::as_bool) == Some(true));
-            report_smart_result(app, r, tl!("Quick Selection found nothing there"));
-            // New flips to Add after its first stroke on an empty selection, as in Photoshop.
-            if app.ui.tool_options.quick_selection_mode == 0 && changed && !had_selection {
-                app.ui.tool_options.quick_selection_mode = 1;
+            let selected = crate::tool_feedback::has_selection(app);
+            // Mode New over an existing selection, with no ⇧ or ⌥ (#12925): a press inside the
+            // selection clicks deselect it (one "Deselect" step) and drags move the outline
+            // ("Move Selection"), leaving the bar New; a stroke outside replaces the selection
+            // below. A drag that starts inside and ends outside was not measured and keeps
+            // today's Add stroke.
+            let inside = !xy.is_empty()
+                && o.quick_selection_mode == crate::state::QuickSelectionMode::New
+                && !mods.shift
+                && !mods.alt
+                && selected
+                && patch_drags_selection(app, xy[0], mods);
+            if inside {
+                let (start, end) = (xy[0], xy[xy.len() - 1]);
+                // A click never leaves the press point; a drag that comes back to it moves by zero.
+                if xy.iter().all(|p| *p == start) {
+                    let _ = app.run("select.deselect", json!({}));
+                    return true;
+                }
+                if patch_drags_selection(app, end, mods) {
+                    // The outline may move partly off the canvas, as a marquee drag moves it; no
+                    // clamp to the canvas the way the Patch tool holds its source.
+                    let (dx, dy) = ((end[0] - start[0]).round(), (end[1] - start[1]).round());
+                    if dx.is_finite() && dy.is_finite() && (dx, dy) != (0.0, 0.0) {
+                        let (dx, dy) = (dx.clamp(-1e7, 1e7) as i64, dy.clamp(-1e7, 1e7) as i64);
+                        let _ = app.run("select.transformSelection", json!({"dx": dx, "dy": dy, "stepName": "Move Selection"}));
+                    }
+                    return true;
+                }
             }
+            let mode = if inside {
+                "add"
+            } else {
+                crate::tool_feedback::mode_name(crate::tool_feedback::selection_op(Tool::QuickSelection, o.quick_selection_mode.bar(), mods, selected))
+            };
+            let r = app.run("select.quick", json!({"points": xy, "size": size, "mode": mode, "enhanceEdge": enhance, "sampleAllLayers": sample_all}));
+            // The first plain New-mode stroke on an empty image switches the bar to Add (#12925).
+            // It stays Add after a Deselect until New is clicked or Reset Tool sets New again.
+            if o.quick_selection_mode == crate::state::QuickSelectionMode::New
+                && !mods.shift
+                && !mods.alt
+                && !selected
+                && r.as_ref().is_ok_and(|v| v.get("changed").and_then(Value::as_bool) == Some(true))
+            {
+                app.ui.tool_options.quick_selection_mode = crate::state::QuickSelectionMode::Add;
+            }
+            report_smart_result(app, r, tl!("Quick Selection found nothing there"));
             return true;
         }
         _ => return false,
@@ -944,20 +969,19 @@ pub fn finish_object_selection(app: &mut PhotocraftApp, start: [f64; 2], end: [f
     let hard_edge = app.ui.tool_options.object_hard_edge;
     let mode = crate::tool_feedback::mode_name(crate::tool_feedback::selection_op(
         Tool::ObjectSelection,
-        app.ui.selection_mode,
+        app.ui.tool_options.selection_mode(Tool::ObjectSelection),
         mods,
         crate::tool_feedback::has_selection(app),
     ));
     if (w < 2.0 || h < 2.0) && app.ui.tool_options.object_finder {
         // Object Finder (#4087): the object under the click, as hovering highlighted it.
         // A click that finds nothing stays silent, as in the reference application (#12861):
-        // where the sampled layer has no pixels the engine's error is not run into either.
+        // where the point click would only report the engine's empty-sampled-pixels error, the
+        // command is not run at all - gated on the shared #12863 predicate, so a plain-group
+        // click and the flat-area answers keep running and commit their selection (#12863).
         let here = photocraft_geom::Rect::from_xywh((end[0] as f32).floor() as i32, (end[1] as f32).floor() as i32, 1, 1);
-        let empty = app
-            .session
-            .active()
-            .is_some_and(|st| photocraft_engine::smartselect_cmds::empty_sampled_area(&st.doc, st.active_layer, sample_all, here).is_some());
-        if !empty {
+        let no_pixels = photocraft_engine::smartselect_cmds::click_reports_sampled_pixels_error(&app.session, sample_all, here);
+        if !no_pixels {
             let _ = app.run("select.object", json!({"point": [end[0], end[1]], "mode": mode, "sampleAllLayers": sample_all, "hardEdge": hard_edge}));
         }
         crate::object_finder::clear(app);
@@ -979,59 +1003,6 @@ pub fn finish_object_selection(app: &mut PhotocraftApp, start: [f64; 2], end: [f
 
 /// The "Don't show again" of the alert for an Object Selection rectangle that finds nothing.
 const OBJECT_NOT_FOUND_PREF: &str = "objectSelection.notFound";
-
-/// The `select.sam3` params for the gesture from `start` to `end`. With a text prompt typed the
-/// prompt wins (the engine's text path covers the whole document, as the Detect button's does);
-/// otherwise a click (or a sub-2 px nudge) is a point prompt and a drag a box prompt.
-pub fn sam3_select_params(app: &PhotocraftApp, start: [f64; 2], end: [f64; 2], mods: Mods) -> Value {
-    let o = &app.ui.tool_options;
-    let mode = if mods.shift && mods.alt {
-        "intersect"
-    } else if mods.shift {
-        "add"
-    } else if mods.alt {
-        "subtract"
-    } else {
-        match app.ui.selection_mode {
-            1 => "add",
-            2 => "subtract",
-            3 => "intersect",
-            _ => "replace",
-        }
-    };
-    let (x, y) = (start[0].min(end[0]), start[1].min(end[1]));
-    let (w, h) = ((end[0] - start[0]).abs(), (end[1] - start[1]).abs());
-    let mut params = if w < 2.0 && h < 2.0 && !o.sam3_prompt.trim().is_empty() {
-        // A press that never moved with a prompt typed: the text prompt, as Detect sends it.
-        json!({"prompt": o.sam3_prompt.trim()})
-    } else if !o.sam3_prompt.trim().is_empty() {
-        // A drag with a prompt typed is the text prompt; the engine's text path covers the whole
-        // document, so the box is not sent beside it (it would be ignored).
-        json!({"prompt": o.sam3_prompt.trim()})
-    } else if w < 2.0 || h < 2.0 {
-        json!({"point": [end[0], end[1]]})
-    } else {
-        json!({"box": [x.round(), y.round(), w.round(), h.round()]})
-    };
-    if let Some(map) = params.as_object_mut() {
-        map.insert("mode".into(), json!(mode));
-        map.insert("sampleAllLayers".into(), json!(o.sample_all.sam3_select));
-        map.insert("threshold".into(), json!(o.sam3_threshold));
-        map.insert("refine".into(), json!(o.sam3_refine));
-        map.insert("individual".into(), json!(o.sam3_individual));
-    }
-    params
-}
-
-/// SAM Selection: a click segments the object under the pointer, a drag segments inside the box
-/// (`SAM3_Detect`'s point and box prompts). The options bar holds the text prompt instead; the
-/// preview is the same marching-ants rectangle Object Selection drags. Modes follow the other
-/// selection tools (⇧⌥ intersects, ⇧ adds, ⌥ subtracts, otherwise the options-bar mode).
-pub fn finish_sam3_selection(app: &mut PhotocraftApp, start: [f64; 2], end: [f64; 2], mods: Mods) {
-    let params = sam3_select_params(app, start, end, mods);
-    let r = app.run("select.sam3", params);
-    report_smart_result(app, r, tl!("SAM found nothing there — try a tighter box"));
-}
 
 /// Reports a smart-selection command result in the status bar. Engine errors are already
 /// reported by [`PhotocraftApp::run`], but an empty result (`changed: false`) is a silent
@@ -1129,6 +1100,10 @@ mod healing_aligned_default_tests;
 #[cfg(test)]
 #[path = "../smudge_bar_pressure_size_tests.rs"]
 mod smudge_bar_pressure_size_tests;
+
+#[cfg(test)]
+#[path = "quick_selection_mode_tests.rs"]
+mod quick_selection_mode_tests;
 
 #[cfg(test)]
 #[path = "remove_subtract_mode_tests.rs"]

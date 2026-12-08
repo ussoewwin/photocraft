@@ -80,7 +80,7 @@ pub(crate) fn quick_selection_badge(app: &PhotocraftApp, mods: Mods) -> Option<C
     if app.ui.tool != Tool::QuickSelection {
         return None;
     }
-    let bar = super::tool_feedback::bar_mode(app, Tool::QuickSelection);
+    let bar = app.ui.tool_options.quick_selection_mode.bar();
     super::tool_feedback::selection_op(Tool::QuickSelection, bar, mods, super::tool_feedback::has_selection(app)).badge()
 }
 
@@ -94,7 +94,7 @@ pub(crate) fn object_selection_cursor(bar_badge: Option<CursorBadge>, precise: b
     match bar_badge {
         Some(badge) => PaintedCursor::badged(craft::behavior::CursorIcon::Crosshair, badge).into(),
         None if precise => Cursor::Painted(PaintedCursor::Crosshair),
-        None => Cursor::Painted(PaintedCursor::outline(object_selection_rings())),
+        None => Cursor::Painted(PaintedCursor::strokes(object_selection_rings())),
     }
 }
 

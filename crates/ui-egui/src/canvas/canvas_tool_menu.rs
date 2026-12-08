@@ -2073,7 +2073,7 @@ fn choose_wand(app: &mut PhotocraftApp, ctx: &Context, command: &str) -> Result<
         app.ui.tool_options.magic_wand_sample_size = size;
         return Ok(());
     }
-    app.ui.selection_mode = match command {
+    let mode = match command {
         WAND_ADD => 1,
         WAND_SUBTRACT => 2,
         WAND_INTERSECT => 3,
@@ -2084,6 +2084,7 @@ fn choose_wand(app: &mut PhotocraftApp, ctx: &Context, command: &str) -> Result<
             return crate::menus::invoke(app, ctx, command, p).map(|_| ());
         }
     };
+    app.ui.tool_options.set_selection_mode(Tool::MagicWand, mode);
     Ok(())
 }
 
