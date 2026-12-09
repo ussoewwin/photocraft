@@ -103,23 +103,14 @@ fn ctrl_shows_the_close_cursor_anywhere_while_an_outline_is_open() {
 }
 
 #[test]
-fn ctrl_without_an_outline_keeps_the_cursor() {
+fn ctrl_without_an_outline_shows_no_close_cursor() {
     let mut h = lasso(1.0, false, false);
-    // With nothing selected and no outline open, plain shows the polygonal lasso without a badge, while Ctrl over an
-    // editable layer hands the press to the temporary Move tool and shows the Move pointer without a close badge.
-    let plain = Some(None);
-    assert_eq!(badge_at(&mut h, (40.0, 50.0), Modifiers::NONE), plain);
-    let move_pointer = |h: &mut Harness<'static, Box<PhotocraftApp>>, offset: (f32, f32)| {
-        let p = screen(h, START.0, START.1) + vec2(offset.0, offset.1);
-        hover_at(h, p, Modifiers::COMMAND);
-        match cursor::current(&h.ctx) {
-            Some(Cursor::Painted(PaintedCursor::PointerTool { icon, badge, .. })) if icon == ToolIcon::Move.icon() => Some(badge),
-            _ => None,
-        }
-    };
-    assert_eq!(move_pointer(&mut h, (40.0, 50.0)), plain);
+    // With nothing selected: the arrow with the polygonal lasso icon and no badge; Ctrl hands the pointer to the
+    // temporary Move tool (#19882), so it is not the lasso's glyph at all, close badge or not.
+    assert_eq!(badge_at(&mut h, (40.0, 50.0), Modifiers::NONE), Some(None));
+    assert_eq!(badge_at(&mut h, (40.0, 50.0), Modifiers::COMMAND), None);
     // Near where a first vertex would be, too.
-    assert_eq!(move_pointer(&mut h, (0.0, 0.0)), plain);
+    assert_eq!(badge_at(&mut h, (0.0, 0.0), Modifiers::COMMAND), None);
 }
 
 #[test]
