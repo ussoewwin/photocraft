@@ -69,8 +69,9 @@ fn shift_tab_hides_the_toolbar_with_the_inboard_left_column_and_restores_both() 
     assert!(h.query_all_by_label("File").next().is_some());
     assert!(h.query_all_by_label("Show Transform Controls").next().is_none());
     let tab_canvas = h.state().last_canvas_rect;
-    // Standard mode keeps 10 px edge-reveal zones clear: Shift+Tab on the end edge only, Tab on both edges.
-    assert_eq!((expanded.left() + 10.0, expanded.right()), (tab_canvas.left(), tab_canvas.right()));
+    // Both passes leave the same panels hidden, so the body keeps the same room: the edge-reveal strips no
+    // longer move the canvas between them (craft-libs clears the strips inside the body rect it already reports).
+    assert_eq!((expanded.left(), expanded.right()), (tab_canvas.left(), tab_canvas.right()));
 }
 
 #[test]
