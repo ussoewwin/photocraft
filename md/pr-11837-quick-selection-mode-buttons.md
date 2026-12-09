@@ -1,6 +1,9 @@
 # Quick Selection: New / Add / Subtract mode buttons in the options bar
 
-This is how Quick Selection works in the tree as it stands. The options bar carries the three
+> **Status (`photocraft v1.5.9`, 2026-12-09 — Retired / Superseded by upstream `#12925`)**:
+> This document is the historical implementation breakdown of fork PR `#11837`. Upstream `#12925` (`QuickSelectionMode` in `crates/ui-egui/src/state/tool_options.rs`, `retouch_ui::bar::select::quick_mode` in `crates/ui-egui/src/tools/retouch_ui/bar/select.rs`, inside-selection click/drag in `crates/ui-egui/src/tools/retouch_ui.rs`, and `crates/ui-egui/src/tools/quick_selection_mode_tests.rs`) landed in `photocraft v1.5.9` (`512975e9a1` / `79a38feffa` / `5eea8c9192`), retiring the fork's `ToolOptions::quick_selection_mode: u8`, `panels/options_bar/selection.rs::quick_selection_segments`, `tool_feedback::bar_mode`, `PaintTool`/`PaintState` `InsideSelectionDrag` wiring, and `quick_selection_mode_bar_tests.rs` (reducing fork markers from `8` to `7`). Only the bar-linked `BrushCursor::badge` / `cursor_policy::quick_selection_badge` extension remains on `Tool::QuickSelection` alongside upstream `#12925`.
+
+This is how Quick Selection originally worked under `#11837`: the options bar carried the three
 selection-mode buttons Photoshop has: New selection, Add to selection, Subtract from selection. The
 mode changes what a stroke does, what the canvas cursor badge shows, and what a held modifier
 overrides.
@@ -1437,8 +1440,7 @@ A detail about `reset!` worth recording: the lists are not exhaustive over the s
 
 The order of the list also serves as the answer to "which fields does this tool own": a reader looking at the line sees exactly the two, and `quick_selection_mode` being second says it was added later than `enhance_edge`, which is the same order the struct declares. If the struct order ever changed, this line would be the second place to update, and a reviewer would see the two adjacent.
 
-> Paths & upstream interaction updated 2026-12-07 (`photocraft v1.5.8`):
-> - `crates/ui-egui/src/egui_fonts.rs` -> removed in `f44e18d6f` / `#15449`.
-> - `tool_feedback::selection_mode` -> superseded by `crates/ui-egui/src/canvas/tool_feedback.rs:38` (`selection_op`) and `L62` (`bar_mode`, reading `app.ui.tool_options.quick_selection_mode` for `Tool::QuickSelection`).
-> - `crates/ui-egui/src/canvas/cursor_policy.rs:75` (`quick_selection_badge`) and `crates/ui-egui/src/tools/brush_cursor.rs:329-368`: after upstream added `Tool::SelectionBrush` (`#20339`/`#16848`), `BrushCursor::badge` keeps `#11837`/`#16822` New/Add/Subtract badge inheritance (including Standard/Precise cursors) strictly for `Tool::QuickSelection`, while `Tool::SelectionBrush` applies `ring.marked(centre, Some(badge))` on the ring only so Caps Lock preserves `PaintedCursor::PreciseCrosshair`.
+> Paths & upstream interaction updated 2026-12-09 (`photocraft v1.5.9`, upstream `#12925`):
+> - **Retired in `v1.5.9` (`512975e9a1`, `79a38feffa`, `5eea8c9192`)**: upstream PR `#12925` introduced `QuickSelectionMode` (`state/tool_options.rs:40`), `retouch_ui::bar::select::quick_mode` (`tools/retouch_ui/bar/select.rs:37`), empty-selection `New` semantics in `tool_feedback::selection_op` (`canvas/tool_feedback.rs:48`), inside-selection click/drag handling in `retouch_ui::finish_stroke_with` (`tools/retouch_ui.rs:318-365`), and `tools/quick_selection_mode_tests.rs`. The fork's `ToolOptions::quick_selection_mode: u8`, `panels/options_bar/selection.rs::quick_selection_segments`, `tool_feedback::bar_mode`, `PaintTool`/`PaintState` `InsideSelectionDrag` wiring (`canvas/paint_tool.rs`), and `tools/quick_selection_mode_bar_tests.rs` were removed, retiring the `quick_selection_mode` fork marker (`8 -> 7`). (Note: `inside_selection_op` had already been retired earlier during the `#15449` `craft` UI framework refactor `ed14e1c413`, and `crates/ui-egui/src/egui_fonts.rs` in `f44e18d6f`.)
+> - **Remaining minimal fork delta**: `crates/ui-egui/src/canvas/cursor_policy.rs:75-85` (`quick_selection_badge` reading `app.ui.tool_options.quick_selection_mode.bar()`) and `crates/ui-egui/src/tools/brush_cursor.rs:340-382`: `BrushCursor::badge` preserves bar-linked `+`/`−` badges (including Standard/Precise cursors) strictly for `Tool::QuickSelection`, while `Tool::SelectionBrush` (`#20339`/`#16848`) applies `ring.marked(centre, Some(badge))` on the ring only so Caps Lock keeps `PaintedCursor::PreciseCrosshair`.
 

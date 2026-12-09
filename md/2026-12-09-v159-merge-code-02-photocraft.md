@@ -29,7 +29,7 @@
 
 ## Retired Fork Workarounds (`#11837`)
 
-- Retired the fork's superseded `#11837` `QuickSelection` mode implementation (`quick_selection_mode_bar_tests.rs` removed via `git rm`, `bar_mode` / `inside_selection_op` removed from `tool_feedback.rs`, `InsideSelectionDrag` check aligned with upstream `paint_tool.rs` & `selection.rs`) in favor of upstream `#12925` (`QuickSelectionMode` in `state/tool_options.rs`, `tools/retouch_ui/bar/select.rs`, `cursor_policy.rs:83`). Remaining fork markers in `md/README.md`: `7`.
+- Retired the fork's superseded `#11837` `QuickSelection` mode implementation (`quick_selection_mode_bar_tests.rs` removed via `git rm`, `panels/options_bar/selection.rs::quick_selection_segments` removed, `bar_mode` removed from `tool_feedback.rs`, `ToolOptions::quick_selection_mode: u8` replaced by `QuickSelectionMode`, and `PaintState::drag: InsideSelectionDrag` / `PaintTool::drags_outline` wiring removed from `paint_tool.rs` — noting `inside_selection_op` had already been replaced during `#15449` and `InsideSelectionDrag` remains in `canvas/tools/selection.rs` for other selection tools) in favor of upstream `#12925` (`QuickSelectionMode` in `state/tool_options.rs`, `tools/retouch_ui/bar/select.rs::quick_mode`, `tools/retouch_ui.rs::finish_stroke_with`, and `tools/quick_selection_mode_tests.rs`), while `cursor_policy.rs:75-85` and `tools/brush_cursor.rs:340-382` preserve the minimal `+`/`−` bar-linked `BrushCursor::badge` delta. Remaining fork markers in `md/README.md`: `7`.
 
 ## Verification (`1e336bf9d5`) & Cleanup
 
