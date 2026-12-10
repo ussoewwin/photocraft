@@ -349,6 +349,76 @@ pub(crate) fn translate_copies(copies: &mut Document, destination: &Document, dx
 }
 
 /// `layer.copyToDocument`.
+///
+/// Layers can be copied between two layered documents only.
+fn check_layered(s: &Session, sdoc: &photocraft_doc::Document, ddoc: &photocraft_doc::Document) -> Result<()> {
+    let _ = s;
+    for (doc, role) in [(&sdoc, "source"), (&ddoc, "destination")] {
+        if !layered(doc.mode) {
+            return Err(EngineError::Other(format!("layers can't be copied with a {:?} {role} document", doc.mode)));
+        }
+    }
+    Ok(())
+}
+
+/// The source side of a cut copy: the selection leaves the layer, or a floating piece's rest returns.
+fn cut_source(
+    s: &mut Session,
+    src: usize,
+    cut_id: photocraft_doc::LayerId,
+    float_parts: Option<std::sync::Arc<crate::float_cmds::CutParts>>,
+    mask_target: bool,
+) -> Result<()> {
+    let bg = s.tools.background;
+    s.set_active(src);
+    s.edit("Cut Pixels", |doc, _| {
+        // Mirror `edit.cut`: a locked source keeps its pixels, so the clear below never runs
+        // on a layer the user locked. The snapshot in `prior_src` restores the source if the
+        // destination insert fails afterwards.
+        if mask_target {
+            crate::commands::check_all_unlocked(doc, cut_id)?;
+        } else {
+            crate::commands::check_pixels_unlocked(doc, cut_id)?;
+        }
+        if let Some(parts) = &float_parts {
+            if parts.copied {
+                // A copy-created float leaves the original pixels in the source layer, so
+                // `cut` removes the selected pixels there instead of restoring a remainder
+                // that was never cut. For non-Background pixel layers, lift the selection
+                // coverage (as a cut-created float does) so partially selected pixels do not
+                // leave residual alpha in the source.
+                if mask_target {
+                    crate::cmd::edit_cmds::clear_mask(doc, cut_id, bg, &json!({"target": "mask"}))?;
+                } else if doc.is_background(cut_id) {
+                    crate::cmd::edit_cmds::clear_selected(doc, cut_id, bg)?;
+                } else if let Some(sel) = doc.selection.clone() {
+                    let surf = crate::commands::paint_surface(doc, cut_id, &Value::Null)?;
+                    let fmt = surf.format();
+                    if !fmt.alpha {
+                        *surf = surf.convert(photocraft_color::PixelFormat::new(fmt.mode, fmt.sample, true));
+                    }
+                    let b = sel.content_bounds().intersect(&surf.content_bounds());
+                    if !b.is_empty() {
+                        crate::pixels::try_lift_coverage(surf, b, &sel)?;
+                        surf.prune();
+                    }
+                } else {
+                    crate::cmd::edit_cmds::clear_selected(doc, cut_id, bg)?;
+                }
+            } else {
+                // A floating selection: the layer gets the rest of the piece's source.
+                parts.place_rest(doc)?;
+            }
+        } else if mask_target {
+            crate::cmd::edit_cmds::clear_mask(doc, cut_id, bg, &json!({"target": "mask"}))?;
+        } else {
+            crate::cmd::edit_cmds::clear_selected(doc, cut_id, bg)?;
+        }
+        doc.selection = None;
+        Ok(())
+    })
+}
+
 fn copy_to_document(s: &mut Session, p: &Value) -> Result<Value> {
     let dest = doc_index(s, p, "document")?.ok_or_else(|| bad("missing `document` (the destination's index)"))?;
     let src = match doc_index(s, p, "source")? {
@@ -404,11 +474,8 @@ fn copy_to_document(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad("cannot cut a selection while another layer has a floating selection"));
     }
     let mask_target = selection && crate::channel_cmds::target_of(p) == crate::channel_cmds::Target::Mask;
-    for (doc, role) in [(&sdoc, "source"), (&ddoc, "destination")] {
-        if !layered(doc.mode) {
-            return Err(EngineError::Other(format!("layers can't be copied with a {:?} {role} document", doc.mode)));
-        }
-    }
+
+    check_layered(s, &sdoc, &ddoc)?;
     // The copies, bottom to top, in a scratch document of the source's colour so they convert
     // the way a whole document does.
     let mut copies = Document::new("", sdoc.size, sdoc.mode, sdoc.depth);
@@ -559,58 +626,10 @@ fn copy_to_document(s: &mut Session, p: &Value) -> Result<Value> {
     // the destination restores the exact pre-cut pixels, selection, active document, and coalesced
     // history without calling rollback.
     let prior_src = if cut && cut_parts.is_some() { s.documents().get(src).cloned() } else { None };
-    if let Some((_bounds, _off, float_parts, mask_target)) = cut_parts
-        && cut
-    {
-        let cut_id = ids[0];
-        let bg = s.tools.background;
-        s.set_active(src);
-        s.edit("Cut Pixels", |doc, _| {
-            // Mirror `edit.cut`: a locked source keeps its pixels, so the clear below never runs
-            // on a layer the user locked. The snapshot in `prior_src` restores the source if the
-            // destination insert fails afterwards.
-            if mask_target {
-                crate::commands::check_all_unlocked(doc, cut_id)?;
-            } else {
-                crate::commands::check_pixels_unlocked(doc, cut_id)?;
-            }
-            if let Some(parts) = &float_parts {
-                if parts.copied {
-                    // A copy-created float leaves the original pixels in the source layer, so
-                    // `cut` removes the selected pixels there instead of restoring a remainder
-                    // that was never cut. For non-Background pixel layers, lift the selection
-                    // coverage (as a cut-created float does) so partially selected pixels do not
-                    // leave residual alpha in the source.
-                    if mask_target {
-                        crate::cmd::edit_cmds::clear_mask(doc, cut_id, bg, &json!({"target": "mask"}))?;
-                    } else if doc.is_background(cut_id) {
-                        crate::cmd::edit_cmds::clear_selected(doc, cut_id, bg)?;
-                    } else if let Some(sel) = doc.selection.clone() {
-                        let surf = crate::commands::paint_surface(doc, cut_id, &Value::Null)?;
-                        let fmt = surf.format();
-                        if !fmt.alpha {
-                            *surf = surf.convert(photocraft_color::PixelFormat::new(fmt.mode, fmt.sample, true));
-                        }
-                        let b = sel.content_bounds().intersect(&surf.content_bounds());
-                        if !b.is_empty() {
-                            crate::pixels::try_lift_coverage(surf, b, &sel)?;
-                            surf.prune();
-                        }
-                    } else {
-                        crate::cmd::edit_cmds::clear_selected(doc, cut_id, bg)?;
-                    }
-                } else {
-                    // A floating selection: the layer gets the rest of the piece's source.
-                    parts.place_rest(doc)?;
-                }
-            } else if mask_target {
-                crate::cmd::edit_cmds::clear_mask(doc, cut_id, bg, &json!({"target": "mask"}))?;
-            } else {
-                crate::cmd::edit_cmds::clear_selected(doc, cut_id, bg)?;
-            }
-            doc.selection = None;
-            Ok(())
-        })?;
+    // Mirror `edit.cut`: a locked source keeps its pixels; the cut is its own step, so a
+    // destination insert that fails still restores the snapshot in `prior_src`.
+    if cut && let Some((_bounds, _off, float_parts, mask_target)) = cut_parts {
+        cut_source(s, src, ids[0], float_parts, mask_target)?;
     }
     s.set_active(dest);
     // One layer or several, the step is "Duplicate Layer" (#14611).
