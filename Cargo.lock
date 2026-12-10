@@ -1959,7 +1959,7 @@ dependencies = [
 [[package]]
 name = "craft-ipp"
 version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=ef25197973afe853161f32a6c1ca9ce5bcc3bb0e#ef25197973afe853161f32a6c1ca9ce5bcc3bb0e"
+source = "git+https://github.com/ussoewwin/craft-libs?rev=7308f0f6008059263ef254c4548240b1769d2735#7308f0f6008059263ef254c4548240b1769d2735"
 
 [[package]]
 name = "craft-jpeg"
@@ -2109,7 +2109,7 @@ source = "git+https://github.com/ussoewwin/craft-libs?rev=7308f0f6008059263ef254
 dependencies = [
  "blake3",
  "craft-atomic",
- "craft-pcraft-format 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=7308f0f6008059263ef254c4548240b1769d2735)",
+ "craft-pcraft-format",
  "craft-zip",
  "ruzstd",
  "thiserror 2.0.21",
@@ -2119,17 +2119,6 @@ dependencies = [
 name = "craft-pcraft-format"
 version = "0.1.0"
 source = "git+https://github.com/ussoewwin/craft-libs?rev=7308f0f6008059263ef254c4548240b1769d2735#7308f0f6008059263ef254c4548240b1769d2735"
-dependencies = [
- "flate2",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "craft-pcraft-format"
-version = "0.1.0"
-source = "git+https://github.com/ussoewwin/craft-libs?rev=ef25197973afe853161f32a6c1ca9ce5bcc3bb0e#ef25197973afe853161f32a6c1ca9ce5bcc3bb0e"
 dependencies = [
  "flate2",
  "serde",
@@ -6674,7 +6663,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "arboard",
  "async-io",
@@ -6734,7 +6723,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-algo"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "craft",
  "craft-develop",
@@ -6754,7 +6743,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-automation"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "base64 0.23.1",
  "cap-std",
@@ -6787,7 +6776,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-cli"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "clap",
  "clap_complete",
@@ -6814,7 +6803,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-color"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "craft-cms",
  "craft-tracked",
@@ -6824,7 +6813,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-compose"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "craft-cms",
  "criterion",
@@ -6841,7 +6830,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-doc"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "craft-tracked",
  "craft-ui-macros",
@@ -6854,7 +6843,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-engine"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "blake3",
  "craft-affinity",
@@ -6886,7 +6875,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-engine-core"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -6897,7 +6886,7 @@ dependencies = [
  "craft-develop-model",
  "craft-file-formats",
  "craft-image-codecs",
- "craft-pcraft-format 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=ef25197973afe853161f32a6c1ca9ce5bcc3bb0e)",
+ "craft-pcraft-format",
  "craft-print",
  "craft-psd",
  "craft-tracked",
@@ -6937,7 +6926,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-engine-paint"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "craft-cms",
  "craft-image-codecs",
@@ -6958,7 +6947,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-engine-vector"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -6987,12 +6976,12 @@ dependencies = [
 
 [[package]]
 name = "photocraft-format"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "blake3",
  "craft-image-codecs",
  "craft-pcraft-bundle",
- "craft-pcraft-format 0.1.0 (git+https://github.com/ussoewwin/craft-libs?rev=7308f0f6008059263ef254c4548240b1769d2735)",
+ "craft-pcraft-format",
  "craft-zip",
  "crc32fast",
  "exacl",
@@ -7013,7 +7002,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-geom"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "craft-tracked",
  "craft-ui-macros",
@@ -7022,7 +7011,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-gpu"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "bytemuck",
  "craft-cms",
@@ -7043,7 +7032,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-io"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "blake3",
  "craft",
@@ -7091,14 +7080,14 @@ dependencies = [
 
 [[package]]
 name = "photocraft-ipp"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "craft-ipp",
 ]
 
 [[package]]
 name = "photocraft-oil-round-proof"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "photocraft-algo",
  "rayon",
@@ -7106,7 +7095,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-ops"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "craft-tracked",
  "craft-ui-macros",
@@ -7115,7 +7104,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-paint"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "base64 0.23.1",
  "craft-cms",
@@ -7132,7 +7121,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-plugins"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "photocraft-color",
  "photocraft-geom",
@@ -7148,7 +7137,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-raster"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "craft-tracked",
  "craft-ui-macros",
@@ -7167,7 +7156,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-raw"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "craft-develop",
  "craft-image-codecs",
@@ -7182,7 +7171,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-testkit"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "memory-stats",
  "serde_json",
@@ -7191,7 +7180,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-text"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "base64 0.23.1",
  "craft-font-catalog",
@@ -7210,7 +7199,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-ui-egui"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -7260,7 +7249,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-vector"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "photocraft-color",
  "photocraft-doc",
@@ -7271,7 +7260,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-web"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "craft-image-codecs",
  "craft-psd",
@@ -7294,7 +7283,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-web-boot"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "flate2",
  "js-sys",
@@ -10963,7 +10952,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 
 [[package]]
 name = "xtask"
-version = "0.24.5"
+version = "0.24.6"
 dependencies = [
  "chrono",
  "craft",
