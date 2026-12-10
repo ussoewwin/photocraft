@@ -1,3 +1,11 @@
+## Version 1.6.0
+
+- **Changed**: **upstream main (`892970771c..da0bdc938d`) is merged at behind 0 (`35409e3102`, follow-up `7ca5180788`).** 1,241 upstream commits in two merges (450 files `+26,348 / -1,901` in the first, 16 files in the follow-up) bring the current upstream tree. All 44 `craft-libs` references move to `ussoewwin/craft-libs` `933fb49765` (= craft-libs v1.2.6), egui to `c4550042e06a4bb43b2c453464b21e247e295dff` and winit to `3fd7ae64762f82a73b78bd24f453f82c4291067d` (= `craft::egui_fork::REV`).
+- **Merged**: **the fork's capabilities stay intact across 16 resolved conflicts and 3 repair files (`8f357d710d`).** `Tool::Sam3Select`, `Tool::LamaCleaner`, the Move guard (`clear_move_blocked`), the Quick Selection badge on the brush ring, the localized font names and the single-instance fence stay; `lift` stays `pub(crate)` for the cross-document copy.
+- **Fixed**: **three test expectations adapted to craft-libs' new defaults.** Layers thumbnails now default to Small (`af1bdbc222`), and the edge-reveal strips no longer move the canvas between the two hidden states.
+- **Measured**: `cargo xtask gates` 9/9 exit 0; targeted pack 250 passed; workspace **21,701 passed / 102 skipped / 0 failed**; `panic_hunt` 8 passed; `test-corpus` all ok; `photocraft.exe` 336,185,856 B (SHA-256 `FF2AD201BBD1E24F...`) and `photocraft-cli.exe` 144,605,184 B (`D26B9B3865F8993C...`), CLI `0.24.4 (dev build, 8f357d710)`, smoke `WINDOW: PhotoCraft`; craft-libs four suites 29 / 6,011 / clippy 0 / 27,866.
+- See [Release Notes v1.6.0](https://github.com/ussoewwin/photocraft/releases/tag/v1.6.0) for details.
+
 ## Version 1.5.9
 
 - **Changed**: **upstream main (`6e4738d463..892970771c`) is merged at behind 0 (`512975e9a1`).** `916` upstream commits (`517` non-merge; `391` files changed, `+25,236 / -2,399` lines) introduce upstream `#12925` `QuickSelectionMode`, Info panel document memory sizes (`ee6975637b`), Windows Print driver Properties button (`6706c23641`), Grayscale Curves PSD import (`fa9583c73b`, `4f6e70963b`), RAW Develop part caching (`0f39add8e6`), Move/Free Transform shape-layer selection retention (`2108ab4529`), `672 of 672 menu items live (100.0%)`, `craft::egui_fork::REV = c4550042e06a4bb43b2c453464b21e247e295dff`, and `craft-libs v1.2.5` (`b850473458`).
