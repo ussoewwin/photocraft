@@ -721,6 +721,13 @@ fn a_costly_drag_while_a_snapshot_renders_keeps_its_outline() {
 fn a_snapshot_uploads_straight_alpha_the_way_the_canvas_does() {
     let mut app = banded();
     start_costly_drag(&mut app);
+    // The render this drag started may already have uploaded its own picture; clear the cache so
+    // the 1x1 buffer below is what this call uploads, whatever order the render finished in.
+    {
+        let snapshot = app.move_preview.as_mut().and_then(|p| p.snapshot.as_mut()).expect("a snapshot");
+        snapshot.textures.clear();
+        snapshot.picture = None;
+    }
     let (tx, rx) = std::sync::mpsc::channel();
     app.move_preview.as_mut().and_then(|p| p.snapshot.as_mut()).expect("a snapshot").rx = Some(rx);
     let mut px = photocraft_raster::scratch::take(1, [0.0; 4]);
