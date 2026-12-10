@@ -69,7 +69,7 @@ pub(crate) fn click_tool_cursor(tool: Tool, precise: bool) -> Option<Cursor> {
 }
 
 /// The mark at the centre of Quick Selection's or Selection Brush's ring with `mods` held:
-/// Quick Selection uses the options bar's own New / Add / Subtract mode (#11837), so ⇧ adds and
+/// Quick Selection uses the options bar's own New / Add / Subtract mode (#12925), so ⇧ adds and
 /// ⌥ subtracts while a selection exists (#16822). Selection Brush always shows "+" or "−" (#20339),
 /// swapped with ⌥ (#16848). `None` for any other tool.
 pub(crate) fn quick_selection_badge(app: &PhotocraftApp, mods: Mods) -> Option<CursorBadge> {
