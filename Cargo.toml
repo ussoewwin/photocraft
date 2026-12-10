@@ -4,7 +4,7 @@ members = ["crates/*", "apps/*", "xtask"]
 default-members = ["crates/*", "apps/photocraft", "apps/photocraft-cli", "xtask"]
 
 [workspace.package]
-version = "0.24.4"
+version = "0.24.5"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
@@ -45,12 +45,16 @@ photocraft-engine-paint = { path = "crates/engine-paint" }
 photocraft-engine-vector = { path = "crates/engine-vector" }
 photocraft-ui-egui = { path = "crates/ui-egui" }
 photocraft-testkit = { path = "crates/testkit" }
-photocraft-tablet = { path = "crates/tablet" }
+# Pen tablet input on every desktop (craft-libs `craft-tablet`; its `unsafe` platform calls live in craft-appkit,
+# craft-win32 and craft-wayland; `egui` is its egui adapter).
+# At the workspace's one craft-libs rev.
+craft-tablet = { git = "https://github.com/ussoewwin/craft-libs", rev = "ef25197973afe853161f32a6c1ca9ce5bcc3bb0e", features = ["egui", "wayland", "wintab"] }
 photocraft-ipp = { path = "crates/ipp" }
 
 # external
 # ICC colour management: the shared crate (replaces crates/cms; craft-libs#779).
 craft-cms = { git = "https://github.com/ussoewwin/craft-libs", rev = "ef25197973afe853161f32a6c1ca9ce5bcc3bb0e" }
+craft-win32 = { git = "https://github.com/ussoewwin/craft-libs", rev = "ef25197973afe853161f32a6c1ca9ce5bcc3bb0e" }
 craft-print = { git = "https://github.com/ussoewwin/craft-libs", rev = "ef25197973afe853161f32a6c1ca9ce5bcc3bb0e" }
 # HEIC/HEIF: the shared decoder (replaces crates/heif; craft-libs#784).
 craft-heif = { git = "https://github.com/ussoewwin/craft-libs", rev = "ef25197973afe853161f32a6c1ca9ce5bcc3bb0e" }
@@ -128,7 +132,7 @@ todo = "warn"
 # builds a second copy of egui, photocraft-io or craft-affinity and of everything above them.
 selection = [
     "photocraft-ui-egui", "photocraft-engine", "photocraft-engine-core", "photocraft-engine-paint", "photocraft-engine-vector", "photocraft", "photocraft-algo", "photocraft-automation",
-    "photocraft-text", "photocraft-tablet", "photocraft-cli", "photocraft-paint", "photocraft-io", "photocraft-gpu",
+    "photocraft-text", "photocraft-cli", "photocraft-paint", "photocraft-io", "photocraft-gpu",
 ]
 # Crates whose new builds cl names after a command, besides the framework's.
 tracked = ["egui", "eframe", "photocraft-ui-egui", "photocraft-io", "craft-affinity"]
