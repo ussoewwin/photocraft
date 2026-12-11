@@ -779,12 +779,23 @@ fn a_costly_drag_shows_a_snapshot_and_its_drop_redraws_where_the_layers_land() {
     let m = egui::Modifiers::NONE;
     crate::canvas::tool_event(&mut app, ToolEvent::Down { x: 2048.0, y: 64.0, pressure: 1.0 }, m);
     crate::canvas::tool_event(&mut app, ToolEvent::Move { x: 2148.0, y: 94.0, pressure: 1.0 }, m);
-    assert!(super::display_doc(&mut app, 0).is_none(), "the canvas is unchanged until the snapshot arrives");
+    // The canvas is unchanged until the snapshot arrives. Its render runs on its own thread, and one
+    // that finishes inside the frame above shows the document with the moving layer hidden under
+    // the snapshot: either way, never a live copy of the drag.
+    if let Some((shown, _)) = super::display_doc(&mut app, 0) {
+        assert!(!shown.layer(moving).unwrap().visible, "the moving layer is hidden under its snapshot");
+    } else {
+        assert!(!super::showing(&app), "the canvas is unchanged until the snapshot arrives");
+    }
     assert!(super::snapshot_drag(&app), "no arrow: a snapshot is on its way");
 
     let s = app.move_preview.as_mut().and_then(|p| p.snapshot.as_mut()).expect("a snapshot");
     let rect = s.rect;
-    let buf = s.rx.take().unwrap().recv_timeout(std::time::Duration::from_secs(120)).expect("the snapshot render");
+    // A frame above may already have taken the picture off the channel.
+    let buf = match s.rx.take() {
+        Some(rx) => rx.recv_timeout(std::time::Duration::from_secs(120)).expect("the snapshot render"),
+        None => s.picture.clone().expect("the snapshot"),
+    };
     let (w, h) = (buf.rect.width() as usize, buf.rect.height() as usize);
     assert!(w <= super::SNAPSHOT_SIDE as usize && h <= super::SNAPSHOT_SIDE as usize, "reduced: {w}×{h}");
     let at = |x: i32, y: i32| {
