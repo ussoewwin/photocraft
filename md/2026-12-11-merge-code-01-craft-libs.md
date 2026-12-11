@@ -63,9 +63,10 @@ Recorded in `round-ledger.json` at `0b16064e66`:
 
 | stage | result | elapsed |
 |---|---|---|
-| `craftlibs_design_lint` | **103 passed** | 235.29 s |
-| `craftlibs_fork_tests` | **6,158 passed / 2 skipped** | 831.25 s |
-| `craftlibs_clippy` | exit 0 | 353.31 s |
-| `craftlibs_workspace_tests` | **28,741 passed / 79 skipped** | 3,541.22 s |
+| `craftlibs_design_lint` | **103 passed** | 75.8 s |
+| `craftlibs_fork_tests` | **6,158 passed / 2 skipped** | 485.3 s |
+| `craftlibs_clippy` | exit 0 | 12.7 s |
+| `craftlibs_workspace_tests` | **28,741 passed / 79 skipped** | 2,402.9 s |
 
-`craftlibs_all` finished with `EXIT=0` after 4,961.98 s. The fork's own markers are inside these numbers: the Space activation tests, the font-manager kana sample, `Select::with_space_activation`, and the audio/atomic/print adaptations are part of the fork pack and the workspace run.
+The same four stages had already passed in the round's own `craftlibs_all` pipeline, which finished `EXIT=0` after
+4,961.98 s (235.29 / 831.25 / 353.31 / 3,541.22 s); the later run is what the ledger carries. The fork's own markers are inside these numbers: the Space activation tests, the font-manager kana sample, `Select::with_space_activation`, and the audio/atomic/print adaptations are part of the fork pack and the workspace run.
