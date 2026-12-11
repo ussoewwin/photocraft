@@ -1,0 +1,116 @@
+# 03 — upstream inventory, every commit
+
+craft-libs upstream `775747491d..112cb2c596`: 205 commits, of which 100 are merges and the 105 below are not.
+Each line is `commit` date author — subject, taken from `git log --no-merges --date=short` on the merged tip.
+
+## Non-merge commits
+
+- `cc975aa3af` 2026-12-10 dotCooCoo — Update winit for menu key release events
+- `c9f6310994` 2026-12-10 dotCooCoo — print: a Windows job can take the GDI raster route, chosen before it is sent
+- `d0096d420f` 2026-12-10 vangel76 — Document label fallback and the shared-item key per media kind in the prproj changelog and format notes
+- `010b8d1464` 2026-12-10 vangel76 — prproj: say that only non-subclip panel entries with one media path share a label
+- `719b066701` 2026-12-10 vangel76 — prproj: apply sequence panel labels after the clips are built, note merged entries in the changelog
+- `f14c86e84b` 2026-12-10 dotCooCoo — Clarify wgpu scope of immediate viewport paint skipping
+- `6394e5b93b` 2026-12-10 dotCooCoo — Fix Alt state when a Pen close drag ends with Space held
+- `be2e7e1eb0` 2026-12-10 dotCooCoo — print: winprint ec999443 with the GDI PDF printer
+- `47247bbaf5` 2026-12-10 David Mann — Pen: next_segment reads both reaches from the tool context
+- `fd9dda9600` 2026-12-10 dotCooCoo — Update egui pin for immediate viewport repaint fixes
+- `ce30a4dd94` 2026-12-11 Kushagra Kumar — craft-raw: distinguish float infinity decode from default white level
+- `ed236a8652` 2026-12-10 yoriswind — craft-math: emit portable nonbreaking spaces in math runs
+- `4c6fd9a98b` 2026-12-10 dotCooCoo — Keep thin windows across monitor boundaries
+- `515ba1aa64` 2026-12-10 Higgs32584 — menu: keytips turned off take no press and no focus
+- `8741bdac41` 2026-12-10 David Mann — print: forward Portrait and Landscape from the print dialog
+- `7a2fecb2f8` 2026-12-10 yoriswind — craft-mime: keep HTTP attachment paths case-sensitive
+- `85002ab3c7` 2026-12-10 crastinator — ui-canvas: a draw with no extent on screen cancels on release and is announced as drawn
+- `56374b746b` 2026-12-10 dotCooCoo — Placement: a window laid across two monitors keeps its size at launch
+- `d38a30be2a` 2026-12-10 crastinator — ui-canvas: a drawn crop frame with no size paints nothing, as its release cancels
+- `4756bb9450` 2026-12-10 crastinator — geom: shape generators cap their counts at 1000, so the grids' count + 1 can't overflow
+- `88ac60f991` 2026-12-10 David Mann — Pen: a grabbed handle's end snaps, and Alt+Cmd shows no Convert Point cursor
+- `1c42e02536` 2026-12-10 dotCooCoo — Pen: the rubber band is the segment the next click adds, ending where the click puts the anchor
+- `653fd231b5` 2026-12-10 dotCooCoo — color-ui: Color panel rows hold still when the out-of-gamut chip comes and goes
+- `9776f2d87c` 2026-12-10 crastinator — ui-contract: an explicitly inert component gets a finite rect, and the rect it is shown at
+- `beb208e697` 2026-12-10 dotCooCoo — theme: VectorCraft's Classic themes fill selected field text at 55% accent
+- `4f5547f6d2` 2026-12-10 dotCooCoo — Repin egui at c513119a and winit at af79913e: macOS windows redraw during a live resize
+- `e5a442153f` 2026-12-10 Joel Tony — pages: fit_scale keeps scrolling Fit Page and Fit Height to one whole page
+- `553bb4d4e8` 2026-12-10 crastinator — draw symmetry: say that paths() still names the button with selected_path()
+- `6010e1bd04` 2026-12-10 crastinator — ui-patterns preferences: say which Previous and Next use the listed pages; drop the unused Session.pages
+- `9e90e86f86` 2026-12-10 crastinator — New Document: a picked card brings its paper; each side keeps its own
+- `0c8f6cbd92` 2026-12-10 dotCooCoo — Preserve restored picker values across remembered startup settings
+- `2350919a37` 2026-12-10 crastinator — New Document: ISO presets show their paper exactly (#7442)
+- `ad2f95f749` 2026-12-10 crastinator — craft-text find: spans_paragraphs reads the parsed expression, not the query text
+- `5d1d394560` 2026-12-10 dotCooCoo — Pen: a close drag on the first anchor keeps the first segment's shape
+- `e352e960a9` 2026-12-10 crastinator — font-manager: the filter summary names the chosen Appearance properties
+- `43328a7e82` 2026-12-10 crastinator — gpu: the DirectX 12 and software start-up modes pick the shader compiler too
+- `739e5aa2b2` 2026-12-10 Yarila — Keep exiting overlay records out of reopened views
+- `51b612381f` 2026-12-10 crastinator — ui-widgets: a toast's bullet lines read in the card's ink (#7435)
+- `22c56883dc` 2026-12-02 Yarila — Separate the Windows Restore outlines at device-pixel edges
+- `176d2582f4` 2026-12-10 el-j — hayro-interpret: slant composed accents in CID substitutes from the stand-in's style
+- `bb1d462e8f` 2026-12-10 David Mann — Pen: paint the previous anchor's out handle in its own block
+- `53009edba9` 2026-12-10 dotCooCoo — PNG: expose the header profile before decoding pixels
+- `b03f3a1cda` 2026-12-10 dotCooCoo — Preserve native colors when restoring picker swatches
+- `92d5bbf544` 2026-12-10 FredApps — Keep claimed delete intent routing below the lint complexity limit
+- `ecd3295ad4` 2026-12-10 David Mann — Pen: only the Alt handle grab takes the hit target; anchors and ends keep the click slop
+- `50b906b0c8` 2026-12-10 FredApps — Route bare Backspace to hovered collections before canvas fallback
+- `572c988755` 2026-12-10 David Mann — Pen: an Alt grab moves the handle by the pointer's travel and also takes the previous anchor's out handle
+- `9e97a553a4` 2026-12-10 David Mann — Pen: a handle of the last anchor takes an Alt press within the hit target and shows Convert Point's caret
+- `29e214648a` 2026-12-10 posticka256 — develop: a B&W photo ignores a colour mixer left over from colour mode
+- `143bea3863` 2026-12-10 posticka256 — develop: test that a B&W photo ignores a leftover colour mixer
+- `6af6841020` 2026-12-10 ransleygonsalves-beep — craft-fig: a deleted interaction reaches no library variant
+- `15f057af94` 2026-12-10 FredApps — menu: custom_content docs ask for a salt that is unique to each row
+- `a65b6a2ff5` 2026-12-10 FredApps — fix(ui-contract): leave a host canvas's declared Delete with the host
+- `73bbe80305` 2026-12-10 ransleygonsalves-beep — fig: keep library variants that prototype actions go to
+- `2120c7769f` 2026-12-10 FredApps — fix(ui-contract): give a hovered collection Delete over a declared canvas claim too
+- `0589a0e369` 2026-12-10 FredApps — menu: note that a custom_content body may run more than once in a pass
+- `a13254fd41` 2026-12-09 yoriswind — Pass the accessibility node ID to the pointer test
+- `9bea73135c` 2026-12-09 yoriswind — Give the angle scrub handle sufficient options bar contrast
+- `45f63e1c2b` 2026-12-09 yoriswind — Show the brush angle icon in its scrub handle
+- `b79fb1647d` 2026-12-10 vangel76 — prproj: read colour labels of panel items and clips, use FilePath before ActualMediaFilePath
+- `a38fcde5f2` 2026-12-09 FredApps — test(ui-contract): cover hovered Delete and explicit canvas focus
+- `8631512eb3` 2026-12-09 FredApps — fix(ui-contract): keep Delete with the hovered collection
+- `49961be2a8` 2026-12-06 yoriswind — Keep the strict decimal error variant extensible
+- `c96982ece3` 2026-12-06 yoriswind — Quantity reader: report the leading value before a wrong decimal mark
+- `9628262541` 2026-12-06 yoriswind — RAW Develop: keep the histogram above scrolling settings
+- `1d206cdd32` 2026-12-06 acebear17 — color-ui: a tandem drag back to its start on a Float32 RGB model keeps an off-level channel (#3334)
+- `412662cb8e` 2026-12-06 Neil Cawse — fix(docx): round-trip tracked table row and cell revisions
+- `e9e2aa0d7d` 2026-12-06 Cr — tga: the comment says bit replication reads one higher, not lower
+- `bc04f01ed4` 2026-12-06 pakiat — craft-docx: only a paragraph style with the id Normal flagged default keeps the localized default from Normal
+- `380f2e8391` 2026-12-06 pakiat — craft-docx: take the default paragraph style from the styles as they are kept
+- `23aa0298d6` 2026-12-06 pakiat — craft-docx, craft-wordmodel: a list that restarts after a section break keeps its flag
+- `bdb53f5fb8` 2026-12-06 pakiat — craft-docx: a style with the id Normal beside a default of another id keeps its own formatting
+- `fc72b103dd` 2026-12-04 2ez4gcx — docs(changelog): note hatch angle and AC18 section map changes in acadrust 0.6.9
+- `d2bc8b2794` 2026-12-04 Higgs32584 — form dialogs: the popup range codec test checks the values, not their order
+- `c61be46fa7` 2026-12-03 Higgs32584 — form dialogs: a popup-slider range row reads typed text with the row's codec
+- `a6c6de6237` 2026-12-03 Higgs32584 — ui-canvas: the More menu test checks an above-opening menu ends above the button
+- `97c2c85756` 2026-12-03 Higgs32584 — ui-canvas: the task bar's More menu lines up with the More button's end edge
+- `f05f4f85bf` 2026-12-03 Kushagra Kumar — craft-raw: keep rounding integer DNG white levels while validating float
+- `bb0a14d028` 2026-12-02 acebear17 — craft-dwg: table cell heights from a 2010+ DWG reach the DXF (#4579)
+- `0a82cec0fd` 2026-12-02 Yarila — Keep popup body extent during the exit fade
+- `649f6d77aa` 2026-12-02 acebear17 — docx: put no automatic number in a note with a custom mark on a second save
+- `c7c0f333b0` 2026-12-02 acebear17 — fix(docx): keep the symbol font of a symbol at a hyphen code (#4764)
+- `7b916153cc` 2026-12-02 Martin Ball — columns: a mixed equal-width state matches no preset; categories share comment says where it is measured
+- `6cc64ab132` 2026-12-02 Martin Ball — Shortcuts dialog and Columns presets: New shortcut caption, taller Categories, current preset shown
+- `51e09b50df` 2026-12-01 cr — elf: name DT_USED (0x7ffffffe) as USED like readelf
+- `3879d1fc6b` 2026-11-30 yoriswind — Register sampling brush trials from the fill module
+- `072860322c` 2026-11-30 yoriswind — Step the Content-Aware Fill sampling brush by five pixels
+- `44de3e8b28` 2026-11-30 cr — elf: dynamic_tag_name maps the standard and GNU ELF dynamic tags readelf names
+- `2dcb3e44ab` 2026-11-30 cr — tga: 5-bit channels scale to 8 bits as Pillow does
+- `99ee72d24b` 2026-11-30 cr — macho: load_command_name returns LC_THREAD for command 4 instead of a hex number
+- `ee28b50145` 2026-11-30 cr — android-res: print the screen-size qualifier when only one of width or height is set
+- `f4e177afb8` 2026-11-30 cr — android-res: a zero MNC stored as 0xFFFF is reported as 65535, not rewritten to mnc0
+- `de87a58b28` 2026-11-30 cr — android-res: the stylus touchscreen qualifier is rendered instead of dropped
+- `ac0202f2ab` 2026-11-30 cr — plist: XML integers with a 0x prefix accept only hex digits
+- `53d096c287` 2026-11-28 jweaver3 — craft-update: run the loopback-link test in its own integration target
+- `44938ad2c3` 2026-11-24 skylartaylor — video: keep rejecting a full ProRes alpha buffer without its final run
+- `ea2d06e674` 2026-11-24 skylartaylor — video: do not count byte padding as a coded ProRes alpha value
+- `5227afd4a8` 2026-11-24 skylartaylor — video: accept ProRes alpha coded for the visible lines of a partial bottom row
+- `3cff811612` 2026-11-22 jweaver3 — craft-update: test that a release build refuses loopback download links
+- `8d5b409655` 2026-11-22 midasmatterhorn — color-transform: the close helper iterates the matrix, not indices
+- `1c4ccc95a1` 2026-11-22 midasmatterhorn — wordml 2003: a suppressed reference means a custom mark
+- `bd22f605cb` 2026-11-21 Vincent Cloutier — craft-html: accept legacy charset pragmas without a semicolon
+- `32346099bf` 2026-11-21 Vincent Cloutier — craft-html: read charset labels only from declarations
+- `af9f1c3932` 2026-11-19 Kushagra Kumar — craft-raw: require strictly integral and positive white levels
+- `0919639c0a` 2026-11-19 Kushagra Kumar — craft-raw: encode DNG WhiteLevel tag as LONG instead of RATIONAL
+
+## Merge commits
+
+100 pull-request merges on storytold/craft-libs main, from `775747491d`'s successor to `112cb2c596` (the tip this round merged). They carry no code of their own; their second parents are the branches the 105 commits above arrived on.
