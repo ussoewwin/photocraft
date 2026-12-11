@@ -20,4 +20,4 @@ The documents:
 - [03 — upstream inventory, every commit](2026-12-11-merge-code-03-upstream-inventory.md)
 - [04 — the upstream code that forced each answer](2026-12-11-merge-code-04-upstream-code.md)
 
-Frozen upstream tips at publication (the release gate's frozen-tree rule): photocraft `dd5bf443c1` (tested `a62c9a1c9d`), craft-libs `112cb2c596` (tested `0b16064e66`). Upstream moved on while the suites ran — photocraft was 15 commits behind at publication, craft-libs 0 — and neither movement is a reason to re-merge: the tested tree is what ships, and the gate reports the drift instead of blocking on it.
+Frozen upstream tips at publication (the release gate's frozen-tree rule): photocraft `dd5bf443c1` (tested `a62c9a1c9d`), craft-libs `112cb2c596` (tested `0b16064e66`). Upstream moved on while the suites ran. Measured immediately before publication, photocraft was 15 commits behind and craft-libs 128; neither movement is a reason to re-merge: the tested tree is what ships, and the gate reports the drift instead of blocking on it.

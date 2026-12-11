@@ -55,7 +55,7 @@ No fork capability lives in this file; the resolution does not change any assert
 {"ok": true, "merge_base": "775747491d69", "dropped_upstream_count": 0, "dropped_upstream": [], "lost_fork_count": 0, "lost_fork": []}
 ```
 
-Every upstream line the merge base held is in the result, and every fork line the base held is in the result. `crates/tablet` does not exist on either side; the pen reader is craft-libs' own `craft-tablet`.
+Every upstream line the merge base held is in the result, and every fork line the base held is in the result. Photocraft's own `crates/tablet` is gone; the pen reader is craft-libs' `crates/tablet` crate (package `craft-tablet`), which this merge does not touch.
 
 ## The suites
 

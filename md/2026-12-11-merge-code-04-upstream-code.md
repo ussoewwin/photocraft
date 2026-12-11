@@ -30,7 +30,7 @@ winit ={ git = "https://github.com/storytold/winit.git", rev = "e5ef8d206d453429
 
 ## `crates/print/src/windows.rs` — the GDI route the print tests now cover
 
-`c9f6310994` chooses the GDI raster route for a Windows job before the job is sent, and `be2e7e1eb0` moves `winprint` to `ec999443` with the GDI PDF printer. The fork's print tests in `crates/print/src/spool_tests.rs` and `crates/print/tests/it/dialog.rs` run unchanged over the new route; the workspace suite above is the evidence.
+`c9f6310994` chooses the GDI raster route for a Windows job before the job is sent, and `be2e7e1eb0` moves `winprint` to `ec999443` with the GDI PDF printer. Upstream updates its own print tests in the same range (`c9f6310994`, `8741bdac41`); the fork makes no edit of its own and the suites pass over the new route — the workspace suite above is the evidence.
 
 ## Why these citations matter to a release reader
 

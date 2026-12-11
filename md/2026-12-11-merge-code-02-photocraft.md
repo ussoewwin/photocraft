@@ -13,7 +13,7 @@ The pin sync is mechanical: `Cargo.toml` and `Cargo.lock` only, never a `.rs` fi
 | `Cargo.toml` `[patch.crates-io]` winit | `3fd7ae6476` | `e5ef8d206d` (1 pin) |
 | `crates/engine-core/Cargo.toml` | 1 × `7308f0f600` (`craft-pcraft-tip`) | 1 × `0b16064e66` |
 | `crates/ipp/Cargo.toml` | 1 × `7308f0f600` (`craft-ipp`) | 1 × `0b16064e66` |
-| `Cargo.lock` | 107 lines at the old rev | 106 lines at the new rev, 0 at the old |
+| `Cargo.lock` | 106 lines at the old rev | 106 lines at the new rev, 0 at the old (1,012 packages both sides) |
 
 `egui` and winit are read from craft-libs itself: `crates/craft/src/egui_fork.rs`'s `REV` and craft-libs' `Cargo.toml` respectively. The two crate manifests are the ones a conflict round had hand-resolved before; the pin tool does not reach them, so they were updated by hand in the same commit and the lock was then regenerated with `cargo metadata`, which is what makes the pre-launch guard's rev check pass.
 
