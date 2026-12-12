@@ -248,6 +248,36 @@ mod open_recent_tests {
         assert_eq!(app.session.active().and_then(|d| d.path.as_deref()), Some(p.as_str()));
         let _ = std::fs::remove_file(&path);
     }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn opening_a_missing_recent_file_removes_it_from_recent_list() {
+        let services = crate::Services {
+            import: Some(Box::new(|_n: &str, _b: &[u8], _opts: &photocraft_io::ImportOptions| Err("corrupt test file".to_string()))),
+            ..Default::default()
+        };
+        let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), services);
+        let dir = std::env::temp_dir();
+        let corrupt = dir.join("photocraft_recent_corrupt_test.png");
+        let missing = dir.join("photocraft_recent_missing_test.png");
+        std::fs::write(&corrupt, b"not a valid png").unwrap();
+        let _ = std::fs::remove_file(&missing);
+
+        let corrupt_s = corrupt.to_string_lossy().to_string();
+        let missing_s = missing.to_string_lossy().to_string();
+        app.push_recent(&corrupt_s);
+        app.push_recent(&missing_s);
+        assert_eq!(*app.ui.recent_files, vec![missing_s.clone(), corrupt_s.clone()]);
+
+        let ctx = app.ctx().clone();
+        assert!(invoke(&mut app, &ctx, "file.openRecent.0", json!({})).is_err());
+        assert_eq!(*app.ui.recent_files, vec![corrupt_s.clone()], "missing file is pruned from recent_files");
+        assert_eq!(app.session.prefs().file_handling.recent_files, vec![corrupt_s.clone()], "missing file is pruned from preferences too");
+
+        assert!(invoke(&mut app, &ctx, "file.openRecent.0", json!({})).is_err());
+        assert_eq!(*app.ui.recent_files, vec![corrupt_s.clone()], "existing unreadable file stays listed");
+        let _ = std::fs::remove_file(&corrupt);
+    }
 }
 
 #[cfg(test)]

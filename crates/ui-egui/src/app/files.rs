@@ -44,6 +44,19 @@ impl PhotocraftApp {
         self.thumbnail_cache.lock().unwrap_or_else(std::sync::PoisonError::into_inner).invalidate(path);
     }
 
+    /// Remove `path` from the recent list when opening it fails because the file no longer exists
+    /// on disk (`NotFound`), matching Photoshop's Open Recent / Home screen behaviour. Unreadable
+    /// or permission-denied files that still exist stay listed.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn prune_missing_recent(&mut self, path: &str) {
+        if !self.ui.recent_files.iter().any(|p| p == path) {
+            return;
+        }
+        if std::fs::metadata(path).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound) {
+            self.remove_recent(path);
+        }
+    }
+
     /// How many recent files to remember ("Recent File List Contains", 0–100).
     pub fn recent_cap(&self) -> usize {
         self.session.prefs().file_handling.recent_file_count.min(100) as usize

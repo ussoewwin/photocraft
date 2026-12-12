@@ -719,6 +719,10 @@ fn on_event(app: &mut PhotocraftApp, ctx: &egui::Context, e: JobEvent) {
                 }
             }
             JobOutcome::Failed(err) => {
+                #[cfg(not(target_arch = "wasm32"))]
+                if let Some(path) = tab.path.as_deref() {
+                    app.prune_missing_recent(path);
+                }
                 // A template's worker name is Untitled-N, while its alert names the read source.
                 let reason =
                     if tab.name != crate::file_open::display_name(source) { err.strip_prefix(&format!("{}: ", tab.name)).unwrap_or(&err) } else { &err };

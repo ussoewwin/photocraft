@@ -329,7 +329,7 @@ fn recent_grid_and_list_read_failures_keep_the_reason_without_repeating_the_path
         h.get_by_role_and_label(egui::accesskit::Role::ListItem, &label).click();
         h.run_steps(3);
         finish_read_failure(h.state_mut(), &source, &reason, "no worker in this foreground control");
-        assert_eq!(h.state().ui.recent_files.as_slice(), std::slice::from_ref(&source));
+        assert!(h.state().ui.recent_files.is_empty(), "missing recent file is pruned after read failure");
     }
 }
 
