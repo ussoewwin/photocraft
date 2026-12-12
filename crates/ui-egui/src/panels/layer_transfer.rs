@@ -87,7 +87,7 @@ fn panel_transfer(app: &PhotocraftApp, ctx: &egui::Context) -> Option<Transfer> 
         label: label_of(&source.doc, &layers),
         selection_only: false,
         mask: false,
-        viewport: ctx.viewport_id(),
+        viewport: egui::ViewportId::ROOT,
         prepared_target: None,
     })
 }

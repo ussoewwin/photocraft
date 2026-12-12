@@ -1334,6 +1334,8 @@ fn drop_clears_jobs_focus_when_destination_already_active() {
         grab: None,
         label: "paint".to_string(),
         selection_only: false,
+        mask: false,
+        viewport: egui::ViewportId::ROOT,
         prepared_target: None,
     };
     ctx.data_mut(|d| d.insert_temp(super::key(), t));
@@ -1352,6 +1354,8 @@ fn drop_clears_jobs_focus_when_destination_already_active() {
         grab: None,
         label: "paint".to_string(),
         selection_only: false,
+        mask: false,
+        viewport: egui::ViewportId::ROOT,
         prepared_target: None,
     };
     ctx.data_mut(|d| d.insert_temp(super::key(), t_same));
@@ -1457,6 +1461,8 @@ fn frame_drop_always_centres_layer_even_on_same_size_documents() {
         grab: None,
         label: "paint".to_string(),
         selection_only: false,
+        mask: false,
+        viewport: egui::ViewportId::ROOT,
         prepared_target: None,
     };
     ctx.data_mut(|d| d.insert_temp(super::key(), t));
@@ -1479,6 +1485,8 @@ fn tab_drop_preserves_position_on_same_size_documents() {
         grab: None,
         label: "paint".to_string(),
         selection_only: false,
+        mask: false,
+        viewport: egui::ViewportId::ROOT,
         prepared_target: None,
     };
     ctx.data_mut(|d| d.insert_temp(super::key(), t));
@@ -1503,6 +1511,8 @@ fn shift_canvas_drop_preserves_position_on_same_size_documents() {
         grab: None,
         label: "paint".to_string(),
         selection_only: false,
+        mask: false,
+        viewport: egui::ViewportId::ROOT,
         prepared_target: None,
     };
     ctx.data_mut(|d| d.insert_temp(super::key(), t));
@@ -1594,7 +1604,16 @@ fn stale_release_in_inactive_floating_viewport_does_not_fire_on_new_root_drag() 
     ctx.data_mut(|d| {
         d.insert_temp(
             super::key(),
-            super::Transfer { source: source_doc, layers: vec![paint.0], grab: None, label: "paint".to_string(), selection_only: false, prepared_target: None },
+            super::Transfer {
+                source: source_doc,
+                layers: vec![paint.0],
+                grab: None,
+                label: "paint".to_string(),
+                selection_only: false,
+                mask: false,
+                viewport: egui::ViewportId::ROOT,
+                prepared_target: None,
+            },
         );
     });
     super::finish(h.state_mut(), &ctx);

@@ -149,7 +149,7 @@ fn pick_target_with_locked(doc: &Document, x: i32, y: i32, group: bool, move_aut
     if !include_locked {
         return pick_target(doc, x, y, group, move_auto_select);
     }
-    let hit = layers_hit(doc, x, y, true).into_iter().find(|id| {
+    let hit = layers_hit(doc, x, y, true, true).into_iter().find(|id| {
         let locks = doc.effective_locks(*id);
         let all_locked = locks.all;
         all_locked || !move_auto_select || !locks.position

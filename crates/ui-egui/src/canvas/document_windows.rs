@@ -653,7 +653,6 @@ pub fn extra_windows(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
                 }
             }
             view = after;
-            crate::layer_transfer::finish(app, ui.ctx());
         });
         let output = inner.output;
         dock |= os_move_dropped(app, ui.ctx(), id, output.response.id, bar_rect, dock_target);
