@@ -1,0 +1,892 @@
+# 03 — upstream inventory and verification
+
+This document lists every non-merge commit in both upstream ranges (`409` of `693` total commits in `craft-libs`, `469` of `777` total commits in `photocraft`), together with the measured suite results and what is not proven.
+
+## craft-libs upstream (`112cb2c596..bb100acc47`, 409 non-merge of 693 total)
+
+- `c279e48f16 Docking: keep floating windows wide enough for every panel`
+- `65f30bcb0c Apply opted-in swatch reorders as a batch`
+- `b267e312d0 Liquify: avoid unnecessary backdrop compositing`
+- `1553e5d569 Docking: a panel's least width can follow its content`
+- `6cd9b61489 color-ui: swatch chips grow with the width of their row`
+- `61120252fb Preserve browser edits and shortcuts, interrupt CPU filters, and speed up float sampling`
+- `a9c141333c platform: a browser pick of several files checks each size before reading`
+- `df11f64e8c ui-canvas: remember easing throughout a zoom press`
+- `8eb4d3b443 Platform: preserve X11 clipboard publication and handoff`
+- `6eb5aad6c7 Select native macOS updates on the current VectorCraft dependency baseline`
+- `c2cbd1ce20 Canvas: preserve signed dimensions in size adapters`
+- `8d5362f229 ui-canvas: cancel a same-pass hold when release starts a scrub`
+- `9da2780a5c ui-canvas: retain Alt tracking across a no-op zoom click`
+- `e6024f985a ui-widgets: clarify empty-room events on active move bands`
+- `ab3f6a7693 Use the background updater’s Mac eligibility result in the check dialog (#7908)`
+- `f2db2fed83 AppShell: popups the body opens stop below the title and options bars`
+- `f881bbc0fa Select native macOS updates on the current VectorCraft dependency baseline`
+- `088041d4d8 Layer Style: "+" on the selected Inner Shadow copies it above itself (storytold/photocraft#14938)`
+- `a991e2788c Skip geometry-only DOM updates and reuse decode and warp inputs`
+- `203466a514 Dialogs: rows in several groups share one label column`
+- `8610a48d63 ui-contract: a form label's reset mark stands a gap.inline past its colon`
+- `31ae435791 Repin egui and winit: X11 tool windows stay off the taskbar`
+- `6fdc4f7e87 Save for Web: the previews stay in view while the settings scroll`
+- `afaf5f4f91 craft-captions: a painted caption may start with a special or extended character`
+- `7515ba0a0e imaging: curve graph keeps its grab radius inside its rect (storytold/photocraft#11530)`
+- `17fd5c9f70 ui-widgets: the empty room of a tab strip in a title bar moves the window`
+- `17bcfe2452 Exercise unknown-host fallback independent of the test runner CPU`
+- `7655cc6e6d There were two causes, one per failing check. After the fix, `craft-ui-c`
+- `66eb979283 Fonts panel: the Language filter is a dropdown of every language`
+- `aa0d73944d craft-captions: paint-on corrections and roll-up read as before`
+- `e7eb819c2a craft-affinity: dash a stroke only when its style is dashed (storytold/photocraft#11198)`
+- `83abd5a147 video: mark the VP8 header snapshot types non-exhaustive`
+- `093ce5ff0d craft-captions: a padded MCC paints a first caption on from its start frame`
+- `796aff6337 Check update availability for a standalone Mac executable`
+- `19c7739dcc Offer a manual download while the Mac host CPU is unknown`
+- `038a272f9c Offer a manual download while the Mac host CPU is unknown`
+- `244e045819 Offer a manual download while the Mac host CPU is unknown`
+- `fe49a18926 Offer a manual download while the Mac host CPU is unknown`
+- `33da5638d0 Offer a manual download while the Mac host CPU is unknown`
+- `f79fa8b740 Offer a manual download while the Mac host CPU is unknown`
+- `823197fcff Offer a manual download while the Mac host CPU is unknown`
+- `d0ea46b9fd Offer a manual download while the Mac host CPU is unknown`
+- `c7f3ca30ab Offer a manual download while the Mac host CPU is unknown`
+- `586aec6c0f Offer a manual download while the Mac host CPU is unknown`
+- `842aedc3b7 Offer a manual download while the Mac host CPU is unknown`
+- `6086036ba1 Offer a manual download while the Mac host CPU is unknown`
+- `51ae85bca9 Offer a manual download while the Mac host CPU is unknown`
+- `817bdd838a Offer a manual download while the Mac host CPU is unknown`
+- `75cec4842c Offer a manual download while the Mac host CPU is unknown`
+- `b4b6192f70 Offer a manual download while the Mac host CPU is unknown`
+- `85856141f1 Offer a manual download while the Mac host CPU is unknown`
+- `763a806e44 Offer a manual download while the Mac host CPU is unknown`
+- `6aa6d9e2d6 Offer manual download until the Mac CPU is known`
+- `666d65e669 Quantity reader: cover grouped unit edge cases`
+- `e814161361 Made the five review changes. Changes 1 and 2 were already in the tree:`
+- `472f1c2dc2 feat(video): VP8 header snapshot and bool-coder context for hardware front ends`
+- `5bae00cf4d Require a confirmed Mac CPU on this dependency baseline`
+- `29b1023078 Require a confirmed Mac CPU on this dependency baseline`
+- `427b9919e5 Require a confirmed Mac CPU on this dependency baseline`
+- `b7f39dc360 Require a confirmed Mac CPU on this dependency baseline`
+- `745d2d3ffe Require a confirmed Mac CPU on this dependency baseline`
+- `8bf9c05aa3 Require a confirmed Mac CPU on this dependency baseline`
+- `708eb89e3f Require a confirmed Mac CPU on this dependency baseline`
+- `42e8de49a2 Require a confirmed Mac CPU on this dependency baseline`
+- `d14ead8b9b Require a confirmed Mac CPU on this dependency baseline`
+- `f4facfd9e4 Require a confirmed Mac CPU on this dependency baseline`
+- `33437d6820 Require a confirmed Mac CPU on this dependency baseline`
+- `7a6ae4b90a Require a confirmed Mac CPU on this dependency baseline`
+- `c55016448f Require a confirmed Mac CPU on this dependency baseline`
+- `e321f10670 Require a confirmed Mac CPU on this dependency baseline`
+- `bb30098f82 Require a confirmed Mac CPU on this dependency baseline`
+- `d985d30f65 Require a confirmed Mac CPU on this dependency baseline`
+- `99b116d8e6 Require a confirmed Mac CPU on this dependency baseline`
+- `50f595e43e Require a confirmed Mac CPU on this dependency baseline`
+- `511a0b9253 Require a confirmed Mac host CPU before choosing an installer`
+- `8bd5e12c14 ui-contract: a pane scrolled from its end keeps its row through a zoom`
+- `3aa014bb6f Retry failed macOS host checks on this dependency baseline`
+- `3d45eca688 Retry failed macOS host checks on this dependency baseline`
+- `f69777747a Retry failed macOS host checks on this dependency baseline`
+- `c11718803f Retry failed macOS host checks on this dependency baseline`
+- `2fca10f72f Retry failed macOS host checks on this dependency baseline`
+- `664eb8a9b5 Retry failed macOS host checks on this dependency baseline`
+- `108306f68e Retry failed macOS host checks on this dependency baseline`
+- `b9368260c5 Retry failed macOS host checks on this dependency baseline`
+- `c03a60b9db Retry failed macOS host checks on this dependency baseline`
+- `b105245fcb Retry failed macOS host checks on this dependency baseline`
+- `283439aed1 Retry failed macOS host checks on this dependency baseline`
+- `eb82c44a04 Retry failed macOS host checks on this dependency baseline`
+- `162a93163a Retry failed macOS host checks on this dependency baseline`
+- `7d4eb36e44 Retry failed macOS host checks on this dependency baseline`
+- `c3ae603c73 Retry failed macOS host checks on this dependency baseline`
+- `68d4e204a9 Retry failed macOS host checks on this dependency baseline`
+- `45a27dc5b4 Retry failed macOS host checks on this dependency baseline`
+- `896144e9da Retry failed macOS host checks on this dependency baseline`
+- `f6fcb8ed60 Retry an unavailable Rosetta probe on the next update check`
+- `a60fc29eb4 Part 1: `rest_lead` in `crates/ui-contract/src/contract/items/lead.rs` n`
+- `f4286012c5 Part 2: the post-read and post-fix-up wrap checks in `convert` (crates/d`
+- `c62eb0c046 ui-canvas: a Zoom tool drag on a slow pass scrubs from its first moves`
+- `be8bc86938 Docking: a docked tool rail's scroll bar can be dragged`
+- `1d37a17db5 ui-contract: a scroll bar zoom keeps its row through the heights it ends with`
+- `5c8af388cf Prefer native macOS updates for soundcraft`
+- `687bde03d2 Prefer native macOS updates for vectorcraft`
+- `80b8900903 Prefer native macOS updates for wordcraft`
+- `c0544587cf Prefer native macOS updates for pdfcraft`
+- `4da8bb0ee5 Prefer native macOS updates for photocraft`
+- `5ba3ef0bda Prefer native macOS updates for materialcraft`
+- `3f98102850 Prefer native macOS updates for loopcraft`
+- `dbf95f3b06 Prefer native macOS updates for figcraft, texturecraft`
+- `bec5625252 Prefer native macOS updates for filmcraft`
+- `e2c260c3a0 Prefer native macOS updates for lightcraft`
+- `6d142a4cd6 Prefer native macOS updates for craft-launcher`
+- `aca493ea0d Prefer native macOS updates for deckcraft`
+- `7ef1f259dd Prefer native macOS updates for designcraft`
+- `9bd2df74c0 Prefer native macOS updates for effectcraft, gridcraft`
+- `997a618f5a Prefer native macOS updates for cadcraft`
+- `ad377afef9 Prefer native macOS updates for craft-anything`
+- `dbd23621d5 Prefer native macOS updates for artcraft`
+- `67a1e71fb5 Prefer native macOS updates for anicraft`
+- `242b82066a ui-contract: a ranked row leaves a short bar before its controls narrow`
+- `e85bfa64be craft-update: prefer native macOS builds over universal (#5974)`
+- `1f339ee6ab Added a `trail` field to the strip's `Report`. `StripLayout::new` now ta`
+- `4540856bbb Part 2: I moved the press in `a_wide_or_crossing_handle_of_the_edited_pa`
+- `bfb1cb7e32 Part 1: `refuse_exhausted_handles` now returns the highest record handle`
+- `917839341c Canvas: fit and scroll a document that does not start at zero`
+- `59bf6123be Window restore: Store::for_settings keeps window.json beside config.toml`
+- `2191823672 print: copies a Windows driver can't make are arranged`
+- `5bae6508f5 Select Apple silicon updates when running under Rosetta`
+- `0bed920542 color-ui: three swatch chips fit a dense tool rail's cell`
+- `7682a8ae5d CI: per-area workflows run on a change to the vendored crates they build`
+- `8c798bff10 ui-contract: a scroll bar zoom keeps its far edge on the row it was on`
+- `79e1d5b74c color-ui: a Color panel host can name its Recent Colors chips`
+- `9ce3bd8bd6 font-manager: exclude unknown scripts from Indic presets`
+- `fb5fbe88ba Quantity reader: a grouped measure keeps its unit through scaling and adding`
+- `c3beee2b27 craft-timeline: a dragged candle is filled where it comes into view`
+- `69c8dd4ffb ui-contract: animations and dwell timers stop asking for frames that change nothing`
+- `d55204eba6 Rerun only the tool rail slots a tool switch changes`
+- `f607d9e1d4 docking: put a floating window's collapse arrow at the right end of its title row`
+- `c44c417be5 CI: the PDF and Vector kernel workflows run on a vendored kurbo change`
+- `e21b9547fb Keep EXR vector writes and float pixel rendering on direct paths`
+- `372a517b47 Scrub a whole-number field in whole steps`
+- `2d39bdeafe craft-timeline: drag an end of a pane's scroll bar to change its tracks' height`
+- `d24a3c10e0 ui-canvas: a Zoom tool click during a zoom ease steps on from the ease's target`
+- `daf0747d6e ui-contract, craft-timeline: thinner docked scroll bars, on the Timeline's panes too`
+- `b51f86bf32 jxl: the HDR round-trip test states PQ's 10 000 cd/m² peak itself`
+- `04d7403149 craft-media: a Matroska track's Dolby Vision configuration reads as none when another child of its mapping is cut short`
+- `682838780b craft-timeline: a selected candle has one outline`
+- `cf88dbad3f craft-timeline: a second clip drag from a track ends at its release`
+- `5af242a6d0 ui-widgets: measure button faces with their style's icon side (#7812)`
+- `4ac4525e30 draw: keep unselected neighbors handle-free in off-overlay edited-handle trial`
+- `c44ac98c8c The push check refused the change because the vendored bzip2-rs files ha`
+- `9f93a2f062 Quantity reader: a unit after a typed fraction is the fraction's unit`
+- `7f359895e0 Part 1: `Canvas::momentary_keys` now applies to that canvas only. `Canva`
+- `3b40295a7d ui-contract: order a document menu and presses by root frame`
+- `ca37fcbf94 draw: use handle_reach and crossing lines for the edited path's drawn handles`
+- `5199f3f508 perf(ui-contract): record press-start layer so dragged overlays leave background MemoViews settled`
+- `a428fb8346 layers: word the menu-replacement test as what it guards (photocraft#23501)`
+- `8d2534b826 ui-contract: clear a previous text baseline for a centered control`
+- `e28ebde659 layers: a closed row menu forgets its target (photocraft#23501)`
+- `0c7be92d94 ui-contract: a document window's menu closes on a press in another window`
+- `013c94d3ed geom: normalize long segment handles without overflow`
+- `2bf8948af2 craft-dwg: refuse a DWG save without handle room instead of renumbering`
+- `c007b200d0 dialogs tests: drop the no-op take before reopening the chooser`
+- `815e07c0ad Reuse completed X11 readers and snapshot file paths`
+- `961fc6087c psd: delete the unreached test file tests/common/csh_fixture.rs`
+- `0ad9c815c2 ui-contract: layers in a palette-level document window stay in it`
+- `57f95d7c55 craft-video: DV reads the second channel's VAUX when the first gives none`
+- `8ed649d43b ui-widgets: an IME delete test's message counts the text in characters`
+- `0b1fd78c9f craft-develop: spectral docs name SAME_SENSOR without linking the private item`
+- `fb29a34544 Generalised the saved-gap/edge-hold path from native file drops to all f`
+- `b7b3c7bb94 Bound X11 content comparisons and preserve copied payloads`
+- `22b6c3aa19 craft-develop: move LightCraft's measured camera colour table (sensor::spectral)`
+- `04e736bfaa pages: the view test rig turns on turn_per_line_event only for the test of that path`
+- `0a8fb88318 Reuse completed X11 fallback windows and bound authority lookup`
+- `bcda04c422 layers: a row's kind glyph opens the thumbnail menu (photocraft#23461)`
+- `98752dc6e2 In `cesu8_to_string` (`crates/android-res/src/axml.rs`), malformed input`
+- `d45fd89b30 craft-offcrypto: refuse an empty RC4 key and report damaged RC4 CryptoAPI headers as damaged (#3714)`
+- `de236752f8 ui-contract: an Alt pressed during a drag is no lone Alt`
+- `a4bd532998 Channels shortcut labels test: check the unlabelled row directly`
+- `616d0e8d48 Preserve X11 refusal health and isolate stalled setup`
+- `90b107accf craft-audio: the Opus pre-roll docs say what halves and what was measured`
+- `061ae29f32 craft-video: DV conceals a macro block whose data breaks, honours TF2`
+- `ab874324f3 dialogs: the pending pick is the live one after a forgotten panel is set aside`
+- `2fdd12af86 tablet: the Wayland pen shows the UI's cursor image`
+- `a705ee2b5b Bound X11 connection setup and isolate timestamp fallback`
+- `286e34ed75 ui-contract: a content-sized grid keeps each fill column at its least`
+- `ce3e9c89d0 Use runtime layer helpers in surface trials`
+- `57df8e66a9 Assert the exact simulated X11 query deadline`
+- `2fa284c640 craft-timeline: ALE row_range reads `;` labels drop-frame`
+- `a2df8d637f ui: preserve explicit part tooltip precedence on root focus`
+- `0c5f52cddf ui-contract: preserve the opening when dismissing an anchored popup`
+- `7b020fc86c Test native X11 clipboard conversion and grab recovery`
+- `2401950362 text: Check Spelling's suggestions list keeps five rows`
+- `b6f451e7e8 Bound X11 clipboard owner queries and reuse reconnect resources`
+- `dd0c69eae2 Part 1 is fixed in `crates/review/src/ui/balloons.rs`. I replaced the sh`
+- `e4a8838869 ui-widgets: a row label lines up with a captioned slider's track`
+- `411432ac3d In HitSink::caption (crates/ui-contract/src/runtime/windows/hit.rs) only`
+- `f8b80a416f Typing shows focus with IME commits and later control keys`
+- `15bad8cd99 Part 1: the decode_escapes step stays removed, so escapes are left to ac`
+- `0c3a10a87e ui-contract: cut fullwidth and narrow clamped words on their first row`
+- `bd40ca37ed Keep menu tooltip cards clear of menu content`
+- `a375c3f3eb ui: prioritize hovered clipped faces and dismiss their tooltips on press`
+- `bebab52838 Preserve X11 ownership uncertainty and no-owner retry state`
+- `219899dd5a Keep focus-ring text suppression tied to its key press`
+- `008dcf5bb6 ui-contract: a drawer stays open when a scroll moves its opener out of view`
+- `d938058be2 Keep X11 owner queries available during probe recovery`
+- `38e826942e Kept `FontPicker::width_chars(u16)` (the design lint forbids an f32 poin`
+- `65cef27d34 craft-jpeg: decode_reduced() reads baseline JPEGs a band at a time, without the whole image's coefficients`
+- `2dd8e7c5d6 Preserve active clipping limits across nested overlays`
+- `f5dbb8e073 geom: a segment bend can keep both handle directions`
+- `da6ed1049f Removed the backslash quoted-pair scan from ContentLine::parse, restorin`
+- `6f432387b6 Fix ruled header spacing and title action measurement`
+- `569771ca24 ui-contract: cut a long Georgian word with an ellipsis and wrap all Myanmar letters`
+- `a5089e699f craft-tiff: a test checks that single_chunk reads no offsets of a many-strip image`
+- `fc1997ab94 Docking: a container in a group's header does not take the body's focus`
+- `528c77801a Tooltips: a menu row with little room beside it shows its tooltip above the row`
+- `cf3dff567a HUD Color Picker: a disabled or read-only HUD picks no hue`
+- `aebdcb120a print: a cancel in the pass of a held Done wins`
+- `15da655894 ui-contract: an app command's key no longer rings the stop a press focused`
+- `5c5e942cde Require an explicit canvas for web accessibility`
+- `2e9f911e0b Ruled headers: children above the room, band to the rule, tighter tests`
+- `a28cb3da58 print: Done is disabled while a held answer waits`
+- `9eaeac7de4 print: an accepted held answer closes the dialog over a Done press`
+- `c8485ea59f ui-patterns: replay the docked tree in body-only mode (#6842)`
+- `af64fbb891 Menu: a command row given its own label keeps its & markers`
+- `48e9251a27 imaging: show the Lasso icon when Alt draws freehand on the first Polygonal press (#6828)`
+- `024de9b84e Pen test: the handle end of the anchor before the last keeps its filled circle inside the ring`
+- `e7d8e08f4e Update winit for macOS fullscreen recovery`
+- `e887da5920 color-ui: a No Color ring well shows its whole diagonal`
+- `3710ff9faa TitleRow: keep framed_actions as a deprecated setter`
+- `8673a6d946 color-ui: the Info panel can show a transform's scale, angle and skew in place of CMYK (photocraft#17877)`
+- `ef130771df Keep shared staged publication out of the optimization batch`
+- `14f88df163 Ruled headers: the header's children keep the room under the row`
+- `a49302e4e1 story-render: drop the --hover option`
+- `91c2541ff7 Ruled headers: room from the padding above, and under tall controls`
+- `ae6d6e197f Retain an interrupted GPU arithmetic probe until it drains`
+- `428020b706 ui-patterns: a preset row whose host menu has no items opens no menu`
+- `daec0fd9d9 fix(platform): match X11 probe timestamps and report failures`
+- `31c786be9f Docking: a flyout paints nothing past the bounds it is kept inside`
+- `b65db93a3c Keep shared devices healthy during optional probes and validate streamed input`
+- `f866c64521 ui-contract: a clamped run cuts a word too wide for its line with an ellipsis`
+- `143dd737f7 Docking: an iconic column scrolls its icons when they are taller than the column`
+- `3feeb49aff HUD Color Picker: a grey keeps the hue its host gives back (photocraft#19739)`
+- `cf76927776 ui-contract: a submenu closes when its row scrolls out of the menu's view`
+- `82bcded280 Tooltips: a menu row's tooltip stands beside the row, not over the row under it`
+- `4687165417 ui: a select cut short shows its picked entry whole on hover`
+- `a0021360f5 Pen: the out handle end of the anchor before the last shows on a white canvas`
+- `2fb9a90cbb Reuse the checked destination metadata for staged replacement`
+- `3c37b352dd Menu: a command row shows the & in its command's label as written`
+- `8016177bf8 print: Done on a held print dialog files its answer for the app`
+- `74fc5dfef4 Docking: an opened flyout focuses its panel's first control, not a text field`
+- `33577d95bd Fix reviewed GPU, texture, staged-save and graph behavior`
+- `0dfa5e247f craft-pathops: a hairline slice through a corner stays a hairline`
+- `b91b9d1b2f platform: a lost X11 TARGETS request no longer answers a later paste check`
+- `6ddd54d244 Clarify the placement restoration function description`
+- `996236920c Preserve application defaults during window restoration`
+- `4424e651bf Bezier overlay: anchor_reach_px declares its quantity, device pixels`
+- `ec0599eaa8 ui-widgets: block panel tabs end a cut name in an ellipsis`
+- `9683ce73b9 Use a lifetime-generic Canvas Size test builder`
+- `bdce356493 Docking: an opened flyout focuses its panel's body, not the group's header`
+- `1bc2d5a82d Clamp relative Canvas Size fields to the resulting size`
+- `5eae9320fd Refresh the GPU facade features and spatial layout index`
+- `6c6a90f3f5 Keep nested ordered Markdown lists that start above one`
+- `5171991726 Keep filter transfers packed and reuse graph and accessibility geometry`
+- `55e2adb459 Keep contact moves independent of mouse tracking and record final window geometry`
+- `5d535a31d2 Target the intended GRD opacity in the malformed-input test`
+- `9046290c49 Keep startup size when display coordinates cannot be compared`
+- `be328944ed Channels panel: let the host set each row's shortcut text`
+- `208658660e Format Windows move tracking imports and regression assertion`
+- `ec1eba1c75 Write opaque endpoints for empty GRD transparency stops`
+- `f83f3bacf2 Document comparable display coordinates during restoration`
+- `058535257e Preserve RGB precision when decoding GRD stops`
+- `009233b477 Use platform monitor filtering during window restoration`
+- `02177ffc55 Add checked Boolean operations that reject unverifiable results`
+- `909ab99b8c Fit restored windows to connected displays`
+- `f63253b74b Serialize native adapter discovery across graphics APIs`
+- `f410c5d301 Keep EGL initialized and rank headless adapters across backends`
+- `1ff57f8030 Preserve filter fallback, staged exports and graph measurements`
+- `d0c010aff8 Pathops: duplicate and collinear anchor removal say where each anchor goes`
+- `b032311551 craft-odf: glue a text box's connector only to shapes in that box`
+- `1458213ae3 Placement: a window on a second display with a different scale reopens there on macOS`
+- `e22799a19b Read only the plane of an uncompressed layer channel left in the source`
+- `16b11b4b49 craft-odf: keep a text box's connectors and index entries to its own text`
+- `646e04fb1d craft-odf: keep a shape drawn in a text box, with its text`
+- `c9e6d1cd39 Pathops: Simplify, Smooth, crossings and edge merges say where each anchor goes`
+- `01d43e418c ui-contract: Windows moves a floating window by its title row with the system's move loop`
+- `dc603d3aa8 Remove the temporary folders the new fontconfig search tests create`
+- `d7dd7365da feat(video): add VP8 header-state tracker for disposable-frame prediction`
+- `4c199dfb02 Record Windows accessibility snapshot timings and retention checks`
+- `00e63980a7 Give PacketTime private fields and a constructor so it can grow without breaking callers`
+- `a2a7cec76b Honour FONTCONFIG_PATH and look up a relative FONTCONFIG_FILE when finding the fontconfig file`
+- `644b3c59ed Add craft_media::timing with packet start positions for coarse container timestamps`
+- `95fe354250 Keep the observed frame label alive in the native fixture`
+- `35a832ca23 Share settled accessibility snapshots and index queried nodes once per frame`
+- `2fd088783c Measure settled accessibility snapshots and named-node lookups through WindowHost`
+- `41b5dd4e49 feat(media): write Matroska DiscardPadding from MkvWriter`
+- `b28a719342 Test mixed-button arrivals against the one-press-per-pass rule`
+- `0751ec1a59 ui-canvas: compare the viewport as well as the pass number when asking whether a host ran`
+- `9a418eac51 ui-canvas: allow passing momentary keys on per canvas or subtree`
+- `e56f9cc7ac Record Windows graph phases, physical filter parity and baseline failures`
+- `9b061e64fa Ruled headers keep their height: half the padding above and under the row`
+- `369427f3fb Ruled headers stand centred between the top edge and their rule`
+- `3099447190 Title rows: the title stands on its capitals, the title band on the chrome surface`
+- `c9ac155f95 media: tell no base layer apart from an unknown base layer in the changelog and README`
+- `cec24204cb Dialogs: the close x in the title bar's corner, a round fill under the pointer`
+- `47036dda40 fix(ui-contract): snapshot the first painted file-drop marker too`
+- `ca2611e8e1 fix(ui-contract): reuse the shown file-drop offset only for unchanged row geometry, hold the edge step on release`
+- `32a4d335bb Dialogs: a bare close x on the title's capitals, centred in the title band`
+- `8276d5c434 Rulers test: compare the default corner's keyed request with a guide's`
+- `aa949057b5 Rulers: without the corner menu, the corner is not asked for a menu at all`
+- `3563f8c7d3 proof: map Indic pack languages by script`
+- `93529a5f0e font-manager: add Indic font filter presets`
+- `015bfc9a58 review: balloon cards keep stacking from one page to the next`
+- `24eec7ffe5 Add modifier-qualified primary tool regions`
+- `5d62215609 Keep optional graph timings compatible with the workspace MSRV`
+- `38d2a8378a Skip the accessibility descendant index when no parent is hidden`
+- `bee2826e29 Exercise native GPU parity and identify the bypassed widget in release tests`
+- `2e3e68933e Measure wire hit geometry, painting and port access in graph fixtures`
+- `4b21ef6eda Keep resident Switch weights bit-exact under the Windows shader compiler`
+- `f4fe21eba1 Record Windows graph frames, filter parity and WDDM checkpoints`
+- `c0225a3f83 Defer graph port drop geometry and exercise Windows resident filters`
+- `64e9944a26 flow: a symbol-font bullet shows the character it stands for`
+- `9f40001232 flow: count list labels from the document numbering`
+- `d57b2fa414 Generate the Character leading unit property setter`
+- `20f66d3aeb craft-media: name a Dolby Vision base layer and label its configuration`
+- `5afe2689bd craft-media: a Matroska track's Dolby Vision configuration reads as none when an element cut short or stating no size could hide a second one`
+- `29384d0cb5 Reword the refuse_typed_decimal docs and changelog bullet`
+- `1d73ecf477 Document the unit-menu refusal and keep a paste-rounding case`
+- `0953e4c449 test(ui-contract): cover file-drop placement during edge scroll`
+- `55ddb1f991 fix(ui-contract): keep the painted native drop gap on release`
+- `bd9b04ce93 ui-contract: distinguish hover from native file delivery`
+- `7cd28f96d8 Forward refuse_typed_decimal to a row's own unit menu; type, not paste, in whole_typed`
+- `4dc54954cb media-source: report a video stream's Dolby Vision configuration, with what its base layer is`
+- `fae8ba7671 craft-media: a Matroska Dolby Vision mapping reads as none when its type is over 8 bytes or a header doesn't decode`
+- `cca2fa3b9c craft-media: read the Dolby Vision configuration of Matroska video tracks`
+- `1a69d307dc Use public unit names in the Character regression`
+- `a4d2ac0cb1 Give the shared Character control a separate leading unit`
+- `8662a59c4f image-codecs, jxl: take PQ, HLG, the HDR reference white and the HLG OOTF from craft-color and color-transform`
+- `7a3c7e5efb Complete resident filter delivery, bounded parallel encoding and reproducible benchmarks`
+- `50f8de8f37 Share sparse incoming ports and cover wide graphs, edge culling and cooperative resize`
+- `9d96dee51f Key thumbnails on asset inputs and expose the web accessibility tree`
+- `b212648c3f Retain graph geometry across frames and resize canvas previews on demand`
+- `734ed1cfc2 Coalesce decoded assets, stream PNG and EXR, and stage atomic exports`
+- `415f176bc7 Run normalized warp and blend groups on a shared device with bounded residency`
+- `e4a24ed912 Share immutable texture storage, filter liveness, spatial queries and bounded package reads`
+- `f65239234d Keep spatial drags on their captured row and bound graph text at overview zoom`
+- `6474ee50ee ui-contract: the maximize button keeps its hover when the pointer reaches it from inside the window`
+- `8e70942f1f ci(sonar): let Craft Libraries opt into dependency caching`
+- `30d594a31f draw: an opt-in rotate pointer reach measured from the box's upright bounds (photocraft#19616)`
+- `7e3bcf1499 Doc and test nits for refuse_typed_decimal`
+- `38d2c13318 Review nits for refuse_typed_decimal`
+- `d01ad960ba Make ignoring a typed decimal separator an opt-in of the number field`
+- `44875b3d2d Ignore a typed decimal separator in a whole-only number field`
+- `79733e7f70 fix(geom): reject non-finite grid spacing (#5751)`
+- `28285bf4ba draw: report a turn only when the gradient overlay can take its Set`
+- `e23cf466e3 draw: an opt-in for the gradient overlay's arrows to turn the line about its start`
+- `420b19c06e Rulers: without the corner menu, the corner takes the Menu key too`
+- `be4f53ccfc Rulers: opt-ins for no corner menu and the default arrow pointer (photocraft#19590)`
+- `bbcf892956 dock test: compare the torn-off float rect in desktop points`
+- `80356d8b64 dock: a tab torn off a native window keeps its float size and body room`
+- `884760243f dock: a tab torn off a native window floats under the pointer`
+- `bb816b9364 List row: a label wider than MAX_EXTENT no longer blanks its row (photocraft#19637)`
+- `4e35e2be5e Preserve native color channels in GRD output`
+- `8118919e90 ci: recheck after the shared base fix ed8a279a`
+- `9935f15551 font-manager: allow callers to set FontPicker width`
+- `f1e565b06f Keep the Character leading label available across field passes`
+- `c4e52f2827 Type the Character leading field edit explicitly`
+- `6e2a23d32d Accept typed Auto in Character panel leading`
+- `7e5c3678b1 Match the non-exhaustive Layers lock event`
+- `6e886a4df1 fix(layers): explain unavailable header controls accurately`
+- `df665a5f7b feat(layers): control header and lock availability independently`
+- `66e05726e1 craft-dwg: save accented text through the bridge in its code page`
+- `5c713251df items: test that a disabled row of an enabled list scrolls into view`
+- `cb5c9bafe6 rails: a tool tip also shows on keyboard focus, where the grid may replay it`
+- `52fc14eafa items: a disabled list or row still scrolls into view for a screen reader`
+- `9b6a13ccc2 Document UnderlineFrame migration for next minor release`
+- `5531ea9785 Design lint: UnderlineFrame is non-exhaustive; two colour-value asserts are marked as not sizes`
+- `dbd2a7116a craft-audio: the Opus seek test requires every frame; the README limits the 90 dB to later seeks`
+- `220f1c148d craft-audio: an Opus seek pre-rolls 320 ms, so the audio after it matches a decode from the start`
+- `911ef1d36e ui-contract: the Ethiopic fallback finds macOS's KefaIII.ttf and Windows's Nyala`
+- `d9f95585c9 android-res: reject overlong 3- and 4-byte UTF-8 pool sequences`
+- `4bd3608ac4 tga: RLE packets that claim more pixels than the picture has are rejected`
+- `6f3029d692 pcap: DNS messages that fail sanity checks are reported instead of dropped silently`
+- `c83be451de pcap: origin-form request targets containing :// are preserved byte-for-byte`
+- `8289d971cf pcap: DNS responses with more than 64 answers are marked incomplete`
+- `3a2cad8643 ical: quoted parameter values handle backslash escapes`
+- `af37466b20 cfb: Greek iota-subscript names compare case-insensitively by the simple uppercase mapping`
+- `4dc686e0ad android-res: UTF-8 string pools decode CESU-8 surrogate pairs into astral characters`
+- `cf59ddaf6f craft: forward the video dv features in the facade table`
+- `3cbccc7e96 craft-video: DV takes the field order from the first/second field flag`
+- `8e79a47be5 craft-video: DV refuses other signal types, honours STA and the interlace flag`
+- `4b62427770 craft-video: DV decoder for 25 Mb/s DV and DVCPRO50 pictures`
+- `9eee62fd81 pages: screen readers get the direction and bounds of right-to-left and vertical runs (#7823)`
+- `7a23b05c2e craft-drawingml: a style's own effect list passes down over a run's explicit Some(false)`
+- `41d8579cee craft-pptx: the inheriting run's resolved props carry the list style's own list`
+- `87ba43588d craft-drawingml: keep a run's own effect list, so an empty one turns inherited effects off`
+- `16ee1a4e71 Path overlay: a Convert anchor reach in device pixels (anchor_reach_px)`
+- `a3b935cee6 Menus: a context menu, a button's menu and their submenus stop at their ends; menu bar menus still wrap`
+- `5466eaa32e Name the Sampling Brush buttons after the sampling area`
+- `02a209d9f5 text: the ruler corner tab selector is a compact rounded control (wordcraft#7317 C7-10)`
+- `150914920e ui-widgets: only a plateless tile bands its rings, so card tiles keep their look`
+- `e40fd8e9d2 ui-widgets: tile rings are bands around the picture; rename bare to plateless (wordcraft#7317 C3-5)`
+- `387e6f5f5d ui-widgets: a non-card tile can drop its sunken plate (wordcraft#7317 C3-5)`
+- `6883805c6d fix(draw): retain app rows across preset header replay`
+- `5ec15711f8 test(draw): carry app-row replay regression to preset sources`
+- `959d95155b #7164: ribbon strip keeps a regular pad after its last end item`
+- `0ac0b1aa52 draw: replay app rows while measuring brush picker headers`
+- `5037151a23 Layer Style: the wheel steps the Blend Mode dropdowns without a click`
+- `f5e797938b HTML: one visible-text predicate for text, ruby and field/control results`
+- `ad61257a1f HTML: keep the space at the start and end of a paragraph's visible text`
+
+## photocraft upstream (`dd5bf443c1..6f2c920b2f`, 469 non-merge of 777 total)
+
+- `6546439ebd Keep the Frame filter notice when auto-commit is refused`
+- `2dba19a4cd Part 2: in `scratch_pixels_history_and_failed_save_are_transactional` (c`
+- `25d47e3b8d Keep Pencil Minimum Diameter editable for active Size Jitter`
+- `4fea653d13 test: let real scratch fixtures finish opening on slow runners`
+- `984a0f2cf1 Docs: correct Launcher and LoopCraft links (#23617)`
+- `bcb8898f9a Docs: cross-link the public Craft apps (#23615)`
+- `2116ab2e71 Part 1: an opaque Quick Export PNG of an untagged 32-bit RGB document no`
+- `e1d1932f1a Format the shared hidden-target condition`
+- `4f4ab66d80 The gate / lint step `scorecard` failed with `docs/scorecard.md is stale`
+- `cdce9c6c88 Hue/Saturation export test: a top-level Colorize hue of -30 exports 0, as the command clamps it`
+- `85ed3ab118 Hue/Saturation smart filter export: clamp a top-level Colorize hue as the command does`
+- `445b415de8 Report when GPU initialization prevents benchmark comparison`
+- `ac9a601eef Keep Copy CSS direct menu rows free of trailing separators`
+- `1ac42d7ead Apply platform readback budget and test benchmark refusals`
+- `287775b885 Deliver checkbox sweep motion and release in one test frame`
+- `d0b97ff5b3 Inner Glow: mix full and partial glow on the noisy edge row (#17438)`
+- `32d18d7c6c Part 1: the earlier guard alone did not cover the system font scan, whic`
+- `31f8915dc6 Use native Intel and Apple silicon macOS updates (#23539)`
+- `c08cd72087 Part 1: `what_a_region_shows_moves_only_its_version` and `a_view_command`
+- `b7a810ff51 Part 2: Minimum Diameter and the Transfer Minimum are now disabled while`
+- `adbb1501d8 Cause: `every_canvas_preview_changes_the_canvas_version` reads `canvas/d`
+- `71f9d806f5 Preserve linked layers when filling warped frame content`
+- `25728a71f5 Test shared checkbox drag in Trim and Layer Style`
+- `ab1a716655 fx_bench: place canvas bound helpers outside duplicated timer block`
+- `782898d991 address review: fx_bench --compare says when no file was compared`
+- `d407bb7a15 fx_bench: check --size before building the canvas and exit 1 when refused; test names both recovery paths`
+- `a4e3bac4b0 Readback bound honours the 32-bit limit, names the CPU path, fx_bench exits instead of panicking`
+- `7eefe59297 Diagnostics: bound the one-piece GPU readback, fx_bench canvases and rawlook's comparison grid`
+- `d67f2883df Package and verify Intel and Apple silicon macOS nightlies (#23533)`
+- `f1e7aaa9e0 Part 1: ThumbPaper in layers_tree.rs now takes the real Layers fit box (`
+- `d8556edf49 Part 1: in crates/ui-egui/src/panels/layers_tree.rs, ThumbPaper now size`
+- `625aa6acb6 variables: a space delimiter still separates after a closing quote, and a partly quoted field loses its leading spaces (#13930)`
+- `ec9d13c9fd Type: grey out the task bar colour swatch for mask type (#16203)`
+- `6f1feab1d2 Part 1: in `copy_linked_sources` (`crates/engine-core/src/cmd/edit_cmds.`
+- `9fd1532a13 packaging(macos): guard cross-arch CLI execution and enforce exact lipo archs (#21233)`
+- `7e2ad8e129 Export As: read the Export preference as 1..100 only, so 1..7 open on step 1`
+- `8df89e0c5b PSD: report the unusable resolution once the final one is known (#21255)`
+- `a8e1b8f83f Move tool: keep strokes and document precision off the canvas (#23499)`
+- `a4bd38e703 PSD: a resolution below 1 ppi opens at 72 ppi (#21255)`
+- `fb6de2418f Move tool: probe off-canvas shapes as they render (#23499)`
+- `dd427084f7 Refresh Tool Presets menu states when the language changes`
+- `55c84f823f I made parts 1, 2, 3, 4, 5, 8, 11 and 12. Part 5 has no fix in the findi`
+- `1947bf236e Hue/Saturation smart filter export: clamp a named Colorize hue as the command does`
+- `236efbe17b Type: point text hangs a trailing space before an invisible joiner (#12326)`
+- `ac01af4090 pen_barrel: fall back to the last pass's modifiers; RawInput carries none in the egui fork`
+- `6003578593 Path edits clear a symmetry path's active flag when it gives no axis any more`
+- `2110e61ee7 pen_barrel: a contact lifted in its own batch is no press in the air; the driver's click takes the batch's modifiers`
+- `5977196c52 Path edits of a shape layer keep the shape's stroke budget`
+- `7313d35441 Image Mode: keep Grayscale's "Don't show again" only after it converted (#23482)`
+- `cab158ddc1 Move tool: Auto-Select picks layers outside the canvas (#23499)`
+- `61c137cd61 Artboards: carry the selection before the canvas grows, fit exactly at the limit`
+- `8ba9c3a82a pen_barrel: rewrap the module doc`
+- `1a25e7c95d Part 1: in tool_presets_run, the Delete arm with no visible selected pre`
+- `8a42177dbc Path Selection Alt-drag: the symmetry path follows the copy, and inactive shapes and vector masks preview it`
+- `a606a39625 Pen barrel button: read it through craft-tablet's take_barrel (#19098)`
+- `394dd680a0 Filters: check a relative layer selector on the layer it names before rasterizing (#8490)`
+- `f86871389f Type: show size and leading at the layer's vertical scale (#5858)`
+- `115ba7409a Artboards: fit loose layers moved beside a board, not mask-only moves`
+- `05ef03da77 Type: keep a narrowed i dot with its stem (#17511)`
+- `646a1e090a Transform: grey Distort and Perspective on a group holding type (#6069)`
+- `dbad612f1b Image Mode: ask before Grayscale discards colour (#23482)`
+- `0eb4e417bb Part 1: the `neutralColor` swatch row in new_layer_ui.rs now has an `on_`
+- `7f4fd2416f I changed parts 2, 3 and 4. Parts 1 and 5 needed no file change. fmt --c`
+- `e33e6c69da Part 1: the rasterize decision in rasterize_then_filter now takes the la`
+- `89bfd86d9b Type: keep a smaller line of text out of the glyphs below it (#17511)`
+- `856a5bfa5b Part 1: `composite_with_effects` in `crates/compose/src/effects/composit`
+- `228607e5c8 Type: keep i dots with their stems, stop font search cleanly (#17511)`
+- `f86676e568 feat(ui): Patch Source/Destination as one segmented control (#12128)`
+- `00f1ac8119 fix(text): a TySh rebuild bounds the kept keys it copies into each run (#6129)`
+- `2510688073 Merge to HDR Pro, Manually Set EV: an automation image write steps like the arrows`
+- `7f67ca38af Artboards: a layer moved past the canvas grows it (#23473)`
+- `4a8f67042d All four parts are made in `crates/text/src/psd/build.rs` and `crates/te`
+- `b8a72a31c6 Part 1: the move-branch comment in fx_passes.rs now says the shape check`
+- `cdde640559 Type: rank installed fonts by the text in a box (#17511)`
+- `986f4c144a fix(text): a TySh rebuild never cuts a style run inside a character (#6129)`
+- `b48ab4b664 Layers: hidden, locked and clipped rows' glyphs offer the sizes too (#23461)`
+- `6d045ffc64 Legacy channel keys: the missing-channel message names no key it can't be sure of (#18436)`
+- `f2499cfae5 fix(text): a TySh rebuild splits style runs where the file's runs split (#6129)`
+- `c77a13c591 Type: keep the reference point with the text after a whole-pixel move (#11829)`
+- `9ae716b048 Layers: the No Thumbnails glyph opens the thumbnail menu (#23461)`
+- `f8775eb793 Legacy channel keys: registry order for the new commands; unmeasured CMYK/Lab/Gray cases keep the default keys (#18436)`
+- `059882bbda Type: move text by whole pixels (#11829)`
+- `b50cc0d1a4 Pin craft-libs at storytold/craft-libs#7614's new head (#18436)`
+- `c56ef9cdb1 PSD: an unedited save keeps the file's Txt2 bytes (#9866)`
+- `eb3b690bbe fix(text): a TySh rebuild keeps the EngineData keys the model does not hold (#6129)`
+- `e38aa9f4a0 io: honour Cancel while rendering PSD type layers (#8602)`
+- `dd3aeab4d1 Filters: a rolled-back rasterize keeps the recording's provenance (#8490)`
+- `9c5956fea9 Filters: Last Filter decides rasterizing on the filter it repeats (#8490)`
+- `bd3fbf9bd0 Layers: Alt + drop on New Layer opens the Duplicate Layer dialog (#14614)`
+- `ff318a02df Merge to HDR Pro: refuse EVs that overflow, bound the image index, judge a rendered OK, encode linear previews`
+- `ea66d7501e Filters: rasterize a shape, type or fill layer on request (#8490)`
+- `620f82fbd8 test(ui): reduce the smart-object proxy reference within its source canvas (#16932)`
+- `81507b5534 Layers: thumbnails show the Transparency & Gamut grid colours (#21045)`
+- `0f5ccb064d fix(smart-objects): repeat the canvas edge in converted layers' masks (#16932)`
+- `203e3278b6 fix(smart-objects): keep opaque source edges opaque when scaled down (#16932)`
+- `9a799cea6f Layers: check the whole destination after undo and redo of a cross-document copy (#16933)`
+- `5acdb0d7d9 Layers: keep PSD-embedded smart object contents when copying layers to another document (#16933)`
+- `329e8b3771 GPU: redo document-placed bevel textures when kept maps move (#8334)`
+- `7f782ee7cc Duplicate Layer: a measuring run or the dialog's opening focus no longer uses up the move of the focus into Name (#21920)`
+- `ca56bf8c9f Layer Style: round the Gradient Overlay dither on integer documents (#14901)`
+- `1e06b34076 GPU: reuse a styled group's effect maps while it moves (#8334)`
+- `0a4fc07fb7 Layer Style: dither the Gradient Overlay (#14901)`
+- `e4a8629497 Print: read CMYK pixels as four-channel arrays`
+- `03ccf1040d Print: add CMYK process separations (#14125)`
+- `818e5884ad Duplicate Layer: the move of the focus into Name waits until Name draws, so an automation set before a draw keeps it (#21920)`
+- `b45d45cb89 Part 1: in `large_image_bench.rs`, the cache read now calls `std::fs::me`
+- `7495a9d26c Duplicate Layer: framed Destination group, Name focus on New, buttons on the right (#21920)`
+- `7e48169a1e New Layer Tab test: require focus to wrap back to Name (#17371)`
+- `dbab7c8205 Merging main into the branch left a duplicate import of `history_brush_g`
+- `311de489af PSD: moved or scaled rectangles keep their live shape (#22755)`
+- `75500e3b19 Compose: vector stroke of a premerged layer takes the layer's blend mode (#21901)`
+- `d142de20e0 refactor(ui): use checked floating slice access and cfg(test) on target_at`
+- `dd45637b1c New Layer: test that Opacity reads a typed "50%" (#19342)`
+- `fe765d663f New Layer: reference layout, labels, neutral swatch and Tab order (#17371)`
+- `b873008371 Layers panel: Relink to File before Replace Contents on a smart object row (#18908)`
+- `edfbc28adf Free Transform preview: clear an artboard's outside texels in one mask write (#11486)`
+- `72cd7509ac fix(ui): respect ROOT stacking order and preserve prepared move target`
+- `a342532edb Compose: keep a Frame's stroke with Transparency Shapes Layer off (#15600)`
+- `c0f19aa795 Free Transform preview: Pass Through group adjustments keep the group's excluded channels and artboard board (#11486)`
+- `c6daaeeb5d refactor(ui): extract floating window rect and focus helpers for clippy`
+- `4f6fbc3e9f Layer Style: Blending Options offers Pass Through on groups (#14853)`
+- `e7bbfc7a32 Layer Style: Satin Distance starts at 1 and its picker names the Satin (#14987)`
+- `4a13b76157 Layers filter: Find Layers in action playback and atomic ui.set filter patches (#13157)`
+- `7f399b9efd Part 2: unaligned_merge's oversize error now says Photomerge couldn't fi`
+- `bf66f272a1 Compositing: a clipped pass-through group's mix-back weighs its own alpha and keeps small 32-bit results (#12612)`
+- `c3b5cd9d0d fix(ui): preserve floating window order and default level`
+- `324b165425 fix(ui): use primary release event state and guard batch preview drops`
+- `4ac16f4b6e fix(ui): keep floating stacking order in sync and ignore stale viewport releases`
+- `4b7db1748c fix(ui): support cross-viewport release for docked-to-floating layer transfers`
+- `f589c99b3f Free Transform preview: keep Pass Through group mixing and read masks inside the box (#11486)`
+- `13f2b07df1 Reuse the settled canvas view in the Freeform Pen regression`
+- `dba20db1ef fix(ui): always center layer on floating window frame drop`
+- `6a76370bd7 fix(ui): clear jobs focus unconditionally outside active_index guards in layer_transfer`
+- `05b12abeef test(ui): configure distinct view transforms for move drag between floating windows`
+- `1ddf2da5be fix(ui): translate root pointer to desktop coordinates and reset jobs focus on drop`
+- `3d95f94937 fix(ui): use maximized viewport bounds for drop hit-testing on floating windows`
+- `15bcb420b5 test(ui): verify copied layer bounds and offset for move tool between floating windows`
+- `64b37d1c55 fix(ui): enable dragging layers into floating document windows (#16076)`
+- `710020bc69 Blur tool Mode (#12642)`
+- `987b698fd2 Compositing: adjustments in a clipped pass-through group reach the clipping base (#12612)`
+- `c052e1b49b Free Transform: adjustment layers above the moving layer adjust its preview (#11486)`
+- `dea458a6a7 HDR sources dialog: remember the align box on OK, carry the old choice over`
+- `ee093ad053 The new Photomerge unaligned tests built their sessions with Session::ne`
+- `c9bfe421f8 Free Transform: the document-switch commit keeps Crop's Fill; the drop test expects the place applied (#9735)`
+- `8e188b1f34 Layer effects: grouped interior Fill keeps a fill-less shape's stroke (#16271)`
+- `278566d09e The Alt+Shift handle lock in `change_path` (`edits.rs`) now applies only`
+- `531709827d Part 2: `begin_from_frame` in `crates/ui-egui/src/tools/transform_tool/b`
+- `a07e6b9b8b Channels: legacy channel keys for CMYK, Lab and Grayscale, Ctrl+` and Ctrl+Alt loads (#18436)`
+- `2c5f93fc99 Part 2: the comment above the Brush adjustment-content check in `crates/`
+- `c7fc1b1099 Layer effects: overlays cover a fill-less shape's stroke (#16271)`
+- `052cffa96e Make Default in layer_style.rs now converts the Pattern Overlay page's p`
+- `eada2a5d54 Free Transform: a document switch applies the box in its own document (#9735)`
+- `3ab93cdec9 WIP: Channels: legacy channel keys for every mode, Ctrl+` and Ctrl+Alt loads (#18436)`
+- `93b5071c5e Path Selection: an Alt-drag of several shape components previews all the copies`
+- `dd7674e065 Photomerge: check cancellation before the unaligned fallback, charge whole tiles for unplaced sources (CodeRabbit)`
+- `298b474e26 Layer Comps to Files: a gone remembered destination is lent to the dialog only while it is built`
+- `962363ac71 Properties: follow a job on the active document`
+- `dc80a04ab7 Title bar: follow the commands the closed menus hold`
+- `7fc13be7d9 Count only real panel runs, not the replay audit's`
+- `aa0b837708 Type tool: follow every move of a Shift-press that committed until it moves`
+- `67e66db2ef Keyboard Shortcuts: alternates and inline sets refuse a menu command a bare key`
+- `0b85701f82 In split_csv (variables_cmds.rs), spaces after a closing quote are now h`
+- `5f68def844 Apply Image: keep the Gray fallback for RGB names to the source`
+- `5753b8a5d8 Part 1: `save_new_style` in `crates/ui-egui/src/dialogs/layer_style.rs``
+- `e11b6d9137 Part 2: `is_menu_command` in crates/engine-core/src/prefs/shortcuts.rs n`
+- `e744b60d99 Type options bar: test that the wheel leaves the clicked font style alone (#19748)`
+- `46913e2228 The failing test was `fill_transparent_areas_stamps_the_group_not_its_la`
+- `722c8c7ba2 View previous state: keep upstream's hold`
+- `8e80fea486 In `split_csv` (crates/engine-core/src/cmd/variables_cmds.rs), spaces be`
+- `4a5c5b628c Hold the font catalog lock in the font scan key test; say what the Navigator version follows`
+- `85055a0717 View previous state: the hold ends when the button is up, wherever it was released`
+- `6cc7d3f6dd All five failing checks hit one failure. The prefs audit in `xtask score`
+- `6109e8f0eb In grid_live_preview_tests.rs, `marks()` now sums per-shape counts inste`
+- `ee336bca3f Layer Comps to Files: a gone remembered destination is replaced before the dialog opens, so Reset restores the default`
+- `ee739c945c Navigator version follows the canvas previews, not the whole canvas version`
+- `0ae83181d9 Move gradient_ui's test helpers to the end of the module`
+- `0f7f9cd2bf Copy SVG: paragraph lines start at the type's own pixels, not its shadow (#18300)`
+- `45243919af Navigator: test that a canvas preview moves its version`
+- `fa694e5e9b Fix the new regression tests that could not pass`
+- `6d2b622ac2 Copy SVG: review fixes (#18300)`
+- `156497a697 Stop zoom test setup at the minimum`
+- `a3a4136dbe Canvas preview inventory: trials for the Properties gradient stop drag and the guide previews`
+- `2fbaec6464 Layer Comps to Files: seed the remembered quality into the opening fields, not the row default`
+- `6b471e0508 Replay the title bar, status bar and library panels through tool switches, layer clicks and commands`
+- `f6f2ee607e Scorecard: regenerate for the Copy SVG menu row (#18300)`
+- `a604c10e43 Keep panels and controls current under memoized views`
+- `b7446957ab Repin craft-libs to main 775747491d`
+- `8532240205 Canvas: key the dialog and font-list previews it shows`
+- `8befc81fd1 Layer Comps to Files: reopen with the last run's destination and quality (#13954)`
+- `0546c7ffd9 Memoized canvas and Navigator follow guide dialog, gradient panel, reorder and Content-Aware Move previews`
+- `8e2f4790ca Layer › Copy SVG: put an SVG text of the active layer on the clipboard (#18300)`
+- `e6a5fa9bdb Part 1: the soft rim no longer drops out between the one-pixel steps of`
+- `8715b5fba9 test(variables): the trim tests build their session with the commands installed (#13930)`
+- `5ece590104 Import the accessibility trait in the Frame Stroke test`
+- `9857e645c0 Line tool: W/H arrow steps keep the value's decimals (#19754)`
+- `8984fed6d1 Refresh the Frame stroke swatch when its color changes`
+- `e928665b16 Hue/Saturation sets: restore a default master set, match the export defaults`
+- `dad6eb9efa Merge to HDR Pro sources: judge an automation OK as the merge command`
+- `b00533f673 Hue/Saturation: keep the Colorize values apart from Master`
+- `2c8a8d91a5 Keyboard Shortcuts: a default key keeps its exception in glued-glyph spelling`
+- `5c0669d05e Merge to HDR Pro sources: keep the settings form on the web, report a browser pick`
+- `c8e4fd991b Layer Style: preserve Pattern Overlay phase on Reset to Default (#14963)`
+- `d34c576a57 path.moveAnchors: refuse a duplicate past the 4096-knot limit`
+- `72ada348e5 Automation test: path.fill's subpaths index the document path, like path.stroke`
+- `f101698f4d Keyboard Shortcuts: the menu-key rule reads glued modifier glyphs`
+- `da50e1f3b2 In create_dir_like, the unix-only mode setup now sits in a #[cfg(unix)]`
+- `7b357b7bc4 Apply Image: keep the merged-transparency mask, check the mask on a missing source layer`
+- `9b04e9fa24 test(ui-egui): the overlay walker reads the paint a memoized canvas replays`
+- `2ec4621535 Global Light: validate and normalize globalLight preference`
+- `97b62eeb89 Fill Subpath: an explicit subpath list drops the whole path's inversion`
+- `3102e2f07f Format windowed feather fixture`
+- `6e2bc3ed48 Calculations: format the Blending list tests (#14523)`
+- `df10bb62da Keep the transform pointer fixture clear of the contextual task bar`
+- `8e2d33714a Restore the Free Transform reference-point pointer`
+- `2abea0bb45 Global Light: take the new-document default out of file.new before merging main`
+- `179147aba3 Layer Style: keep Pattern Overlay phase in place on Link toggle in the new dialog (#14963)`
+- `06116bfe6e Reduce raster allocation in the SVG scratch-surface test`
+- `d7dd028f0d Stream the full-size PNG in SVG preview tests`
+- `e13e7b7a4e Fill: separators in the Contents list after Color… and after History`
+- `eeb7359962 Path Selection: picking an operation for selected components keeps the tool's operation`
+- `b9c05ccade Path Selection canvas menu: guide and clipping rows, Free Transform label, Fill/Stroke Subpath`
+- `e98c9266f4 shape.edit: a null stepName keeps the edit's own History name`
+- `a0e8f7f9d8 Path Selection: History names Drag Paths, Set Operation and Combine Path Components (#13290)`
+- `c2b0362932 Apply Image: a missing source layer still refuses a channel the source lacks`
+- `48d05a7ef0 Apply Image: script reference fallbacks as measured (#14506)`
+- `4dc3d3f1bf chore(deps): pin craft-libs at the merge of storytold/craft-libs#7252`
+- `0eeb275a20 fix(export): remembered JPG percent opens on its nearest step; repin craft-libs (#13722)`
+- `b5e08a0c63 fix(menus): WIA alert does not blame a device it never queried (#13938)`
+- `39abf3b261 fix(export): JPG Quality row on the 1..7 scale, step 6 writes the measured tables (#13722)`
+- `ab9628831c fix(engine-vector): Fill Transparent Areas stamps the lending group, not its layer`
+- `e15943a8d8 Quick Export: a PNG Transparency option in Export Preferences (#13784)`
+- `055693339a Trim the feather fringe at every radius up to 20 px`
+- `480fa58816 Merge to HDR Pro: Manually Set EV for sources without exposure data`
+- `aa3bd5a403 WIP`
+- `f3fa078e0f Merge to HDR Pro sources: report a folder that cannot be listed`
+- `53ecc76f65 Canvas tool menu: close the type layer and crop menus when their target changes`
+- `1a0f6be801 Merge to HDR Pro: the reference source dialog (Use, file list, Browse, Remove, Add Open Files)`
+- `6856e5f20f Skip unused native bundle exports in the progress test`
+- `937dbab014 Tests: shrink the PSD band cancellation fixture`
+- `5c1293c4dc Use a smaller canvas in the native bundle default-save test`
+- `5913aecf3f Check fitting image centering inside scrollbar chrome`
+- `be0ca219a3 Reuse the intact PSD reference across preview compressions`
+- `0e845bec1d Type tool: a Shift-drag from the committing press that returns to its start makes nothing`
+- `48ad981b31 Reuse the layered TIFF export in the PSD equivalence test`
+- `3dbc8f3fa6 Insert PSD fixture layers through LayerTree`
+- `73f362ccbe Format the PSD empty-channel lookup`
+- `73fe3abeca Use a focused PSD empty-channel fixture`
+- `c81de8bc42 Clear texture updates in the headless startup test`
+- `9eeb32f2e1 Keyboard Shortcuts: a menu command refuses a key without Ctrl or an F-key`
+- `e4bce0ace5 Tighten the coarse Content-Aware Move test fixture`
+- `6932ad9547 Reuse color conversions in Content-Aware preview fixtures`
+- `4d0c863dca Reuse the gray tone test document across adjustment styles`
+- `c8f98a5ff9 Transform options bar: redraw when the box menu changes the mode`
+- `3ca3c39172 Apply Image: the Layer and Channel of another Source document follow it when the list changes`
+- `3c42d7b670 Shorten the live-dab commit test stroke`
+- `a9c2dd5a3e Exercise an actual opacity edit in the GPU damage test`
+- `6ed337a70f Crop size test: half a decimal step of tolerance around the kept end`
+- `dc721df482 Crop ratio test: check each end kept and the range alert's message`
+- `972bd9290f Crop size test: check the closest end is kept and that OK's alert stays closed`
+- `ac9b96f1c3 Crop ratio test: check the kept value exactly and that OK's alert stays closed`
+- `e072092adf Define Brush from a channel: report an unreadable channel tile as a scratch failure (#18233)`
+- `5c89bf66f5 Crop: test the W and H fields' length range alert (#19770)`
+- `3a4b6fbec4 Review fixes: Define Brush from a channel refuses non-finite samples and skips unselected ones`
+- `d77b05e29d test(ui-egui): crop ratio fields alert on a typed value outside 1..300000 (#19769)`
+- `eb9c20546d Calculations mask: preview reads the mask document; single-layer documents start at Merged (#14528) Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com> Claude-Session: https://claude.ai/code/session_01NUZyjSs92n8CWFgnvk3ULq`
+- `6ab4040544 Droplet: an uppercase .pcdroplet extension is the droplet's own (#13710) Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com> Claude-Session: https://claude.ai/code/session_01NUZyjSs92n8CWFgnvk3ULq`
+- `d20372d378 Bucket pattern: keep the library selection off the active layer, keep placeholders in a name (#12532)`
+- `c0a3e0a1c4 HDR curve: compare the inputs as typed, before they narrow to f32 (#14018)`
+- `059d58e76c Define Brush Preset: an active Quick Mask is the source; refuse unreadable channel tiles`
+- `f12500c10c Define Brush Preset: build the tip from the targeted channel or Quick Mask (#18233)`
+- `786aa48e40 HDR Toning: Method menu with Exposure and Gamma, Highlight Compression and Equalize Histogram`
+- `fc871606ab HUD Color Picker: holding Space freezes it, and its release picks at the pointer (#19735)`
+- `839bee3739 Marquee Feather: a zero before a grouping period groups again in comma regions`
+- `20e704ee8b fix(packaging): keep xlink:href for Qt 5`
+- `12ba0968e7 Apply Image: reopen on the Source document of the last OK`
+- `5e524fb2b7 Preserve the window setup API for existing callers`
+- `25f903c5dd Eraser Bitmap threshold: keep main's threshold and symmetry anchoring (#17703)`
+- `fdb59a7c4a Eraser: a low-flow Bitmap click keeps today's blended erase (#17703)`
+- `65cf06b92f Eraser: hard edge and 50% opacity x selection threshold in Bitmap (#17703)`
+- `6fe8713f2d Pencil thin tip: pick the measured tips by the dab's own roundness`
+- `134a4ade56 History Brush: a first use doesn't turn on the outgoing brush's retained jitter (#17824)`
+- `681ce34d40 Format 17824 test with rustfmt`
+- `55bde9f720 History Brush: the tip follows pen pressure by default (#17824)`
+- `abea9f6488 Free Transform: commit on a far plain press (#19617)`
+- `6bb8433ffb fix(packaging): ship a Qt-safe scalable icon`
+- `bc8bfb8454 Merge to HDR Pro: a toning curve param (part of #14018)`
+- `fa39b01fe5 Character panel menu test: read the rows from the panel menu's popup in its own order`
+- `29e03c4f88 Calculations: the Mask group (#14528)`
+- `004e2d3ac7 reset_tip_tests: Sharpen's first use starts with Pressure for Size off, as Blur's does`
+- `441869d83e Pencil thin tip: read the radius from the dab after the main merge`
+- `29a3afe7fc Path duplicate: an empty joined subpath doesn't part a component's copies`
+- `6c4eddb497 Auto-Blend dialog: remember an agent's method, read the old saved one`
+- `be3b3eca97 History Brush: a first use doesn't inherit the Brush's Behind`
+- `709a9a016d fix: undoing Enter Quick Mask targets the layer mask again (#19872)`
+- `04c17df1c5 file.saveACopy: accept the alphaChannels parameter (#19865)`
+- `80fe48e407 Free Transform: list Puppet Warp in the box menu (#16728)`
+- `0eaf051a54 Art History Brush: refuse the blend modes on one selected colour component`
+- `69a69aa80a Art History Brush: the HSL modes refuse a mask or channel target instead of painting as Normal (#18330)`
+- `3aeb346d09 Art History Brush: Hue, Saturation, Color and Luminosity in Lab and CMYK (#18330)`
+- `a22fa46a9e Test Type tool placement with Lock All in a layer selection`
+- `de7b510e5c Path Selection: Alt+drag duplicates the selected components (#13280)`
+- `eb78acfe48 Auto-Blend Layers: Blend Method radios with pictures and the two checkboxes (#14207)`
+- `5f057968e1 History Brush: refuse Behind in Indexed and Bitmap documents`
+- `b5d4f0c068 History Brush: Behind mode after Dissolve, greyed on the Background`
+- `4eece78536 Include the Levels Eraser alert in the translation report`
+- `f9cd4bebe5 Hue/Saturation: accept the full Colorize hue range`
+- `c45b929e3c Refresh the Info panel hint when a color picker opens or closes`
+- `ffa5ab2b0c Layers panel: read the missing linked files whatever the filter is`
+- `2d1987048f Create Droplet: the droplet file is chosen with Browse and a save dialog (#13710)`
+- `c9db809364 Gradient tool: measure the 4 px drag threshold in screen points (#17858)`
+- `df55286e69 test: select the defined pattern`
+- `3509c60230 Paint Bucket bar: a pattern swatch and picker after Source (#12532)`
+- `2de5bcaafc Reuse pixel encoding storage in Content-Aware Move tests`
+- `b60c0d3222 Read Random Fill fixture alpha samples in bulk`
+- `d0b327ce25 Apply the Image Size Scale Styles choice`
+- `e3e61abc80 Reuse the Chisel fixture sharp-edge comparisons`
+- `b308fc0521 ci: verify Navigator on corrected Main`
+- `162ec03289 Keep Navigator zoom precision stable across an interrupted ease`
+- `1cb2e930af Freeze the Navigator camera on a preview drag press`
+- `a08786a659 Reuse soft-selection samples in tiled Clear and Fill tests`
+- `aa1ea147db Sharpen options bar: Pressure for Size toggle after Protect Detail`
+- `d606491974 Use a solid background in the large-pattern test`
+- `13403a0bef test(xtask): retain the Scorecard preference fixture source`
+- `75b6872f5c perf(xtask): index scorecard preference accesses once per source`
+- `bf56e7053a Reuse converted colors in the Patch Destination fixture`
+- `27912792ed Reuse the Pixelate selection and expected samples`
+- `5ae8b2e4b4 Reuse the direct median across threshold checks`
+- `df46adb04c Reuse the morphology reference pass across radii`
+- `7188c579f8 Draw the next frame clear of its contextual task bar`
+- `8a1c8980b0 Set up rasterize filter tests only for exercised commands`
+- `20e83adad1 Open the Color Picker from the Frame stroke swatch`
+- `721fbf7edb Reuse equivalent Wind test reference outputs`
+- `1bfaec30aa Define Brush from selection: an untagged RGB source uses the working RGB (#21125)`
+- `4fe22f9b0e Use the Color Balance alert in Bitmap documents`
+- `8a0d901c78 Cover normal partial opacity in Paint Bucket and Fill`
+- `6580f7c91d Reuse optimized Blocks output in the rounding test`
+- `bacd2f1d67 Layers panel: read the PSD-embedded uuids whatever the filter is`
+- `0fa29178d8 Pencil thin tip: apply the 3 px minimum only to the six measured tips`
+- `80370cf9b9 Clear Frame auto-commit when transform preparation ends without a box`
+- `a9bc8d1773 Clear deferred smart-filter notice on Frame transform entry`
+- `0d32a23d71 Narrow the autosave cleanup fixture`
+- `51ed71dec9 Narrow the autosave coalescing fixture`
+- `72bb8ae539 Use a smaller snapshot for animation metadata recovery`
+- `db1789046c Use a smaller snapshot in the autosave retry test`
+- `f16dc95e9c Reuse the immutable inputs in the windowed feather test`
+- `5b2ab3517b Write the Auto Align test image in one region`
+- `da2c17e9f9 Trim the canvas of the PatchMatch determinism test`
+- `cb558508d5 Use smaller snapshots in the queued autosave flush test`
+- `69a174b630 Reuse native ZIP round-trip fixture across preview cases`
+- `f5a0976502 Use smaller fixtures for autosave entry collision coverage`
+- `79efb04195 Use a smaller fixture for autosave discard after flush`
+- `870fd9a4c4 Refresh Info when a Gradient drag ends without an edit`
+- `57487b3e67 Narrow three PNGs in the cooperative Place fixture`
+- `1a91531ed4 Photomerge fill: select the transparent area the fill filled, as a pixel mask (#14096)`
+- `0ac0ab4c03 Read Spot Healing grain samples in batches`
+- `a8560c8a34 Reuse input and GPU setup in Camera Raw parity tests`
+- `1150d1570e Type: styled clipboard tests cut through the editor path and tell caret style from copied style (#18251)`
+- `17e0792cef Type paste style: keep colour alpha, clear language, keep parameterised Paste on the engine (#18251)`
+- `a05c4c7862 Photomerge fill layer: build the solid selection with fill_rect, no full-size float buffer (#14096)`
+- `def673e734 Reuse the Color Picker confirmation harness`
+- `48fde80260 Path Selection centre guide ends on the centre the release commits`
+- `6245f6bee5 Check that Edit > Toolbar leaves a dialog open`
+- `72eb8a46a2 color picker demo: reject an empty output directory argument`
+- `e129468fc9 address review: restore only the group bits the umask permits`
+- `f33c869e4e address review: keep the demo output dir a PathBuf; create the print test temp dirs 0700`
+- `3441298196 Soft-mask PDF test probes colours clear of the layer edge (#13652)`
+- `2704020a25 Artboards to PDF: JPEG quality starts at 8 and quality 12 has no chroma subsampling (#13652)`
+- `2eab0188b3 Direct Selection and Pen: Shift locks the angle of an Alt handle drag (#16597)`
+- `703540b057 Photomerge: the filled layer is named "<first source> (merged)" and the merged area stays selected (#14096)`
+- `8295bcd4f4 Replace the plain-click test with an Edit > Toolbar guard`
+- `8d052017f4 Skip the late smart-filter notice on Frame drags`
+- `a9f2c1db1f Request GPU pages for the direct Navigator view`
+- `5afb2ab45a Keep the Navigator zoom slider tracking a held drag`
+- `3fd0f6c0f6 Keep the styled text clipboard per app, not in a process-wide static (#18251)`
+- `8977a1bf63 ci: re-run checks (flaky runner / stale run)`
+- `abae84c449 Cover the edge snapped to a layer centre`
+- `3e702670dc Test that clicking an empty toolbar ellipsis opens Edit Toolbar`
+- `2244ab03a0 Keep Path Selection centre guides between the two centres`
+- `e5d168a774 Use pixel-aligned strokes for the PhotoCraft grid`
+- `e9fa309ef0 fix(perspective-crop): run imported Perspective Crop steps in Batch and droplet runs`
+- `3c496ce6da ci: recheck after the shared base fix c545e37d`
+- `a2446b9294 Place: refuse Indexed before the transform checks, translate the alert (#19764)`
+- `c8a43b8e15 Show the Pencil pressure override in Brush Settings`
+- `deb55a137a Activate Type Paste inside the canvas menu pass`
+- `c6ae934a1c Type tool test: keep the Contextual Task Bar out of the Shift-drag presses`
+- `ed5c26d7af Format the alphaChannels parse in save_a_copy for cargo fmt`
+- `ee0af16af0 Character panel menu: OpenType rows show the next type's features without a type layer`
+- `6db5cb8ad9 Character panel: its own panel menu with the type entries in the measured order (#17956)`
+- `43afa65113 Keep cross-layer spelling Change in the live Type history step`
+- `0136af92c4 Read Type Paste request from the first harness frame`
+- `f00fe452d3 Apply hosted formatting to Type History edit helpers`
+- `0d389c8f96 Keep a thin rotated Pencil tip at least 3 px across`
+- `8a78a73e4f Keep Type menu edits in the current history step`
+- `a57ad8f6cc Save Actions: refuse a Gradient Fill Set without midpoints (#20004)`
+- `d1495c506b Save a Copy: Alpha Channels off drops the Quick Mask too (#19865)`
+- `300ef784ad Solve the green Color 10 Move once in the colour tests (#19837)`
+- `6dda1c305d Keep tool options when picking defined and image-imported brushes`
+- `91f060c316 Scope Frame Fit fixture lookups to popup menu items`
+- `fca9a397e1 Exercise the legacy raster child in the Frame Fit fixture`
+- `43962a60bc Add fitting choices to the Frame contextual task bar`
+- `642879af63 Color Table preview tests: take the Cancel baseline before the dialog opens`
+- `70429b0ed6 Document Tab navigation through dialog controls`
+- `b47ad12b02 Place: refuse Place Embedded, Place Linked and canvas drops in Indexed Color documents (#19764)`
+- `b80b681d9c Polygon tool: the shape and path canvas menu (#13323)`
+- `fbcfe8e73b Format History Brush mode re-exports`
+- `71c1283547 Color Table: a Preview box, on at every open, shows the pending table on the canvas (#14368)`
+- `b70b71b986 Explain unavailable History Brush modes on canvas press`
+- `836d630c68 Check Copy CSS without counting selection as an edit`
+- `9326526c37 fmt: rustfmt styled paste and Undo menu labels (#18251)`
+- `d860479cd7 fix: Undo menu labels for Copy/Paste Text (#18251)`
+- `9e3084b3bf fix: paste styled type-edit text with run styles (#18251)`
+- `a6a8c4eadb Add a menu to the Tool Presets panel`
+- `70abbdcc0a PSD import: a smart object embedded in the PSD opens as embedded`
+- `bd269fa903 Type tool: a Shift+drag from the committing press makes nothing, flat or thin too`
+- `d8ba672cdc eraser: refuse direct Levels content before painting`
+- `dfc273dd59 Background Eraser: Protect Foreground Color and 32-bit keep the colour-only match (#18092 review)`
+- `ae45061425 Background Eraser: a semi-transparent hotspot keeps much more opaque pixels (#18092)`
+- `171a5cade6 Offer Copy CSS in the Layers row menu`
+- `efad957c02 fix(engine-vector): a clipped group lends no pixels to Auto-Blend`
+- `42820ae13a Canvas: adopt image pasteboard scroll bounds (#16776, #17789)`
+- `1ab68ebc4f Type tool: say that a Shift+click after a commit starts text as a plain click would`
+- `c460169346 Type tool: Shift+click outside the edited text commits it and starts new text at the click`
+- `57fe85f603 fix(auto-blend): refuse a donor group whose only pixel layer is hidden (#14206)`
+- `e069047752 test(auto-blend): a group whose only layer is hidden must not lend pixels (#14206)`
+- `af17a248ba fix(menus): cfg-gate the WIA no-device helpers to the Windows arm`
+- `cfa7dfc301 feat(menus): WIA Support error alert when no device is found`
+- `a8d16d9a1f fix(auto-blend): keep boards, frames, hidden and masked groups out of the blend`
+- `1c32ea42e1 fix(auto-blend): count a group's layer once when both are selected`
+- `5fa2d4fb68 style(engine-vector): keep the Auto-Blend selection helper lint-clean`
+- `d83b71e4c3 fix(auto-blend): let a selected group lend its pixels to the blend`
+- `0548069ca5 fix(remove): harden the remembered overlay pair and anchor its popup pin`
+- `b590e79f2d fix(remove): bound the overlay options on load and keep a running stroke's tint`
+- `788e1c44ed feat(remove): an Overlay options popup on the Remove tool's bar`
+- `72d47a034d test(export): pin the Export As Quality row in the tree (#13722)`
+- `9c5c47ec47 Render Video range tests: check the rendered frames' contents (review)`
+- `c49ef8df5f Blur: explain hidden, locked and group layer refusals (#12653)`
+- `01cac29986 Render Video: render a frame range or the work area (#14162)`
+- `9edc78eccc Keep the straight ramp where only a straight edge contributes`
+- `1569690a8f Keep narrow square Object Selection contours on the straight-edge ramp`
+- `2b56108e7b Object Selection: keep a wider soft rim on sloped edges (#13538)`
+- `ca9792ebdc Verify artboard descriptor metadata in the ATN round-trip matrix`
+- `35c82751cb Use next-free artboard names during ATN playback`
+- `17097270a4 fix(export): JPG quality slider 1..7 with default 6 (#13722)`
+- `7f60ad88ff Photomerge: unaligned sources come off the blend's memory allowance (CodeRabbit on #16071)`
+- `0c2b1f67e3 Photomerge: images that cannot be aligned warn and stay in the result`
+- `1bfd4b89da Actions library: the Replace picker names no title or filter, as the new fields need after the rebase onto main`
+- `1bbd91ceab Scripts › Browse…: the picker is titled Load, its filter named Script Files (#13846)`
+- `d1cf885b4d Keep Pattern Overlay phase in place when toggling Link with Layer (#14963)`
+- `1ebb6513be layer: allow Global Light default without an open document (#14682)`
+- `4f780cc731 Calculations: group and order Blending dropdown (#14523)`
+- `49aae13fc2 fix(variables): data set import ignores spaces around header names and values (#13930)`
+- `c0faf43bea big_psb: remove a failed fixture only in the fresh default folder`
+- `af4d4715a7 Recovery migration: copies are no more open than their folder and stay owner-readable`
+- `5785fc6e03 Recovery migration: a sidecar copied out of a private folder stays private`
+- `cb71932ef9 Test dirs: no unused_mut off Unix, report and clean up the big_psb default folder`
+- `aea41ce9fe Test dirs: owner-only mode on Unix, retry past an existing name`
+- `04e5211487 Recovery migration: copies keep the source's private permissions`
+- `c05edf7385 Tests and examples: write fixtures into private, freshly created directories`
+- `11d99c5143 vector: bound a feathered fill's dense plane before allocating it`
+- `c9bfecce7d fix(ui): a barrel right press cut short lets go of the right button`
+- `7ee4c5e7ac fix(tablet): a barrel press or click wakes the UI`
+- `1211ec4f8d fix(tablet): a pen without pressure still right-drags`
+- `0e07647d1f fix(startup): apply saved UI scale before the first editor pass`
+- `3bbe40e141 Credit ChristianKleineidam by public GitHub profile name`
+- `3cdad4c982 perf(startup): prepare UI fonts before the first egui pass`
+- `47c2cbfa4f test(tablet): a tipless contact is still reported by the take after it ends`
+- `d22b6446b8 fix(tablet): a right press made in the air stays a click however the pen moves`
+- `79ccb89bd7 fix(ui): a pen right press ends when the pointer leaves or focus is lost`
+- `92c5b4b990 fix(tablet): the pen's side button right-clicks everywhere on Windows Ink (#5364)`
+
+## What is not proven
+
+- Tests marked `ignored` (`79` in `craft-libs` workspace, `102` in `photocraft` workspace, `21` across corpus packs) did not run.
+- `photocraft_build_release` smoke check ran the 15s headless/windowed launch (`EXITED: 0`) rather than an interactive GUI session.
