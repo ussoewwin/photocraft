@@ -829,7 +829,7 @@ fn import_psd(
     // gate before acquiring `photocraft_text::shared()` so no-type imports never block behind a
     // held text engine.
     drop(admission_guard.into_inner());
-    text_import::prepare(&mut document, txt2.as_ref());
+    text_import::prepare(&mut document, txt2.as_ref(), ctl).map_err(|_| IoError::Cancelled)?;
     Ok(ImportResult { document, warnings, source_read_only: false, preview_only: false })
 }
 
