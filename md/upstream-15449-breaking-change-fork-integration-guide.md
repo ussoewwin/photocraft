@@ -127,7 +127,7 @@ User Mouse Press (Window A: Canvas)
    - `drag_to()` and `release()` check `owner != here` to prevent extraneous viewports from prematurely mutating or canceling active transfer gestures.
    - `release()` and `cancel()` cleanly reset `app.move_viewport`.
 2. **Secondary Document Window Lifecycle Hooks (`document_windows.rs`)**:
-   - Added `crate::layer_transfer::finish(app, ui.ctx());` at the conclusion of `extra_windows` processing to finalize drops onto detached windows.
+   - Historically added `crate::layer_transfer::finish(app, ui.ctx());` at the conclusion of `extra_windows` processing to finalize drops onto detached windows. **Retired in `v1.6.3` (`2971165f9d`)**: upstream `layer_transfer::finish` now aggregates all floating viewports in one `ViewportId::ROOT` pass via `pointer_status`, making the per-window call redundant and causing duplicate drops on inline floating windows.
    - On window destruction, selectively clear `app.layer_box` and `move_blocked` only if that specific window owned the gesture.
 3. **Marquee Lifecycle Preservation (`layer_transfer.rs`)**:
    - Fixed premature marquee destruction on secondary mouse button clicks or non-primary events. `layer_box` is only cleared when `(!primary_down || primary_released)` and `b.grabbed_layer.is_some()`.

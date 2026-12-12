@@ -1334,6 +1334,8 @@ The call is unconditional rather than guarded by "is a transfer armed": `finish`
 
 No return value and no interaction with `view`: the function mutates `app` (clearing the transfer and possibly running a command), which is why it can be called from inside a closure that also holds `&mut view` - `view` is a local `View` struct, not a borrow of `app`. If `finish` could drop a transfer into *this* window's document, the write-back of `view` afterwards still applies, and the drop changes the document, not the view.
 
+> **Update (`v1.6.3`, `2971165f9d`):** Upstream `layer_transfer::finish` now aggregates pointer state across `ViewportId::ROOT` and all floating document viewports via `pointer_status` (`retire_released_viewports` / `prepared_target`). Because inline floating windows share `ViewportId::ROOT`, calling `layer_transfer::finish(app, ui.ctx())` inside `document_windows::extra_windows` caused duplicate drops (`a_layers_panel_drag_with_floating_windows`). The per-window call in `extra_windows` was therefore retired in `v1.6.3`, and `panel_transfer` sets `viewport: egui::ViewportId::ROOT` while `finish` retains the `t.viewport != ctx.viewport_id()` guard.
+
 ### `crates/ui-egui/src/canvas/tool_input.rs`
 
 #### 32. `crates/ui-egui/src/canvas/tool_input.rs` — hunk -276,13 +276,15
