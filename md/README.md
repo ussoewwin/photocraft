@@ -3,11 +3,11 @@
 This directory holds the round documents (one set per upstream sync), the fork's feature
 specifications, and the procedures that keep the two repositories in step.
 
-## Current state (2026-12-13, `v1.6.3` + post-release `8eff91c6b9`)
+## Current state (2026-12-13, `v1.6.4`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.6.3` (`a93b07bbb0` + `1d5a8e252d` + post-release fork addition `8eff91c6b9`) |
+| Release | `v1.6.4` (`8eff91c6b9` + `bb294658ab` on top of `v1.6.3`) |
 | Verified code | `8eff91c6b9` (`fix(ui-egui): prune missing files from recent list on NotFound open failure`) |
 | Upstream `photocraft` merged | `dd5bf443c1..6f2c920b2f` (`777` commits, `469` non-merge) at merge `bdb0c0ce46` (`519` files changed, `+30,253 / -1,936`) |
 | `craft-libs` merged | upstream `112cb2c596..bb100acc47` (`693` commits, `409` non-merge, `566` files, `+32,056 / -2,535`) at `4647d76758` (`v1.2.9`, changelog on `774635b54a`) |
@@ -44,7 +44,7 @@ In Group 4 (`Toolbar`), fork `Tool::Sam3Select` sits beside upstream `Tool::Sele
 
 Note on upstream convergence (`v1.6.3`, `2971165f9d`): upstream `crates/ui-egui/src/panels/layer_transfer.rs` now aggregates pointer state across `ViewportId::ROOT` and all floating viewports via `pointer_status` / `retire_released_viewports` / `prepared_target`, so `crates/ui-egui/src/canvas/document_windows.rs` (`extra_windows`) retires its per-window `crate::layer_transfer::finish(app, ui.ctx())` call and `panel_transfer` sets `viewport: egui::ViewportId::ROOT` while keeping the `t.viewport != ctx.viewport_id()` guard for Move-tool transfers.
 
-Note on post-`v1.6.3` fork enhancement (`8eff91c6b9`): opening a listed recent file whose path no longer exists on disk (`std::io::ErrorKind::NotFound`) now calls `PhotocraftApp::prune_missing_recent` (`crates/ui-egui/src/app/files.rs:51`) from both synchronous (`crates/ui-egui/src/file_open.rs:358`) and background (`crates/ui-egui/src/jobs_ui.rs:724`) open-failure paths, removing it from `ui.recent_files`, `prefs.file_handling.recent_files`, and `thumbnail_cache` while leaving existing unreadable files listed. See [Missing recent-file auto-pruning](prune-missing-recent-files.md).
+Note on `v1.6.4` fork enhancement (`8eff91c6b9`): opening a listed recent file whose path no longer exists on disk (`std::io::ErrorKind::NotFound`) now calls `PhotocraftApp::prune_missing_recent` (`crates/ui-egui/src/app/files.rs:51`) from both synchronous (`crates/ui-egui/src/file_open.rs:358`) and background (`crates/ui-egui/src/jobs_ui.rs:724`) open-failure paths, removing it from `ui.recent_files`, `prefs.file_handling.recent_files`, and `thumbnail_cache` while leaving existing unreadable files listed. See [Missing recent-file auto-pruning](prune-missing-recent-files.md).
 
 ### Fork markers still required after a merge (7)
 
