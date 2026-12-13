@@ -3,12 +3,12 @@
 This directory holds the round documents (one set per upstream sync), the fork's feature
 specifications, and the procedures that keep the two repositories in step.
 
-## Current state (2026-12-12, `v1.6.3`)
+## Current state (2026-12-13, `v1.6.3` + post-release `8eff91c6b9`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.6.3` (`CHANGELOG.md` and `md/` docs committed on top of verified code `2971165f9d`) |
-| Verified code | `2971165f9d` (`CHANGELOG.md` and `md/` documents follow) |
+| Release | `v1.6.3` (`a93b07bbb0` + `1d5a8e252d` + post-release fork addition `8eff91c6b9`) |
+| Verified code | `8eff91c6b9` (`fix(ui-egui): prune missing files from recent list on NotFound open failure`) |
 | Upstream `photocraft` merged | `dd5bf443c1..6f2c920b2f` (`777` commits, `469` non-merge) at merge `bdb0c0ce46` (`519` files changed, `+30,253 / -1,936`) |
 | `craft-libs` merged | upstream `112cb2c596..bb100acc47` (`693` commits, `409` non-merge, `566` files, `+32,056 / -2,535`) at `4647d76758` (`v1.2.9`, changelog on `774635b54a`) |
 | `craft-libs` pins | `107` `Cargo.lock` entries / `46+2` manifest refs to `ussoewwin/craft-libs` `4647d76758fe96ed4e97ddeba1f3576cfb56a662` |
@@ -21,17 +21,17 @@ specifications, and the procedures that keep the two repositories in step.
 
 | Stage | Commit | Result |
 |---|---|---|
-| `photocraft_gates` | `2971165f9d` | exit 0, `123.79s` |
-| `photocraft_targeted_tests` | `2971165f9d` | `4,785 passed (6 slow), 12 skipped` + `275 passed`, `490.13s` |
-| `photocraft_workspace_tests` | `2971165f9d` | `22,823 passed (6 slow), 102 skipped, 0 failed`, `2,104.09s` |
-| `photocraft_panic_hunt` | `2971165f9d` | `8 passed, 0 failed, 1 filtered out`, `28.32s` |
-| `photocraft_test_corpus` | `2971165f9d` | `1 + 38 + 1,379 + 1 + 274 + 799 + 716` (`3,208` passed, `0` failed), `77.0s` |
-| `photocraft_build_release` | `2971165f9d` | 4/4 products match backup, smoke `EXITED: 0`, `2,247.31s` |
+| `photocraft_gates` | `8eff91c6b9` | exit 0, `4,063.9s` |
+| `photocraft_targeted_tests` | `8eff91c6b9` | `4,785 passed (6 slow), 12 skipped` + `275 passed`, `1,816.35s` |
+| `photocraft_workspace_tests` | `8eff91c6b9` | `22,824 passed (6 slow, 1 flaky), 102 skipped, 0 failed`, `6,975.43s` |
+| `photocraft_panic_hunt` | `8eff91c6b9` | `8 passed, 0 failed, 1 filtered out`, `118.53s` |
+| `photocraft_test_corpus` | `8eff91c6b9` | `1 + 38 + 1,379 + 1 + 274 + 799 + 716` (`3,208` passed, `0` failed), `2,410.72s` |
+| `photocraft_build_release` | `8eff91c6b9` | 4/4 products match backup, smoke `WINDOW: PhotoCraft`, `3,473.60s` |
 | `craftlibs_*` (4 suites) | `4647d76758` | `103 / 6,301 + 162 / exit 0 / 29,138` passed, `4,110.7s` |
 
-Products: `photocraft.exe` 344,673,280 B `C1E5B01E906FF524`; `photocraft.pdb` 24,301,568 B
-`C145C3345CC3870B`; `photocraft-cli.exe` 146,512,384 B `3D67F65DD0C0C686`;
-`photocraft_cli.pdb` 11,694,080 B `EAE9C8D4E3D09257`; `photocraft-cli 0.24.6 (dev build, 2971165f9)`.
+Products: `photocraft.exe` 344,673,792 B `D4ACBF9D78DD6291`; `photocraft.pdb` 24,301,568 B
+`535D84783C3275EB`; `photocraft-cli.exe` 146,512,384 B `59FD511ECB903390`;
+`photocraft_cli.pdb` 11,694,080 B `E21C58B0486A22ED`; `photocraft-cli 0.24.6 (dev build, 8eff91c6b)`.
 
 Note on upstream convergence (`v1.5.7`–`v1.5.9` / `craft-libs v1.2.3`–`v1.2.5`): `craft-libs`
 retired its temporary `os_reported` filter in `crates/ui-contract/src/runtime/windows.rs`
@@ -43,6 +43,8 @@ outer `LayerFilterBar` workaround, `apps/photocraft/tests/windows_delay_loads.rs
 In Group 4 (`Toolbar`), fork `Tool::Sam3Select` sits beside upstream `Tool::SelectionBrush` (`73` tools total), while `Tool::QuickSelection` follows upstream `#12925` (`QuickSelectionMode`, empty-selection `New` semantics, and inside-selection click/drag in `retouch_ui.rs`) and keeps only the minimal bar-linked `BrushCursor::badge` / `cursor_policy::quick_selection_badge` extension (`tools/brush_cursor.rs:340-382`, `cursor_policy.rs:75-85`) distinct from `Tool::SelectionBrush`'s `ring.marked`.
 
 Note on upstream convergence (`v1.6.3`, `2971165f9d`): upstream `crates/ui-egui/src/panels/layer_transfer.rs` now aggregates pointer state across `ViewportId::ROOT` and all floating viewports via `pointer_status` / `retire_released_viewports` / `prepared_target`, so `crates/ui-egui/src/canvas/document_windows.rs` (`extra_windows`) retires its per-window `crate::layer_transfer::finish(app, ui.ctx())` call and `panel_transfer` sets `viewport: egui::ViewportId::ROOT` while keeping the `t.viewport != ctx.viewport_id()` guard for Move-tool transfers.
+
+Note on post-`v1.6.3` fork enhancement (`8eff91c6b9`): opening a listed recent file whose path no longer exists on disk (`std::io::ErrorKind::NotFound`) now calls `PhotocraftApp::prune_missing_recent` (`crates/ui-egui/src/app/files.rs:51`) from both synchronous (`crates/ui-egui/src/file_open.rs:358`) and background (`crates/ui-egui/src/jobs_ui.rs:724`) open-failure paths, removing it from `ui.recent_files`, `prefs.file_handling.recent_files`, and `thumbnail_cache` while leaving existing unreadable files listed. See [Missing recent-file auto-pruning](prune-missing-recent-files.md).
 
 ### Fork markers still required after a merge (7)
 
@@ -86,6 +88,7 @@ Older rounds are historical records and are not rewritten.
   [lama-cleaner CUDA](lama-cleaner-cuda.md),
   [Quick Selection mode buttons](pr-11837-quick-selection-mode-buttons.md) (retired in `v1.5.9`; superseded by upstream `#12925`),
   [Move tool cross-document transfer](pr-11971-move-tool-cross-document-transfer.md),
+  [Missing recent-file auto-pruning](prune-missing-recent-files.md),
   [Windows directory flush](pr-12339-windows-directory-flush.md),
   [Japanese font typography](japanese-font-typography-specification.md) and the
   [i18n fork catalogue](i18n-fork-japanese-catalog.md).

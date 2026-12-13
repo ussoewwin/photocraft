@@ -44,6 +44,7 @@ merge these tests are the definition of "not broken".
 | Move tool cross-document transfer & `clear_move_blocked()` beside `#19855` | `crates/ui-egui/src/panels/layer_transfer.rs` (`move_drag` `L131`, `arm_move_transfer` `L174`, `begin_from_panel` `L426`), `crates/ui-egui/src/tools/move_box.rs:48`, `crates/ui-egui/src/app.rs:294`, `crates/ui-egui/src/canvas/tools/move_tool.rs:635` | `layer_transfer` tests, `move_tool` lock/drag tests |
 | Windows directory-flush fix (dir sync: 1 / 50 / 120 are non-fatal) | `crates/format/src/atomic.rs:387,417,418` | `photocraft-format` `atomic` tests |
 | Single-instance mutex & blocked launch status | `apps/photocraft/src/main.rs`, `apps/photocraft/src/launch_args.rs` | `apps/photocraft` tests (`single_instance`) |
+| Missing recent-file auto-pruning (`prune_missing_recent`) | `crates/ui-egui/src/app/files.rs:51`, `crates/ui-egui/src/file_open.rs:358`, `crates/ui-egui/src/jobs_ui.rs:724` | `opening_a_missing_recent_file_removes_it_from_recent_list`, `recent_grid_and_list_read_failures_keep_the_reason_without_repeating_the_path` |
 | Dynamic `winprint` PDF loading test alignment | `apps/photocraft/tests/windows_delay_loads.rs` (`winprint 148d4a68` via `craft-libs` `32fb22de8c`; retires static `/DELAYLOAD:windows.data.pdf.dll` assertion while keeping `!imports` check and `/DELAYLOAD:prntvpt.dll`) | `photocraft::windows_delay_loads` |
 | Layers panel crop commit & filter alignment (`deselect_hidden`) | `crates/ui-egui/src/panels/layers.rs` (`#17660` outer `LayerFilterBar` retired in `v1.5.8` `7a7d530e08` in favor of upstream `#21144` `filter_enabled(false)`; `deselect_hidden` retained) | `crop_layers_panel_commit_tests` |
 | HEIF/HEIC support | upstream-owned since the `craft-heif` (craft-libs) swap; the fork carries no private copy | `crates/codecs` HEIF tests |
@@ -55,7 +56,7 @@ sacrificed, and the port is proven by the tests in this table.
 Automated MCP sync scripts must strictly respect all entries in this table:
 1. `crates/zip/` must NEVER be included in `upstream_only_prefixes` or resolved via `--theirs`.
 2. Associated constants such as `const KEYS: KeyUse = KeyUse::of(Input::Pointer).with_space_activation();` on `FlyoutButton` and `Button` must NEVER be stripped during refactoring.
-3. Automated sync must verify conflict hunks against known markers (`with_space_activation`, `space_activates`, `Layr`, `Mt16`, `scan_offsets`, `is_cjk_song`, `!self.printers.is_empty()`, `drop_dangling_relations`) and preserve fork modifications (`ours`).
+3. Automated sync must verify conflict hunks against known markers (`with_space_activation`, `space_activates`, `Layr`, `Mt16`, `scan_offsets`, `is_cjk_song`, `!self.printers.is_empty()`, `drop_dangling_relations`, `prune_missing_recent`) and preserve fork modifications (`ours`).
 
 Note on scope: some fork work still lives only on an open pull-request branch (for example the
 `pickAt` `includeLocked` probe support is **not** in `main` — `git grep includeLocked -- crates`
