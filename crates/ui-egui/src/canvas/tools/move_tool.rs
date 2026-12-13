@@ -394,6 +394,7 @@ fn press_at(app: &mut PhotocraftApp, p: [f64; 2], mods: Mods, style: ConstrainSt
     // A locked layer: no drag, and the message once the pointer moves, or on release for the drag of one locked layer,
     // which still snaps and reads its offset where Smart Guides would show it (#19855).
     if crate::move_lock::blocked(app, standing_in) {
+        record_refused_press(app, p);
         // Offer conversion only on the lock-refusal route, after Auto-Select could have started a marquee.
         if !standing_in
             && mods == Mods::NONE
@@ -772,7 +773,7 @@ impl CanvasTool for MoveRun<'_> {
             Kind::LockedDrag => {}
             Kind::Background(target) => {
                 follow(&mut run, app, pointer, cx, false, pre_pick_snap);
-                if run.moved && crate::move_lock::background_target(app) == Some(target) {
+                if run.moved && !crate::panels::layer_transfer::armed(app) && crate::move_lock::background_target(app) == Some(target) {
                     crate::dialogs::move_background_prompt::open(app, target);
                 }
             }

@@ -545,14 +545,14 @@ fn a_move_tool_background_layer_drag_in_arranged_view_transfers_directly_to_neig
 #[test]
 /// A blocked Move drag inside one document shows the lock message even with two documents open.
 fn same_document_blocked_move_with_multiple_documents_shows_lock_message() {
-    let (mut h, paint) = harness();
-    h.state_mut().session.execute("layer.delete", json!({"layer": paint.0})).unwrap();
+    let (mut h, _paint) = harness();
+    h.state_mut().session.execute("layer.lockLayers", json!({"position": true})).unwrap();
     assert_eq!(h.state().session.documents().len(), 2, "two documents open");
     h.state_mut().ui.tool = Tool::Move;
     h.state_mut().ui.tool_options.move_auto_select = false;
 
     use crate::canvas::{ToolEvent, tool_event};
-    // Click on Background: no message
+    // Click on locked layer: no message
     tool_event(h.state_mut(), ToolEvent::Down { x: 20.0, y: 20.0, pressure: 1.0 }, Modifiers::NONE);
     tool_event(h.state_mut(), ToolEvent::Up { x: 20.0, y: 20.0 }, Modifiers::NONE);
     assert!(alerts(h.state()).is_empty() && !h.state().move_blocked);
