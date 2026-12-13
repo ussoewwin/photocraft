@@ -814,6 +814,7 @@ fn the_glow_page_rows_group_noise_under_opacity() {
             .expect("the spec for the kind")
             .fields
             .iter()
+            .filter(|f| !matches!(f.kind, FieldKind::Heading))
             .map(|f| f.key.to_string())
             .collect::<Vec<_>>()
     };
