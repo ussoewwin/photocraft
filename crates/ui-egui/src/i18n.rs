@@ -68,17 +68,22 @@ pub(crate) fn framework_i18n() -> &'static std::sync::Arc<craft::i18n::I18n> {
     &FRAMEWORK
 }
 
-/// The framework's catalogs: the embedded ones, with `JAPANESE_FONT_SAMPLE` added while no
-/// catalog translates the font picker's sample.
+/// The framework's catalogs: the embedded ones, with `settingsPage.integrations` aliased and
+/// `JAPANESE_FONT_SAMPLE` added while no catalog translates the font picker's sample.
 fn framework_catalogs() -> craft::i18n::I18n {
     let offered: Vec<&str> = LANGUAGES.iter().map(|l| l.code).collect();
-    let (i18n, _) = craft::i18n::I18n::new(CRAFT_I18N, &offered);
-    let translated = i18n.from_code("ja").is_some_and(|ja| i18n.get(ja, "@id", FONT_PICKER_SAMPLE).is_some());
-    if translated {
-        return i18n;
-    }
+    let (probe, _) = craft::i18n::I18n::new(CRAFT_I18N, &offered);
+    let ja_has_sample = probe.from_code("ja").is_some_and(|ja| probe.get(ja, "@id", FONT_PICKER_SAMPLE).is_some());
     let catalogs = CRAFT_I18N.iter().map(|&(code, shared, app)| {
-        let app = if code.eq_ignore_ascii_case("ja") { format!("{}\n{}", app.trim_end_matches(['\n', '\r']), JAPANESE_FONT_SAMPLE) } else { app.to_owned() };
+        // SettingsDocument looks up settingsPage.<id>. Reuse the existing menu translation under that key.
+        let lang = Lang::from_code(code).unwrap_or(Lang::EN);
+        let title = tr_id(lang, "edit.preferences.integrations", "AI Integrations…").trim_end_matches('…');
+        let alias = format!("@id\tsettingsPage.integrations\t{}", craft::i18n::catalog::escape(title));
+        let lines = app.trim_start_matches('\u{feff}').lines().filter(|line| !line.starts_with("@id\tsettingsPage.integrations\t"));
+        let mut app = std::iter::once(alias.as_str()).chain(lines).collect::<Vec<_>>().join("\n");
+        if !ja_has_sample && code.eq_ignore_ascii_case("ja") {
+            app = format!("{}\n{}", app.trim_end_matches(['\n', '\r']), JAPANESE_FONT_SAMPLE);
+        }
         (code.to_owned(), shared.to_owned(), app)
     });
     craft::i18n::I18n::from_owned(catalogs, &offered).0
@@ -366,6 +371,10 @@ fn candidates(tag: &str) -> Vec<String> {
         // The only Norwegian catalog is Bokmål; the macrolanguage code and Nynorsk use it rather
         // than English.
         out.insert(out.len() - 1, "nb".to_string());
+    }
+    if primary == "iw" && !out.iter().any(|c| c == "he") {
+        // Legacy ISO 639-1 code for Hebrew maps to `he`.
+        out.push("he".to_string());
     }
     out
 }
