@@ -3,34 +3,34 @@
 This directory holds the round documents (one set per upstream sync), the fork's feature
 specifications, and the procedures that keep the two repositories in step.
 
-## Current state (2026-12-13, `v1.6.5`)
+## Current state (2026-12-14, `v1.6.6`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.6.5` (`92f5bdc2b4` + `CHANGELOG.md` / `md/` commit on top of `v1.6.4`) |
-| Verified code | `92f5bdc2b4` (`be41496bbd` + `92f5bdc2b4` on top of merge `cf7cec2280`) |
-| Upstream `photocraft` merged | `6f2c920b2f..f58d30c047` (`371` commits) at merge `cf7cec2280` (`267` files changed, `+17,132 / -1,153`) |
-| `craft-libs` merged | upstream `bb100acc47..048ccbe35b` (`457` commits, `515` files, `+20,869 / -2,235`) at `3cbe523bb3` (`v1.3.0`, changelog on `2f01e656d1`) |
-| `craft-libs` pins | `Cargo.lock` + `46+2` manifest refs to `ussoewwin/craft-libs` `3cbe523bb3dcc7461b4e6f5104c64636d7d0c568` |
+| Release | `v1.6.6` (`ae2164caac` + `CHANGELOG.md` / `md/` commit on top of `v1.6.5`) |
+| Verified code | `ae2164caac` (`2990c89014`, `f5ad671557`, `ae2164caac` on top of merge `d8b42a086e`) |
+| Upstream `photocraft` merged | `d5623f1339..69625b6dc5` (`1,737` commits, `1,095` non-merge) at merge `d8b42a086e` (`712` files changed, `+49,047 / -3,439`) |
+| `craft-libs` merged | upstream `048ccbe35b..afab6167eb` (`389` commits, `288` files, `+19,663 / -1,467`) at `7f0b3306fb` (`v1.3.1`, changelog on `d31ec1c2b6`) |
+| `craft-libs` pins | `Cargo.lock` (`109` entries) + `47+2` manifest refs to `ussoewwin/craft-libs` `7f0b3306fb3cc14b74819aeee89247a341d8b837` |
 | `egui` | `dab3e05b3ee4636814834c5d846e12ebcf133dc6` (`= craft::egui_fork::REV`, 14 patches) |
 | `winit` | `60d49bec0ab21a0f085dd0f89587771d42fdeda4` |
-| Behind upstream at merge | 0 in both repositories (`craft-libs` `048ccbe35b`, `photocraft` `f58d30c047`) |
+| Behind upstream at merge | 0 in both repositories (`craft-libs` `afab6167eb`, `photocraft` `69625b6dc5`) |
 
 ### Verified suites (all exit 0)
 
 | Stage | Commit | Result |
 |---|---|---|
-| `photocraft_gates` | `92f5bdc2b4` | exit 0, `285.39s` |
-| `photocraft_targeted_tests` | `92f5bdc2b4` | `4,887 passed (6 slow), 12 skipped` + `317 passed`, `498.56s` |
-| `photocraft_workspace_tests` | `92f5bdc2b4` | `23,196 passed (6 slow, 1 flaky), 99 skipped, 0 failed`, `2,062.15s` |
-| `photocraft_panic_hunt` | `92f5bdc2b4` | `8 passed, 0 failed, 1 filtered out`, `65.29s` |
-| `photocraft_test_corpus` | `92f5bdc2b4` | `1 + 38 + 1,379 + 1 + 283 + 799 + 716` (`3,217` passed, `0` failed), `1,494.35s` |
-| `photocraft_build_release` | `92f5bdc2b4` | 4/4 products match backup, smoke `EXITED: 0`, `2,118.68s` |
-| `craftlibs_*` (4 suites) | `3cbe523bb3` | `103 / 6,459 + 162 / exit 0 / 29,506` passed, `4,284.35s` |
+| `photocraft_gates` | `ae2164caac` | exit 0, `1000.31s` |
+| `photocraft_targeted_tests` | `ae2164caac` | `5,169 passed, 12 skipped` + `341 passed, 9,202 skipped`, `971.54s` |
+| `photocraft_workspace_tests` | `ae2164caac` | `24,416 passed (6 slow, 2 flaky), 99 skipped, 0 failed`, `3,971.99s` |
+| `photocraft_panic_hunt` | `ae2164caac` | `8 passed, 0 failed, 2 filtered out`, `70.85s` |
+| `photocraft_test_corpus` | `ae2164caac` | `1 + 38 + 1,451 + 2 + 294 + 802 + 717` (`3,305` passed, `0` failed), `1,748.29s` |
+| `photocraft_build_release` | `ae2164caac` | 4/4 products match backup, smoke `EXITED: 0`, `2,362.72s` |
+| `craftlibs_*` (4 suites) | `7f0b3306fb` | `103 / 6,634 + 162 / exit 0 / 29,833` passed, `3,763.52s` |
 
-Products: `photocraft.exe` 349,821,952 B `F2D724741D9A86C8`; `photocraft.pdb` 24,424,448 B
-`36FC3F0A7821D862`; `photocraft-cli.exe` 148,545,536 B `08A14B63779FC6AA`;
-`photocraft_cli.pdb` 11,726,848 B `C246996D90639554`; `photocraft-cli 0.24.6 (dev build, 92f5bdc2b)`.
+Products: `photocraft.exe` 354,392,064 B `18DA697ED189DDA0`; `photocraft.pdb` 24,743,936 B
+`04FBDCA58DB4D293`; `photocraft-cli.exe` 150,609,920 B `29C85DADAC5E5625`;
+`photocraft_cli.pdb` 11,874,304 B `4EC6D2A6FDAF5A70`; `photocraft-cli 0.24.6 (dev build, ae2164caa)`.
 
 Note on upstream convergence (`v1.5.7`–`v1.5.9` / `craft-libs v1.2.3`–`v1.2.5`): `craft-libs`
 retired its temporary `os_reported` filter in `crates/ui-contract/src/runtime/windows.rs`
@@ -65,6 +65,8 @@ fork contributes nothing there and nothing has to be released.
 Newest first. Each set is `-00-index`, `-01-craft-libs`, `-02-photocraft`,
 `-03-upstream-inventory`, `-04-upstream-code`.
 
+- 2026-12-14: `2026-12-14-merge-code-00-index.md` (`v1.6.6` / `craft-libs` `v1.3.1`)
+- 2026-12-13: `2026-12-13-merge-code-00-index.md` (`v1.6.5` / `craft-libs` `v1.3.0`)
 - 2026-12-12: `2026-12-12-merge-code-00-index.md` (`v1.6.3` / `craft-libs` `v1.2.9`)
 - 2026-12-11: `2026-12-11-merge-code-00-index.md` (`v1.6.2` / `craft-libs` `v1.2.8`)
 - 2026-12-09: `2026-12-09-v159-merge-code-00-index.md` (`v1.5.9`)
