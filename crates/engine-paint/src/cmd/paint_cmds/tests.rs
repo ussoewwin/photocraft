@@ -456,3 +456,50 @@ fn bucket_after_clearing_a_hard_selection_leaves_no_ring() {
         }
     }
 }
+
+#[test]
+fn bucket_close_gaps_fills_gapped_line_art_on_active_layer_and_all_layers() {
+    for sample_all in [false, true] {
+        let mut s = crate::session();
+        s.execute("file.new", json!({"width": 40, "height": 40, "background": "white"})).unwrap();
+        let draw_box = |surf: &mut photocraft_raster::Surface| {
+            let black = [0.0, 0.0, 0.0, 1.0];
+            surf.fill_rect(Rect::new(10, 10, 31, 11), &black);
+            surf.fill_rect(Rect::new(10, 10, 11, 31), &black);
+            surf.fill_rect(Rect::new(30, 10, 31, 31), &black);
+            // Bottom wall with a 4 px gap at x = 18..22.
+            surf.fill_rect(Rect::new(10, 30, 18, 31), &black);
+            surf.fill_rect(Rect::new(22, 30, 31, 31), &black);
+        };
+        if sample_all {
+            let bg = s.active().unwrap().active_layer.unwrap();
+            s.edit("box on bg", |doc, _| {
+                draw_box(doc.layer_mut(bg).unwrap().surface_mut().unwrap());
+                Ok(())
+            })
+            .unwrap();
+            s.execute("layer.new.layer", json!({"name": "Flat"})).unwrap();
+        } else {
+            s.edit("box on active", |doc, active| {
+                draw_box(doc.layer_mut(active.unwrap()).unwrap().surface_mut().unwrap());
+                Ok(())
+            })
+            .unwrap();
+        }
+        s.execute(
+            "paint.bucket",
+            json!({"x": 20, "y": 20, "color": "#ff0000", "tolerance": 0, "closeGaps": 4, "antiAlias": false, "sampleAllLayers": sample_all}),
+        )
+        .unwrap();
+        assert_eq!(px(&s, 20, 20), vec![1.0, 0.0, 0.0, 1.0], "sample_all={sample_all}: interior filled");
+        assert_eq!(px(&s, 11, 11), vec![1.0, 0.0, 0.0, 1.0], "sample_all={sample_all}: corner filled");
+        let outside = if sample_all { vec![0.0; 4] } else { vec![1.0; 4] };
+        assert_eq!(px(&s, 2, 2), outside, "sample_all={sample_all}: outside untouched");
+        for bad in [json!(-1), json!(33), json!(1.5), json!("4")] {
+            assert!(
+                s.execute("paint.bucket", json!({"x": 20, "y": 20, "closeGaps": bad, "sampleAllLayers": sample_all})).is_err(),
+                "sample_all={sample_all}: {bad}"
+            );
+        }
+    }
+}

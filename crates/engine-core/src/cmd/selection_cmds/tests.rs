@@ -929,3 +929,35 @@ fn small_feathered_tools_work_on_large_sparse_documents_at_every_depth() {
         assert!(coverage(&s, 3025, 2025) > 0.95);
     }
 }
+
+#[test]
+fn magic_wand_close_gaps_bridges_open_line_art_and_validates_bounds() {
+    let mut s = crate::session();
+    s.execute("file.new", json!({"width": 40, "height": 40, "background": "white"})).unwrap();
+    s.edit("gapped box", |doc, active| {
+        let surf = doc.layer_mut(active.unwrap()).unwrap().surface_mut().unwrap();
+        let black = [0.0, 0.0, 0.0, 1.0];
+        surf.fill_rect(Rect::new(10, 10, 31, 11), &black);
+        surf.fill_rect(Rect::new(10, 10, 11, 31), &black);
+        surf.fill_rect(Rect::new(30, 10, 31, 31), &black);
+        // Bottom wall with a 4 px gap at x = 18..22.
+        surf.fill_rect(Rect::new(10, 30, 18, 31), &black);
+        surf.fill_rect(Rect::new(22, 30, 31, 31), &black);
+        Ok(())
+    })
+    .unwrap();
+
+    s.execute("select.magicWand", json!({"x": 20, "y": 20, "tolerance": 0, "antiAlias": false})).unwrap();
+    assert!(coverage(&s, 2, 2) > 0.5, "default wand leaks through 4 px gap");
+
+    s.execute("select.magicWand", json!({"x": 20, "y": 20, "tolerance": 0, "closeGaps": 4, "antiAlias": false})).unwrap();
+    assert!(coverage(&s, 12, 12) > 0.99);
+    assert!(coverage(&s, 29, 29) > 0.99);
+    assert_eq!(coverage(&s, 2, 2), 0.0, "closeGaps=4 seals the 4 px gap");
+
+    let before = s.active().unwrap().doc.selection.clone();
+    for bad in [json!(-1), json!(33), json!(2.5), json!("4")] {
+        assert!(s.execute("select.magicWand", json!({"x": 20, "y": 20, "closeGaps": bad})).is_err(), "{bad}");
+    }
+    assert_eq!(s.active().unwrap().doc.selection, before);
+}

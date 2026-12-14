@@ -597,7 +597,7 @@ pub fn wand_region_by(
     within: Option<&[f32]>,
     distance: ColorDistance,
 ) -> Option<Region> {
-    region_by_rule(img, area, seed, None, tolerance, contiguous, anti_alias, within, distance, MatchRule::Wand)
+    region_by_rule(img, area, seed, None, tolerance, contiguous, anti_alias, within, distance, MatchRule::Wand, 0)
 }
 
 /// [`wand_region_within`] comparing every pixel against `reference` instead of the clicked pixel's
@@ -615,7 +615,7 @@ pub fn wand_region_with_reference(
     anti_alias: bool,
     within: Option<&[f32]>,
 ) -> Option<Region> {
-    region_by_rule(img, area, seed, Some(reference), tolerance, contiguous, anti_alias, within, ColorDistance::LargestChannel, MatchRule::Wand)
+    region_by_rule(img, area, seed, Some(reference), tolerance, contiguous, anti_alias, within, ColorDistance::LargestChannel, MatchRule::Wand, 0)
 }
 
 /// The Paint Bucket's match rule for callers outside this crate, over the 8-bit RGBA sample of a
@@ -633,7 +633,31 @@ pub fn bucket_region_rgba8(
     contiguous: bool,
     anti_alias: bool,
 ) -> Option<Region> {
-    wand_region_bucket(img, area, seed, tolerance, contiguous, anti_alias, stored.map_or(BucketAlpha::Visible, BucketAlpha::Stepped16))
+    bucket_region_rgba8_with_gap_closing(img, stored, area, seed, tolerance, contiguous, anti_alias, 0)
+}
+
+/// [`bucket_region_rgba8`] with optional morphological gap closing (`close_gaps` in pixels, 0 = off).
+#[allow(clippy::too_many_arguments)]
+pub fn bucket_region_rgba8_with_gap_closing(
+    img: &[[u8; 4]],
+    stored: Option<&Surface>,
+    area: Rect,
+    seed: (i32, i32),
+    tolerance: f32,
+    contiguous: bool,
+    anti_alias: bool,
+    close_gaps: u32,
+) -> Option<Region> {
+    wand_region_bucket_with_gap_closing(
+        img,
+        area,
+        seed,
+        tolerance,
+        contiguous,
+        anti_alias,
+        close_gaps,
+        stored.map_or(BucketAlpha::Visible, BucketAlpha::Stepped16),
+    )
 }
 
 /// Which Paint Bucket inputs use the measured visible-alpha class (#17733).
@@ -677,6 +701,7 @@ enum MatchRule<'a> {
 /// Two opaque colours are measured by channel and by halved channel pair (#17739,
 /// [`ColorDistance::HalvedPairs`]) in the same RGB/8 and RGB/16 samples, locked or not; the other
 /// modes and depths keep the largest channel difference.
+#[cfg(test)]
 pub(crate) fn wand_region_bucket(
     img: &[[u8; 4]],
     area: Rect,
@@ -686,11 +711,25 @@ pub(crate) fn wand_region_bucket(
     anti_alias: bool,
     alpha: BucketAlpha<'_>,
 ) -> Option<Region> {
+    wand_region_bucket_with_gap_closing(img, area, seed, tolerance, contiguous, anti_alias, 0, alpha)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn wand_region_bucket_with_gap_closing(
+    img: &[[u8; 4]],
+    area: Rect,
+    seed: (i32, i32),
+    tolerance: f32,
+    contiguous: bool,
+    anti_alias: bool,
+    close_gaps: u32,
+    alpha: BucketAlpha<'_>,
+) -> Option<Region> {
     let distance = match alpha {
         BucketAlpha::Visible | BucketAlpha::Stepped16(_) | BucketAlpha::Locked => ColorDistance::HalvedPairs,
         BucketAlpha::Band => ColorDistance::LargestChannel,
     };
-    region_by_rule(img, area, seed, None, tolerance, contiguous, anti_alias, None, distance, MatchRule::Bucket(alpha))
+    region_by_rule(img, area, seed, None, tolerance, contiguous, anti_alias, None, distance, MatchRule::Bucket(alpha), close_gaps)
 }
 
 /// [`wand_region_by`] over unclamped integer RGB levels and 8-bit alpha, as read by
@@ -706,7 +745,244 @@ pub fn wand_region_levels_by(
     within: Option<&[f32]>,
     distance: ColorDistance,
 ) -> Option<Region> {
-    region_levels_by_rule(img.len(), |i| img[i], area, seed, None, tolerance, contiguous, anti_alias, within, distance, MatchRule::Wand)
+    region_levels_by_rule(img.len(), |i| img[i], area, seed, None, tolerance, contiguous, anti_alias, within, distance, MatchRule::Wand, 0)
+}
+
+struct FloodMarks {
+    marks: Vec<u8>,
+    bx0: usize,
+    by0: usize,
+    bx1: usize,
+    by1: usize,
+}
+
+impl FloodMarks {
+    fn new(len: usize) -> Self {
+        Self { marks: vec![0u8; len], bx0: usize::MAX, by0: usize::MAX, bx1: 0, by1: 0 }
+    }
+
+    fn record(&mut self, x: usize, y: usize, w: usize) {
+        self.marks[y * w + x] = 255;
+        self.bx0 = self.bx0.min(x);
+        self.bx1 = self.bx1.max(x);
+        self.by0 = self.by0.min(y);
+        self.by1 = self.by1.max(y);
+    }
+}
+
+/// Diagonal moves require both orthogonal neighbours to be passable so a 1 px diagonal
+/// line-art staircase cannot be crossed.
+fn safe_step_ok(passable: &[u8], w: usize, x: usize, y: usize, nx: usize, ny: usize) -> bool {
+    if passable[ny * w + nx] == 0 {
+        return false;
+    }
+    nx == x || ny == y || (passable[y * w + nx] != 0 && passable[ny * w + x] != 0)
+}
+
+fn for_each_safe_neighbor(passable: &[u8], w: usize, h: usize, x: usize, y: usize, mut f: impl FnMut(usize, usize, usize)) {
+    for dy in -1isize..=1 {
+        let Ok(ny) = usize::try_from(y as isize + dy) else { continue };
+        if ny >= h {
+            continue;
+        }
+        for dx in -1isize..=1 {
+            if dx == 0 && dy == 0 {
+                continue;
+            }
+            let Ok(nx) = usize::try_from(x as isize + dx) else { continue };
+            if nx < w && safe_step_ok(passable, w, x, y, nx, ny) {
+                f(nx, ny, ny * w + nx);
+            }
+        }
+    }
+}
+
+/// Separable O(w * h) Chebyshev dilation of barriers (`passable == 0`) by radius `r`.
+fn dilate_barriers_chebyshev(passable: &[u8], w: usize, h: usize, r: usize) -> Vec<u8> {
+    let len = w * h;
+    let mut horiz = vec![0u8; len];
+    let init_w = (r + 1).min(w);
+    for y in 0..h {
+        let row_p = &passable[y * w..(y + 1) * w];
+        let row_h = &mut horiz[y * w..(y + 1) * w];
+        let mut count = row_p[..init_w].iter().filter(|&&pv| pv == 0).count();
+        for (x, out) in row_h.iter_mut().enumerate() {
+            if x > r && row_p[x - r - 1] == 0 {
+                count -= 1;
+            }
+            if x > 0 && x + r < w && row_p[x + r] == 0 {
+                count += 1;
+            }
+            *out = u8::from(count > 0);
+        }
+    }
+    let mut closed = vec![0u8; len];
+    let mut col_counts = vec![0usize; w];
+    let init_h = (r + 1).min(h);
+    for yy in 0..init_h {
+        for (c, &hv) in col_counts.iter_mut().zip(&horiz[yy * w..(yy + 1) * w]) {
+            *c += usize::from(hv);
+        }
+    }
+    for y in 0..h {
+        if y > r {
+            for (c, &hv) in col_counts.iter_mut().zip(&horiz[(y - r - 1) * w..(y - r) * w]) {
+                *c -= usize::from(hv);
+            }
+        }
+        if y > 0 && y + r < h {
+            for (c, &hv) in col_counts.iter_mut().zip(&horiz[(y + r) * w..(y + r + 1) * w]) {
+                *c += usize::from(hv);
+            }
+        }
+        for (out, &c) in closed[y * w..(y + 1) * w].iter_mut().zip(&col_counts) {
+            *out = u8::from(c > 0);
+        }
+    }
+    closed
+}
+
+/// Starts at `seed` if open, else walks up to `r` safe-8 steps inside `passable` to reach the
+/// open interior (`closed_barrier == 0`). For an isolated tiny pocket smaller than `2r`, returns
+/// that pocket directly as `Err(FloodMarks)`.
+fn seed_open_interior(
+    passable: &[u8],
+    closed_barrier: &[u8],
+    w: usize,
+    h: usize,
+    seed: (usize, usize),
+    r: usize,
+) -> std::result::Result<Vec<(usize, usize)>, FloodMarks> {
+    if closed_barrier[seed.1 * w + seed.0] == 0 {
+        return Ok(vec![seed]);
+    }
+    let mut local_visited = vec![0u8; w * h];
+    local_visited[seed.1 * w + seed.0] = 1;
+    let mut local_pixels = vec![seed];
+    let mut frontier = vec![seed];
+    let mut open_seeds = Vec::new();
+    for _ in 0..r {
+        if frontier.is_empty() {
+            break;
+        }
+        let mut next = Vec::new();
+        for (x, y) in frontier {
+            for_each_safe_neighbor(passable, w, h, x, y, |nx, ny, ni| {
+                if local_visited[ni] != 0 {
+                    return;
+                }
+                local_visited[ni] = 1;
+                local_pixels.push((nx, ny));
+                if closed_barrier[ni] == 0 {
+                    open_seeds.push((nx, ny));
+                } else {
+                    next.push((nx, ny));
+                }
+            });
+        }
+        frontier = next;
+    }
+    if !open_seeds.is_empty() {
+        return Ok(open_seeds);
+    }
+    let mut pocket = FloodMarks::new(w * h);
+    for (x, y) in local_pixels {
+        pocket.record(x, y, w);
+    }
+    Err(pocket)
+}
+
+fn span_flood_closed(closed_barrier: &[u8], w: usize, h: usize, mut stack: Vec<(usize, usize)>) -> Option<FloodMarks> {
+    let mut flood = FloodMarks::new(w * h);
+    while let Some((x, y)) = stack.pop() {
+        let row = y * w;
+        if flood.marks[row + x] != 0 || closed_barrier[row + x] != 0 {
+            continue;
+        }
+        let (mut l, mut r_span) = (x, x);
+        while l > 0 && flood.marks[row + l - 1] == 0 && closed_barrier[row + l - 1] == 0 {
+            l -= 1;
+        }
+        while r_span + 1 < w && flood.marks[row + r_span + 1] == 0 && closed_barrier[row + r_span + 1] == 0 {
+            r_span += 1;
+        }
+        flood.marks[row + l..=row + r_span].fill(255);
+        flood.bx0 = flood.bx0.min(l);
+        flood.bx1 = flood.bx1.max(r_span);
+        flood.by0 = flood.by0.min(y);
+        flood.by1 = flood.by1.max(y);
+        for ny in [y.wrapping_sub(1), y + 1] {
+            if ny >= h {
+                continue;
+            }
+            let nrow = ny * w;
+            let mut in_run = false;
+            for nx in l..=r_span {
+                let ok = flood.marks[nrow + nx] == 0 && closed_barrier[nrow + nx] == 0;
+                if ok && !in_run {
+                    stack.push((nx, ny));
+                }
+                in_run = ok;
+            }
+        }
+    }
+    (flood.bx0 != usize::MAX).then_some(flood)
+}
+
+fn reexpand_into_passable(passable: &[u8], w: usize, h: usize, r: usize, flood: &mut FloodMarks) {
+    let mut frontier = Vec::new();
+    for y in flood.by0..=flood.by1 {
+        for x in flood.bx0..=flood.bx1 {
+            if flood.marks[y * w + x] == 0 {
+                continue;
+            }
+            let mut has_edge = false;
+            for_each_safe_neighbor(passable, w, h, x, y, |_, _, ni| {
+                if flood.marks[ni] == 0 {
+                    has_edge = true;
+                }
+            });
+            if has_edge {
+                frontier.push((x, y));
+            }
+        }
+    }
+    for _ in 0..r {
+        if frontier.is_empty() {
+            break;
+        }
+        let mut next = Vec::new();
+        for (x, y) in frontier {
+            for_each_safe_neighbor(passable, w, h, x, y, |nx, ny, ni| {
+                if flood.marks[ni] == 0 {
+                    flood.record(nx, ny, w);
+                    next.push((nx, ny));
+                }
+            });
+        }
+        frontier = next;
+    }
+}
+
+/// Contiguous flood fill with morphological gap closing on a binary `passable` mask (`!= 0` =
+/// passable, `0` = barrier). Dilates barriers by `r = close_gaps.div_ceil(2)`, floods the open
+/// interior from `seed` (or nearest open pixel within `r` safe-8 steps), then re-expands up to
+/// `r` safe-8 geodesic steps inside `passable` so fills stay flush against walls and 90° corners.
+fn flood_fill_with_gap_closing(passable: &[u8], w: usize, h: usize, seed: (usize, usize), close_gaps: u32) -> Option<FloodMarks> {
+    let len = w.checked_mul(h)?;
+    if len == 0 || passable.len() < len || seed.0 >= w || seed.1 >= h || passable[seed.1 * w + seed.0] == 0 {
+        return None;
+    }
+    let r = (close_gaps.div_ceil(2) as usize).max(1);
+    let closed_barrier = dilate_barriers_chebyshev(passable, w, h, r);
+    let stack = match seed_open_interior(passable, &closed_barrier, w, h, seed, r) {
+        Ok(stack) => stack,
+        Err(pocket) => return Some(pocket),
+    };
+    let mut flood = span_flood_closed(&closed_barrier, w, h, stack)?;
+    drop(closed_barrier);
+    reexpand_into_passable(passable, w, h, r, &mut flood);
+    Some(flood)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -721,6 +997,7 @@ fn region_by_rule(
     within: Option<&[f32]>,
     distance: ColorDistance,
     rule: MatchRule<'_>,
+    close_gaps: u32,
 ) -> Option<Region> {
     region_levels_by_rule(
         img.len(),
@@ -734,6 +1011,7 @@ fn region_by_rule(
         within,
         distance,
         rule,
+        close_gaps,
     )
 }
 
@@ -750,6 +1028,7 @@ fn region_levels_by_rule(
     within: Option<&[f32]>,
     distance: ColorDistance,
     rule: MatchRule<'_>,
+    close_gaps: u32,
 ) -> Option<Region> {
     if !area.contains(seed.0, seed.1) {
         return None;
@@ -804,9 +1083,19 @@ fn region_levels_by_rule(
     if !similar((seed.1 - area.y0) as usize * w + (seed.0 - area.x0) as usize) {
         return None;
     }
-    let mut marks = vec![0u8; w * h];
-    let (mut bx0, mut by0, mut bx1, mut by1) = (usize::MAX, usize::MAX, 0usize, 0usize);
-    if contiguous {
+    let (marks, (bx0, by0, bx1, by1)) = if contiguous && close_gaps > 0 {
+        let mut passable = vec![0u8; w * h];
+        for (i, slot) in passable.iter_mut().enumerate() {
+            if similar(i) && inside(i) {
+                *slot = 1;
+            }
+        }
+        let seed_xy = ((seed.0 - area.x0) as usize, (seed.1 - area.y0) as usize);
+        let flood = flood_fill_with_gap_closing(&passable, w, h, seed_xy, close_gaps)?;
+        (flood.marks, (flood.bx0, flood.by0, flood.bx1, flood.by1))
+    } else if contiguous {
+        let mut marks = vec![0u8; w * h];
+        let (mut bx0, mut by0, mut bx1, mut by1) = (usize::MAX, usize::MAX, 0usize, 0usize);
         // Span fill: fill a run, then scan the rows above and below it for new seeds.
         let mut stack = vec![((seed.0 - area.x0) as usize, (seed.1 - area.y0) as usize)];
         while let Some((x, y)) = stack.pop() {
@@ -838,7 +1127,10 @@ fn region_levels_by_rule(
                 }
             }
         }
+        (marks, (bx0, by0, bx1, by1))
     } else {
+        let mut marks = vec![0u8; w * h];
+        let (mut bx0, mut by0, mut bx1, mut by1) = (usize::MAX, usize::MAX, 0usize, 0usize);
         let scan = |y: usize, row: &mut [u8]| -> Option<(usize, usize)> {
             let mut span: Option<(usize, usize)> = None;
             for (x, m) in row.iter_mut().enumerate() {
@@ -861,7 +1153,8 @@ fn region_levels_by_rule(
                 (bx0, bx1, by0, by1) = (bx0.min(*a), bx1.max(*b), by0.min(y), by1.max(y));
             }
         }
-    }
+        (marks, (bx0, by0, bx1, by1))
+    };
     if bx0 == usize::MAX {
         return None;
     }
@@ -879,8 +1172,10 @@ fn region_levels_by_rule(
             let v = at(x, y);
             *o = v;
             // Same rule as `magic_wand`: the region stays fully selected; a pixel just outside
-            // it gets a fringe by how far its colour is past the tolerance.
-            if anti_alias && v == 0 && touches_region(x, y, w, h, |nx, ny| at(nx, ny) != 0) {
+            // it gets a fringe by how far its colour is past the tolerance. With gap closing on,
+            // skip pixels stopped inside a bridged gap (`similar == true`) so anti-aliasing only
+            // softens true stroke boundaries.
+            if anti_alias && v == 0 && touches_region(x, y, w, h, |nx, ny| at(nx, ny) != 0) && (close_gaps == 0 || !similar(y * w + x)) {
                 let p = px(y * w + x);
                 *o = fringe_coverage((distance.rgb_levels(p, target) - tol) as f32, p[3].min(target[3]) as f32);
             }
@@ -913,12 +1208,14 @@ pub struct WandMatch<'a> {
     /// channel of the picture (the rest ignored): the Magic Wand's Sample Size average (#11777).
     /// The clicked pixel must itself be within Tolerance of it, or the fill finds nothing.
     pub reference: Option<[u8; MAX_WAND_CHANNELS]>,
+    /// Bridge line-art gaps up to this many pixels when `contiguous` is true (`0` = off).
+    pub close_gaps: u32,
 }
 
 impl WandMatch<'_> {
     /// A plain match: no selection limit, the largest channel difference.
     pub fn new(tolerance: f32, contiguous: bool, anti_alias: bool, bound: WandBound) -> Self {
-        Self { tolerance, contiguous, anti_alias, bound, within: None, distance: ColorDistance::LargestChannel, reference: None }
+        Self { tolerance, contiguous, anti_alias, bound, within: None, distance: ColorDistance::LargestChannel, reference: None, close_gaps: 0 }
     }
 }
 
@@ -944,7 +1241,19 @@ pub fn wand_region_on(px: &WandPixels, seed: (i32, i32), how: &WandMatch) -> Opt
     if px.channels == 4 && px.alpha == Some(3) && how.bound == WandBound::AtMost {
         let (img, _) = px.data.as_chunks::<4>();
         let reference = how.reference.map(|r| [r[0], r[1], r[2], r[3]]);
-        return region_by_rule(img, px.area, seed, reference, how.tolerance, how.contiguous, how.anti_alias, how.within, how.distance, MatchRule::Wand);
+        return region_by_rule(
+            img,
+            px.area,
+            seed,
+            reference,
+            how.tolerance,
+            how.contiguous,
+            how.anti_alias,
+            how.within,
+            how.distance,
+            MatchRule::Wand,
+            how.close_gaps,
+        );
     }
     if !px.area.contains(seed.0, seed.1) || px.channels == 0 || px.channels > MAX_WAND_CHANNELS {
         return None;
@@ -1009,9 +1318,19 @@ fn wand_fill<const CH: usize>(px: &WandPixels, seed: (i32, i32), how: &WandMatch
     if !similar(seed_i) {
         return None;
     }
-    let mut marks = vec![0u8; w * h];
-    let (mut bx0, mut by0, mut bx1, mut by1) = (usize::MAX, usize::MAX, 0usize, 0usize);
-    if contiguous {
+    let (marks, (bx0, by0, bx1, by1)) = if contiguous && how.close_gaps > 0 {
+        let mut passable = vec![0u8; w * h];
+        for (i, slot) in passable.iter_mut().enumerate() {
+            if similar(i) && inside(i) {
+                *slot = 1;
+            }
+        }
+        let seed_xy = ((seed.0 - px.area.x0) as usize, (seed.1 - px.area.y0) as usize);
+        let flood = flood_fill_with_gap_closing(&passable, w, h, seed_xy, how.close_gaps)?;
+        (flood.marks, (flood.bx0, flood.by0, flood.bx1, flood.by1))
+    } else if contiguous {
+        let mut marks = vec![0u8; w * h];
+        let (mut bx0, mut by0, mut bx1, mut by1) = (usize::MAX, usize::MAX, 0usize, 0usize);
         // Span fill: fill a run, then scan the rows above and below it for new seeds.
         let mut stack = vec![((seed.0 - px.area.x0) as usize, (seed.1 - px.area.y0) as usize)];
         while let Some((x, y)) = stack.pop() {
@@ -1043,7 +1362,10 @@ fn wand_fill<const CH: usize>(px: &WandPixels, seed: (i32, i32), how: &WandMatch
                 }
             }
         }
+        (marks, (bx0, by0, bx1, by1))
     } else {
+        let mut marks = vec![0u8; w * h];
+        let (mut bx0, mut by0, mut bx1, mut by1) = (usize::MAX, usize::MAX, 0usize, 0usize);
         let scan = |y: usize, row: &mut [u8]| -> Option<(usize, usize)> {
             let mut span: Option<(usize, usize)> = None;
             for (x, m) in row.iter_mut().enumerate() {
@@ -1066,7 +1388,8 @@ fn wand_fill<const CH: usize>(px: &WandPixels, seed: (i32, i32), how: &WandMatch
                 (bx0, bx1, by0, by1) = (bx0.min(*a), bx1.max(*b), by0.min(y), by1.max(y));
             }
         }
-    }
+        (marks, (bx0, by0, bx1, by1))
+    };
     if bx0 == usize::MAX {
         return None;
     }
@@ -1088,6 +1411,7 @@ fn wand_fill<const CH: usize>(px: &WandPixels, seed: (i32, i32), how: &WandMatch
             if anti_alias
                 && v == 0
                 && touches_region(x, y, w, h, |nx, ny| at(nx, ny) != 0)
+                && (how.close_gaps == 0 || !similar(y * w + x))
                 && let Some((d, a)) = colour_diff(y * w + x)
             {
                 *o = fringe_coverage((d - tol) as f32, a);

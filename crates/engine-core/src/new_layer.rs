@@ -63,6 +63,13 @@ pub fn neutral_color(mode: BlendMode) -> Option<([f32; 3], &'static str)> {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum NewLayerPosition {
+    Above,
+    Below,
+    AboveClipGroup,
+}
+
 /// A New Layer call's params, checked.
 pub(crate) struct NewLayer {
     clip: bool,
@@ -70,7 +77,7 @@ pub(crate) struct NewLayer {
     opacity: f32,
     label: LabelColor,
     neutral: Option<[f32; 3]>,
-    below: bool,
+    position: NewLayerPosition,
     from_footer: bool,
     /// [`FOOTER_CTRL`] with [`FOOTER_ORIGIN`].
     footer_ctrl: bool,
@@ -82,8 +89,10 @@ pub(crate) struct NewLayer {
 /// panel's Alt+click dialog alike (#20886). Explicit below keeps its active-layer placement, and so
 /// do the dialog's cases #20886 did not measure: Ctrl+Alt-click and Fill with neutral color.
 pub fn run(s: &mut Session, p: &Value) -> Result<Value> {
-    let NewLayer { clip, mode, opacity, label, neutral, below, from_footer, footer_ctrl, name } = parse(p)?;
+    let NewLayer { clip, mode, opacity, label, neutral, position, from_footer, footer_ctrl, name } = parse(p)?;
     check_mode_available(s, mode)?;
+    let below = position == NewLayerPosition::Below;
+    let above_clip_group = position == NewLayerPosition::AboveClipGroup;
     let earlier_footer = from_footer && (footer_ctrl || neutral.is_some());
     let top =
         if below || earlier_footer { None } else { s.active().and_then(|st| crate::layer_place::new_layer_selection_anchor(&st.doc, st.selected_layers())) };
@@ -91,7 +100,11 @@ pub fn run(s: &mut Session, p: &Value) -> Result<Value> {
         // The edit has saved the original selection for Undo. Use the chosen
         // anchor for placement until the new layer becomes active.
         *active = top.or(*active);
-        let place = crate::layer_place::new_plain_layer(doc, *active, below, earlier_footer);
+        let (anchor, place) = if above_clip_group && let Some(group_top) = active.and_then(|a| crate::clip_group::top_of(doc, a)) {
+            (Some(group_top), crate::layer_place::Place::Above)
+        } else {
+            (*active, crate::layer_place::new_plain_layer(doc, *active, below, earlier_footer))
+        };
         let name = name.clone().unwrap_or_else(|| doc.next_layer_suggestion());
         let mut layer = Layer::raster(name, doc.pixel_format());
         layer.blend = mode;
@@ -103,9 +116,9 @@ pub fn run(s: &mut Session, p: &Value) -> Result<Value> {
             let px = photocraft_raster::from_rgba(&surface.format(), [rgb[0], rgb[1], rgb[2], 1.0]);
             surface.fill_rect(bounds, &px);
         }
-        let id = crate::layer_place::insert_new(doc, *active, layer, place);
+        let id = crate::layer_place::insert_new(doc, anchor, layer, place);
         crate::clip_group::settle(doc, &[id], &Default::default(), clip);
-        if neutral.is_some() && !below && !from_footer && active.is_some_and(|a| loose_layer(doc, a)) {
+        if neutral.is_some() && !below && !above_clip_group && !from_footer && active.is_some_and(|a| loose_layer(doc, a)) {
             nest_on_covered_board(doc, id, doc.bounds());
         }
         *active = Some(id);
@@ -168,12 +181,13 @@ pub(crate) fn parse(p: &Value) -> Result<NewLayer> {
     };
     let neutral =
         if fill_neutral { Some(neutral_color(mode).ok_or_else(|| bad(format!("{} has no neutral color to fill with", mode.label())))?.0) } else { None };
-    let below = match p.get("position") {
-        None | Some(Value::Null) => false,
+    let position = match p.get("position") {
+        None | Some(Value::Null) => NewLayerPosition::Above,
         Some(v) => match v.as_str() {
-            Some("above") => false,
-            Some("below") => true,
-            _ => return Err(bad("`position` must be above or below")),
+            Some("above") => NewLayerPosition::Above,
+            Some("below") => NewLayerPosition::Below,
+            Some("aboveClipGroup") => NewLayerPosition::AboveClipGroup,
+            _ => return Err(bad("`position` must be above, below, or aboveClipGroup")),
         },
     };
     let name = match p.get("name") {
@@ -182,7 +196,7 @@ pub(crate) fn parse(p: &Value) -> Result<NewLayer> {
     };
     let from_footer = footer_origin(p, FOOTER_ORIGIN)?;
     let footer_ctrl = from_footer && footer_origin(p, FOOTER_CTRL)?;
-    Ok(NewLayer { clip, mode, opacity, label, neutral, below, from_footer, footer_ctrl, name })
+    Ok(NewLayer { clip, mode, opacity, label, neutral, position, from_footer, footer_ctrl, name })
 }
 
 #[cfg(test)]

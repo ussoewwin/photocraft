@@ -1,7 +1,7 @@
 //! Paint helpers: Paint Bucket and Gradient tool.
 
 use photocraft_algo::paint::{
-    FillMode, GradientDither, GradientShape, bucket_fill_inks, bucket_fill_region_inks, in_linear_light, paint_gradient, sample_stops,
+    FillMode, GradientDither, GradientShape, bucket_fill_inks_with_gap_closing, bucket_fill_region_inks, in_linear_light, paint_gradient, sample_stops,
     smooth_black_to_white_in_linear_light,
 };
 use photocraft_color::{ColorMode, SampleType};
@@ -89,6 +89,7 @@ fn bucket(s: &mut Session, p: &Value) -> Result<Value> {
     let c = color(p.get("color"), fg);
     let (x, y) = (f(p, "x", 0.0).floor() as i32, f(p, "y", 0.0).floor() as i32);
     let (tol, contiguous, aa) = (f(p, "tolerance", 32.0), b(p, "contiguous", true), b(p, "antiAlias", true));
+    let close_gaps = crate::selection_cmds::parse_close_gaps("paint.bucket", p)?;
     let opacity = opacity(p, "paint.bucket")?;
     let mode = fill_mode(p, "paint.bucket", true)?;
     let all = b(p, "sampleAllLayers", false) && crate::channel_cmds::target_of(p) == crate::channel_cmds::Target::Pixels;
@@ -123,7 +124,7 @@ fn bucket(s: &mut Session, p: &Value) -> Result<Value> {
         let locked = crate::commands::layer_param(s, p).is_ok_and(|id| s.active().is_some_and(|d| d.doc.effective_locks(id).transparency));
         if !aa && !locked && rgb(SampleType::U8) {
             let (area, img) = crate::selection_cmds::sample_rgba8(s, true)?;
-            let region = photocraft_algo::selection::bucket_region_rgba8(&img, None, area, (x, y), tol, contiguous, aa);
+            let region = photocraft_algo::selection::bucket_region_rgba8_with_gap_closing(&img, None, area, (x, y), tol, contiguous, aa, close_gaps);
             drop(img);
             region
         } else if !aa && !locked && rgb(SampleType::U16) {
@@ -136,13 +137,17 @@ fn bucket(s: &mut Session, p: &Value) -> Result<Value> {
             let region = stored.try_write_region(area, rendered.px.as_flattened()).ok().and_then(|()| {
                 let img: Vec<[u8; 4]> = rendered.px.iter().map(|p| p.map(q)).collect();
                 drop(rendered);
-                photocraft_algo::selection::bucket_region_rgba8(&img, Some(&stored), area, (x, y), tol, contiguous, aa)
+                photocraft_algo::selection::bucket_region_rgba8_with_gap_closing(&img, Some(&stored), area, (x, y), tol, contiguous, aa, close_gaps)
             });
             drop(stored);
             region
         } else {
             let (area, img) = crate::selection_cmds::sample_rgba8(s, true)?;
-            let region = photocraft_algo::selection::wand_region(&img, area, (x, y), tol, contiguous, aa);
+            let how = photocraft_algo::selection::WandMatch {
+                close_gaps,
+                ..photocraft_algo::selection::WandMatch::new(tol, contiguous, aa, photocraft_algo::selection::WandBound::AtMost)
+            };
+            let region = photocraft_algo::selection::wand_region_on(&photocraft_algo::selection::WandPixels::rgba(area, img.as_flattened()), (x, y), &how);
             drop(img);
             region
         }
@@ -200,13 +205,13 @@ fn bucket(s: &mut Session, p: &Value) -> Result<Value> {
                     bucket_fill_region_inks(surf, region, opacity, sel.as_ref(), lock, src, None, mode);
                     true
                 } else {
-                    bucket_fill_inks(surf, area, (x, y), tol, contiguous, aa, opacity, sel.as_ref(), lock, src, None, mode)
+                    bucket_fill_inks_with_gap_closing(surf, area, (x, y), tol, contiguous, aa, close_gaps, opacity, sel.as_ref(), lock, src, None, mode)
                 }
             } else if let Some(region) = &region {
                 bucket_fill_region_inks(surf, region, opacity, sel.as_ref(), lock, |_, _| c, inks, mode);
                 true
             } else {
-                bucket_fill_inks(surf, area, (x, y), tol, contiguous, aa, opacity, sel.as_ref(), lock, |_, _| c, inks, mode)
+                bucket_fill_inks_with_gap_closing(surf, area, (x, y), tol, contiguous, aa, close_gaps, opacity, sel.as_ref(), lock, |_, _| c, inks, mode)
             };
             if let (Some(t), Some(pre)) = (&table, &pre) {
                 crate::brush_cmds::keep_in_color_table(t, pre, surf, area);
@@ -552,7 +557,7 @@ pub fn specs() -> Vec<CommandSpec> {
             label: "Paint Bucket",
             menu: &[],
             shortcut: None,
-            params: r##"{"x":px,"y":px,"tolerance":0..255=32,"contiguous":bool=true,"antiAlias":bool=true,"sampleAllLayers":bool=false,"contents":"foreground|pattern"="foreground","color":"#rrggbb"=foreground,"pattern":id|name (contents=pattern),"scale":%=100,"angle":deg,"opacity":1..100=100,"mode":"normal|multiply|…|behind (fills only transparency)|clear (erases the filled area)"="normal","target":"pixels"|"mask"|"filterMask"|"quickMask"|{"channel":i}=Channels panel target}"##,
+            params: r##"{"x":px,"y":px,"tolerance":0..255=32,"contiguous":bool=true,"closeGaps":0..32=0 (bridge line-art gaps up to this many pixels when contiguous is true),"antiAlias":bool=true,"sampleAllLayers":bool=false,"contents":"foreground|pattern"="foreground","color":"#rrggbb"=foreground,"pattern":id|name (contents=pattern),"scale":%=100,"angle":deg,"opacity":1..100=100,"mode":"normal|multiply|…|behind (fills only transparency)|clear (erases the filled area)"="normal","target":"pixels"|"mask"|"filterMask"|"quickMask"|{"channel":i}=Channels panel target}"##,
             enabled: crate::cmd::has_paintable,
             run: bucket,
             journal: true,

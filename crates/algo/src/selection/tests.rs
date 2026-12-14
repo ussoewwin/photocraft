@@ -840,3 +840,83 @@ fn stored_levels_bands_bound_the_f32_staging_on_wide_areas() {
     assert_eq!(levels_band_rows(1, 1), 256, "narrow areas keep full 256-row bands");
     assert_eq!(levels_band_rows(100_000, 5), 16, "an extreme width clamps to the floor");
 }
+
+#[test]
+fn gap_closing_bridges_small_line_art_gaps_without_corner_loss_or_diagonal_leaks() {
+    let area = Rect::new(0, 0, 48, 48);
+    let mut img = vec![[255u8, 255, 255, 255]; 48 * 48];
+    let paint = |buf: &mut Vec<[u8; 4]>, x: usize, y: usize| buf[y * 48 + x] = [0, 0, 0, 255];
+    // Hollow square x in 10..=30, y in 10..=30 with a 4 px gap in the bottom wall (x = 18..=21).
+    for i in 10..=30 {
+        paint(&mut img, i, 10);
+        paint(&mut img, 10, i);
+        paint(&mut img, 30, i);
+        if !(18..=21).contains(&i) {
+            paint(&mut img, i, 30);
+        }
+    }
+
+    // Without enough gap closing, flood leaks outside to (2, 2).
+    let leaked_0 = wand_region_on(&WandPixels::rgba(area, img.as_flattened()), (20, 20), &WandMatch::new(0.0, true, false, WandBound::AtMost)).unwrap();
+    assert!(leaked_0.at(2, 2) > 0.5);
+    let leaked_2 = wand_region_on(
+        &WandPixels::rgba(area, img.as_flattened()),
+        (20, 20),
+        &WandMatch { close_gaps: 2, ..WandMatch::new(0.0, true, false, WandBound::AtMost) },
+    )
+    .unwrap();
+    assert!(leaked_2.at(2, 2) > 0.5);
+
+    // With close_gaps = 4, flood stays strictly inside and reaches all four 90° interior corners.
+    let closed = wand_region_on(
+        &WandPixels::rgba(area, img.as_flattened()),
+        (20, 20),
+        &WandMatch { close_gaps: 4, ..WandMatch::new(0.0, true, true, WandBound::AtMost) },
+    )
+    .unwrap();
+    assert_eq!(closed.at(2, 2), 0.0, "must not leak outside the 4 px gap");
+    for corner in [(11, 11), (29, 11), (11, 29), (29, 29)] {
+        assert!(closed.at(corner.0, corner.1) > 0.99, "corner {corner:?} must stay flush");
+    }
+
+    // Clicking right next to an interior wall (within r = 3 px) still selects the interior cleanly.
+    let near_wall = wand_region_on(
+        &WandPixels::rgba(area, img.as_flattened()),
+        (11, 11),
+        &WandMatch { close_gaps: 6, ..WandMatch::new(0.0, true, false, WandBound::AtMost) },
+    )
+    .unwrap();
+    assert_eq!(near_wall.at(2, 2), 0.0);
+    assert!(near_wall.at(20, 20) > 0.99);
+
+    // Isolated tiny 4x4 closed pocket completely inside dilation radius r = 4 stays selectable.
+    let mut pocket = vec![[255u8, 255, 255, 255]; 32 * 32];
+    for i in 10..=15 {
+        pocket[10 * 32 + i] = [0, 0, 0, 255];
+        pocket[15 * 32 + i] = [0, 0, 0, 255];
+        pocket[i * 32 + 10] = [0, 0, 0, 255];
+        pocket[i * 32 + 15] = [0, 0, 0, 255];
+    }
+    let small = wand_region_on(
+        &WandPixels::rgba(Rect::new(0, 0, 32, 32), pocket.as_flattened()),
+        (12, 12),
+        &WandMatch { close_gaps: 8, ..WandMatch::new(0.0, true, false, WandBound::AtMost) },
+    )
+    .unwrap();
+    assert!(small.at(11, 11) > 0.99 && small.at(14, 14) > 0.99);
+    assert_eq!(small.at(5, 5), 0.0);
+
+    // 1 px diagonal staircase barrier: safe-8 geodesic re-expansion must not jump diagonally.
+    let mut diag = vec![[255u8, 255, 255, 255]; 32 * 32];
+    for i in 0..32 {
+        diag[i * 32 + i] = [0, 0, 0, 255];
+    }
+    let half = wand_region_on(
+        &WandPixels::rgba(Rect::new(0, 0, 32, 32), diag.as_flattened()),
+        (15, 5),
+        &WandMatch { close_gaps: 6, ..WandMatch::new(0.0, true, false, WandBound::AtMost) },
+    )
+    .unwrap();
+    assert!(half.at(16, 15) > 0.99, "above-diagonal cell adjacent to staircase is filled");
+    assert_eq!(half.at(5, 15), 0.0, "must never leak across 1 px diagonal staircase");
+}

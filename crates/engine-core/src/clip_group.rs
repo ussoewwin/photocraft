@@ -47,6 +47,12 @@ pub(crate) fn base_of(doc: &Document, id: LayerId) -> Option<LayerId> {
     group_of(doc, id).first().copied()
 }
 
+/// The topmost layer of the clip group `id` belongs to (when `id` is a base with clipped
+/// layers above it or is itself clipped), or `None` when `id` is not in a clip group.
+pub(crate) fn top_of(doc: &Document, id: LayerId) -> Option<LayerId> {
+    group_of(doc, id).last().copied()
+}
+
 /// The layers clipped to `id`: the clipped run directly above it. Empty when `id` is itself
 /// clipped (it is not a base) or nothing is clipped to it.
 pub(crate) fn clipped_to(doc: &Document, id: LayerId) -> Vec<LayerId> {
@@ -291,5 +297,23 @@ mod tests {
         let doc = &s.active().unwrap().doc;
         let g = doc.walk().into_iter().find(|(_, _, l)| l.name == "G").unwrap().2;
         assert!(g.children().unwrap().iter().all(|l| !l.clipped));
+    }
+
+    #[test]
+    fn new_layer_above_clip_group_exits_the_group_unclipped() {
+        for active in ["B", "C1", "C2"] {
+            let mut s = stack("B C1* C2* U");
+            select(&mut s, active);
+            run(&mut s, "layer.new.layer", json!({"name": "N", "position": "aboveClipGroup"}));
+            assert_eq!(shown(&s), "B C1* C2* N U", "{active} active");
+        }
+        let mut s = stack("B U");
+        select(&mut s, "B");
+        run(&mut s, "layer.new.layer", json!({"name": "N", "position": "aboveClipGroup"}));
+        assert_eq!(shown(&s), "B N U");
+        let mut s = stack("B C1* C2* U");
+        select(&mut s, "C1");
+        run(&mut s, "layer.new.layer", json!({"name": "N", "position": "aboveClipGroup", "clipToPrevious": true}));
+        assert_eq!(shown(&s), "B C1* C2* N* U");
     }
 }

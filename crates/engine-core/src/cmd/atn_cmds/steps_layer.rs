@@ -589,6 +589,9 @@ pub(super) fn fill_to(id: &str, p: &Value) -> Option<Descriptor> {
         if let Some(m) = jbool(p, "sampleAllLayers") {
             d = d.with("Mrgd", D::Boolean(m));
         }
+        if p.get("closeGaps").is_some_and(|v| !v.is_null() && v.as_f64() != Some(0.0)) {
+            return None;
+        }
         return Some(d);
     }
     let contents = jstr(p, "contents").unwrap_or("color");

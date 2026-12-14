@@ -199,6 +199,26 @@ fn wand_document_channels(s: &Session, all_layers: bool) -> Option<DocumentChann
     Some(DocumentChannels { area, levels: sel::stored_levels_planes(surf, area), channels: fmt.channels(), alpha: fmt.alpha.then_some(fmt.channels() - 1) })
 }
 
+/// Maximum line-art gap width (in pixels) that `select.magicWand` and `paint.bucket` bridge.
+pub const MAX_CLOSE_GAPS: u32 = 32;
+
+/// Parses the optional `closeGaps` parameter (`0..=MAX_CLOSE_GAPS`, default `0`).
+pub fn parse_close_gaps(cmd: &str, p: &Value) -> Result<u32> {
+    let bad = |msg: String| EngineError::BadParams { cmd: cmd.into(), msg };
+    match p.get("closeGaps") {
+        None | Some(Value::Null) => Ok(0),
+        Some(v) => {
+            if let Some(n) = v.as_u64() {
+                u32::try_from(n).ok().filter(|&n| n <= MAX_CLOSE_GAPS).ok_or_else(|| bad(format!("`closeGaps` must be 0..={MAX_CLOSE_GAPS}, got {v}")))
+            } else if let Some(x) = v.as_f64().filter(|x| x.is_finite() && x.fract() == 0.0 && *x >= 0.0 && *x <= f64::from(MAX_CLOSE_GAPS)) {
+                Ok(x as u32)
+            } else {
+                Err(bad(format!("`closeGaps` must be an integer in 0..={MAX_CLOSE_GAPS}, got {v}")))
+            }
+        }
+    }
+}
+
 /// The Magic Wand's `sampleSize` param: 1 (Point Sample, the default) or the side of the
 /// averaged square, one of `sample_cmds::SAMPLE_SIZES`.
 fn wand_sample_size(p: &Value) -> Result<u32> {
@@ -267,6 +287,7 @@ fn group_target(s: &Session) -> bool {
 fn magic_wand(s: &mut Session, p: &Value) -> Result<Value> {
     let (x, y) = (f(p, "x", 0.0).floor() as i32, f(p, "y", 0.0).floor() as i32);
     let size = wand_sample_size(p)?;
+    let close_gaps = parse_close_gaps("select.magicWand", p)?;
     let all_layers = b(p, "sampleAllLayers", false);
     // What the Tolerance is measured on: a mask or alpha plane shown as the picture, else the
     // document's own channels where the reference measures them there (#11785), else the 8-bit
@@ -306,8 +327,12 @@ fn magic_wand(s: &mut Session, p: &Value) -> Result<Value> {
     let within = (contiguous && matches!(m, SelectionMode::Subtract | SelectionMode::Intersect))
         .then(|| s.active().and_then(|st| st.doc.selection.as_ref()).map(|sel| sel::mask_from_surface(Some(sel), pixels.area)))
         .flatten();
-    let how =
-        sel::WandMatch { within: within.as_deref(), reference, ..sel::WandMatch::new(f(p, "tolerance", 32.0), contiguous, b(p, "antiAlias", true), bound) };
+    let how = sel::WandMatch {
+        within: within.as_deref(),
+        reference,
+        close_gaps,
+        ..sel::WandMatch::new(f(p, "tolerance", 32.0), contiguous, b(p, "antiAlias", true), bound)
+    };
     let region = sel::wand_region_on(&pixels, (x, y), &how);
     drop(picture);
     let selected = s.edit("Magic Wand", |doc, _| {
@@ -956,7 +981,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "select.magicWand",
             "Magic Wand",
             [],
-            r##"{"x":px,"y":px,"tolerance":0..255=32,"contiguous":bool=true,"antiAlias":bool=true,"sampleAllLayers":bool=false,"sampleSize":1|3|5|11|31|51|101=1,"mode":"replace|add|subtract|intersect"="replace"} (samples the visible alpha, Quick Mask, or layer mask when that is the picture; an 8-bit Lab or CMYK document with sampleAllLayers off measures it on the active layer's own stored channels: Lightness/a/b, or the four inks with the largest difference counting; sampleAllLayers samples the RGB composite; a top-level group target that holds layers and no nested group, with sampleAllLayers false and no alpha, Quick Mask or layer mask shown as the picture, is refused, and the selection and history stay as they are (an empty or nested group still selects, not measured); sampleSize 1 is Point Sample, else the side of the averaged square)"##,
+            r##"{"x":px,"y":px,"tolerance":0..255=32,"contiguous":bool=true,"closeGaps":0..32=0 (bridge line-art gaps up to this many pixels when contiguous is true),"antiAlias":bool=true,"sampleAllLayers":bool=false,"sampleSize":1|3|5|11|31|51|101=1,"mode":"replace|add|subtract|intersect"="replace"} (samples the visible alpha, Quick Mask, or layer mask when that is the picture; an 8-bit Lab or CMYK document with sampleAllLayers off measures it on the active layer's own stored channels: Lightness/a/b, or the four inks with the largest difference counting; sampleAllLayers samples the RGB composite; a top-level group target that holds layers and no nested group, with sampleAllLayers false and no alpha, Quick Mask or layer mask shown as the picture, is refused, and the selection and history stay as they are (an empty or nested group still selects, not measured); sampleSize 1 is Point Sample, else the side of the averaged square)"##,
             has_doc,
             magic_wand
         ),

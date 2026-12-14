@@ -507,6 +507,26 @@ pub fn bucket_fill_inks(
     inks: Option<[f32; 4]>,
     mode: FillMode,
 ) -> bool {
+    bucket_fill_inks_with_gap_closing(s, area, seed, tolerance, contiguous, anti_alias, 0, opacity, selection, lock_transparency, src, inks, mode)
+}
+
+/// [`bucket_fill_inks`] with optional morphological gap closing (`close_gaps` in pixels, `0` = off).
+#[allow(clippy::too_many_arguments)]
+pub fn bucket_fill_inks_with_gap_closing(
+    s: &mut Surface,
+    area: Rect,
+    seed: (i32, i32),
+    tolerance: f32,
+    contiguous: bool,
+    anti_alias: bool,
+    close_gaps: u32,
+    opacity: f32,
+    selection: Option<&Surface>,
+    lock_transparency: bool,
+    src: impl Fn(i32, i32) -> [f32; 4] + Sync,
+    inks: Option<[f32; 4]>,
+    mode: FillMode,
+) -> bool {
     if !area.contains(seed.0, seed.1) {
         return false;
     }
@@ -522,7 +542,9 @@ pub fn bucket_fill_inks(
         (photocraft_color::ColorMode::Rgb, photocraft_color::SampleType::U8 | photocraft_color::SampleType::U16, true) => crate::selection::BucketAlpha::Locked,
         _ => crate::selection::BucketAlpha::Band,
     };
-    let Some(region) = crate::selection::wand_region_bucket(&img, area, seed, tolerance, contiguous, anti_alias, alpha) else { return false };
+    let Some(region) = crate::selection::wand_region_bucket_with_gap_closing(&img, area, seed, tolerance, contiguous, anti_alias, close_gaps, alpha) else {
+        return false;
+    };
     // Clicked on transparency with Anti-alias on: the wand's fringe gives the partly transparent
     // pixels around the flood no coverage (their alpha is measured against the seed's 0), but the
     // reference application fills each pixel 8-adjacent to the flood at coverage `1 − α`, so the

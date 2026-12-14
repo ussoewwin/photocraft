@@ -144,6 +144,8 @@ pub(crate) const SEARCH_KEYWORDS: &[(&str, &str)] = &[
     ("image.rotation.arbitrary", "Rotate Canvas, Image Rotation"),
     ("filter.cameraRaw", "Camera Raw Filter"),
     ("edit.preferences.rawDefaults", "Camera Raw Defaults"),
+    ("layer.setProps", "Layer Opacity, Fill Opacity, Blend Mode, Visibility, Rename Layer, Clipping Mask, Layer Locks"),
+    ("layer.layerStyle.blendingOptions", "Opacity, Fill Opacity, Blend Mode, Blend If, Knockout"),
 ];
 
 /// [`SEARCH_KEYWORDS`] of command `id`, if it has any.

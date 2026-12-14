@@ -177,6 +177,12 @@ async fn command_list_filters() {
     // The Elliptical Marquee is a `select.rect` option, found by its keywords (#5060).
     let marquee = json_of(&call(&client, "command_list", json!({"filter": "ellipse"})).await);
     assert!(marquee.as_array().unwrap().iter().any(|c| c["id"] == "select.rect"), "{marquee}");
+    for kw in ["opacity", "blend mode"] {
+        let rows = json_of(&call(&client, "command_list", json!({"filter": kw})).await);
+        for id in ["layer.setProps", "layer.layerStyle.blendingOptions"] {
+            assert!(rows.as_array().unwrap().iter().any(|c| c["id"] == id), "{kw}: missing {id} in {rows}");
+        }
+    }
     let enabled = json_of(&call(&client, "command_list", json!({"enabled_only": true})).await);
     assert!(enabled.as_array().unwrap().iter().any(|c| c["id"] == "file.new"));
     assert!(!enabled.as_array().unwrap().iter().any(|c| c["id"] == "layer.new.layer"), "needs a document");
