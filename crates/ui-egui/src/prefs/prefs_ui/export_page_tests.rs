@@ -16,6 +16,7 @@ fn harness() -> H {
         PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
         let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), photocraft_engine::Session::new(), Default::default());
         app.background_jobs = false;
+        let _ = app.run("prefs.set", serde_json::json!({"values": {"interface.language": "en"}}));
         crate::prefs_ui::open_preferences(&mut app, "export");
         app
     });
