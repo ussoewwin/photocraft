@@ -1,0 +1,24 @@
+# 02 — PhotoCraft Conflict Resolutions & Post-Merge Adaptations (`v1.6.8`)
+
+## Merge Conflicts (`92517cb84b`, 12 files)
+
+1. `Cargo.toml`, `Cargo.lock`, `crates/engine-core/Cargo.toml`, `crates/ipp/Cargo.toml`: aligned all `49` (`47+2`) `ussoewwin/craft-libs` pins to verified `craft-libs` HEAD `b095a51cf3d53ca53e1b82df53779aa5b6e87538` (`v1.3.3`, finalized in `fcac9d55e1`), `14` `egui` patches to `2bb73d8a200c75634e547460124e6ed1b280547f`, `winit` to `60d49bec0ab21a0f085dd0f89587771d42fdeda4`, and refreshed `Cargo.lock` (`111` `ussoewwin/craft-libs` entries).
+2. `crates/engine-core/src/cmd/layer_copy_cmds.rs`: integrated fork `cut` / `cut_source` / `prior_src` snapshot rollback and `check_layered` into upstream's async `crate::jobs::run` -> `land_copies` pipeline while preserving the extended `Copy Layers to Document` parameter spec.
+3. `crates/engine-core/src/cmd/table/model/layer_menu.rs` & `crates/engine-core/src/new_layer.rs`: preserved fork `NewLayerPosition::AboveClipGroup` (`aboveClipGroup`) beside upstream `enabled`, `mode_refusal` (Indexed/Bitmap/Multichannel), and CMYK neutral-color handling (`0d1c6a6744` finished resolving the `NewLayerPosition` / `enabled` boundary).
+4. `crates/gpu/tests/it/pipelines.rs`: adopted upstream's `try_new_with_format_threads_on_backend(&device, info.backend, format, threads)` with `wgpu::Backend::Gl => 1`.
+5. `crates/ui-egui/src/canvas/document_windows.rs`: kept fork `window_vid` tracking (`if window_vid.is_some_and(|vid| app.move_viewport == Some(vid))`) inside upstream's updated `fit_or_fill` and `views_of(app, key.doc).len() > 1` (`ClosedView`) window pass.
+6. `crates/ui-egui/src/i18n.rs`: kept fork `JAPANESE_FONT_SAMPLE` injection (`"@id\tfontPicker.sample\tあいうえお"`) alongside upstream's `settingsPage.integrations` alias inside `framework_catalogs()`.
+7. `crates/ui-egui/src/panels/layer_transfer/tests.rs`: kept all fork cross-document `Move` / lock / multi-viewport transfer tests beside upstream's two new multi-view transfer tests.
+8. `crates/ui-egui/src/panels/options_bar/selection.rs`: adopted upstream's `#18178` `select_and_mask` button implementation while keeping `pub(crate)` visibility for fork selection-bar reuse.
+
+## Post-Merge Adaptations (`fcac9d55e1`, `0d1c6a6744`, `5d50078725`, `fa6763c98c`, `77905384c2`, `172906de42`, `c38a9a42f1`)
+
+- `fcac9d55e1` (`Cargo.toml`, `Cargo.lock`, `crates/engine-core/Cargo.toml`, `crates/ipp/Cargo.toml`): moved all `47+2` manifest pins and `111` `Cargo.lock` entries from `6ff21e50c1` to verified `craft-libs` `b095a51cf3d53ca53e1b82df53779aa5b6e87538`.
+- `0d1c6a6744` (`crates/engine-core/src/new_layer.rs:70-95`): completed the merge block separating `enum NewLayerPosition` and upstream `enabled` / `mode_refusal`.
+- `5d50078725` (`crates/ui-egui/src/menus/view_cmds/arrange.rs:153`, `crates/ui-egui/src/panels/layer_transfer/tests.rs:1472`): aligned `windows.consolidate(...)` in `TileAllVertically | TileAllHorizontally` (`front_key(app, idx)` returning `Option<ViewKey>`) and `crate::layer_transfer::over_tab` (`ViewKey::first(src_doc)`) with upstream's `DocId` -> `ViewKey` dock refactor.
+- `fa6763c98c` & `77905384c2` (`docs/scorecard.md`, `docs/parity-checklist.md`): regenerated `scorecard.md` and `parity-checklist.md` via `cargo xtask scorecard` / `cargo xtask parity` (`672 of 672 menu items live (100.0%)`).
+- `172906de42` (`crates/ui-egui/src/prefs/prefs_ui/cursors_search_tests.rs:16`): set `"interface.language": "en"` inside `cursors_search_tests::harness` so upstream's `#19430` English label queries (`"Cursors"`, `"crosshair"`) pass on Japanese-locale hosts.
+- `c38a9a42f1` (`crates/ui-egui/src/shape_stroke_width_alert_title_tests.rs:69`, `crates/ui-egui/src/canvas/selection_alt_right_click_tests.rs:63`, `crates/ui-egui/src/tools/type_tool/localized_font_order_tests.rs`):
+  - Changed `(Tool::Line, "Weight", "0")` to `(Tool::Line, "Weight", "-1")` because `craft-libs` PR #3023 lowered `LINE_WEIGHT_RANGE` from `1.0..=10_000.0` to `0.0..=1000.0`.
+  - Changed the third unmeasured-chord case from `(Tool::RectMarquee, Modifiers::CTRL | Modifiers::SHIFT)` to `(Tool::EllipseMarquee, Modifiers::ALT | Modifiers::SHIFT)` because `craft-libs` `Mods::to_egui` folds `Ctrl` into `cmd` on Windows/Linux (opening `MenuKind::Layers`), whereas `Alt+Shift` on `EllipseMarquee` is not consumed by `color_hud_press` (#19738) and opens `MenuKind::Tool` on all platforms.
+  - Parameterized `localized_jetbrains_mono(language_id: u16)` and guarded `crate::i18n::language_scope(Lang::EN)` in `localized_font_order_tests.rs` to verify both English/non-Japanese (`"fr"`, `0x040C`, where `type.showFontNamesInEnglish` toggles `"JetBrains Mono"` vs `LOCALIZED_NAME`) and Japanese (`"ja"`, `0x0411`, where fork `english_font_names` keeps `LOCALIZED_NAME` for both preference settings).
