@@ -396,6 +396,16 @@ let hover = HoverMask::sampled(&mut serials, data, stride);
 
 The script that copied upstream files into the working tree no longer lists `crates/zip` among the upstream-only prefixes, keeps the fork's Space, PSD, ZIP and CJK rules on a conflict, and runs the fork's tests (`craft-ui-canvas`, `craft-ui-widgets`, `craft-ui-panels`, `craft-psd`, `craft-zip`) after a merge. It is not part of this repository.
 
+> **Note (2026-12-16).** This subsection records the local sync script as it stood at the time of that
+> repair; that script lived outside this repository and its identifiers below (`upstream_only_prefixes`,
+> `FORK_PROTECTED_TOKENS`, `VERIFICATION_CRATES`) are not part of the current automation. Fork protection
+> today is the `photocraft_sync` MCP server (`photocraft_sync_core.py`, v2.8.1): 25 `PHOTOCRAFT_FORK_MARKERS`
+> (regular-expression conditions, some requiring a minimum match count) checked on `photocraft_preflight`,
+> `photocraft_merge`, `photocraft_job_start` and `photocraft_release_publish`, and the fork test packages
+> `CRAFTLIBS_FORK_CRATES` run by `craftlibs_fork_tests` (craft-font-manager, craft-font-store, craft-audio,
+> craft-print, craft-ui-contract, craft-ui-panels, craft-ui-widgets, craft-pages, craft-zip, craft-video,
+> craft-webp, craft-psd, craft-automation, craft-ui-patterns - `craft-ui-canvas` is not among them).
+
 ```python
 # excerpt from tools/photocraft_sync_mcp_server.py
 

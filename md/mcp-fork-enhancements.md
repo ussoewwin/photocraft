@@ -41,7 +41,7 @@ Four practical bottlenecks surfaced during headless MCP image editing and integr
    - Automatic `photocraft` MCP deployment (`sync_photocraft_mcp`): copies `target\release\photocraft-cli.exe` to `~/.cargo/bin/photocraft-cli.exe` (rotating any locked live Windows handle to `photocraft-cli.exe.old.<ts>.<pid>`) and executes a sequential stdio JSON-RPC `initialize` -> `tools/list` -> `fork_e2e` suite (`command_list(filter="opacity")`, `layer.new.layer` `position: "aboveClipGroup"`, `select.magicWand` `closeGaps=6`, selection observability: `select.magicWand` `selectionBounds` / `selectionArea` / `deltaArea` and `document.inspect` `selectionArea`, `paint.bucket` `closeGaps=6`) after `photocraft_build_release`, `photocraft_cleanup`, and before `photocraft_release_publish`. It never touches Antigravity's files (no `~/.gemini` config sync).
    - Upstream-resolved conflict scaffold alignment (`_extract_release_facts`): falls back to `git diff <merge_sha>^1 <merge_sha> -- <path>` when `<merge_sha>^2..<merge_sha>` is empty for `--theirs`-resolved conflict files, keeping scaffold generation aligned with `validate_release_notes`.
    - `photocraft_targeted_tests` targeted gate pack: explicitly executes `test(gap_closing) or test(bucket_close_gaps) or test(command_list_filters)` across `photocraft-algo`, `photocraft-engine-paint`, and `photocraft-automation` alongside the full `photocraft-engine-core` suite.
-   - `photocraft_sync` fork marker guard (`check_photocraft_fork_markers`, 25 markers total) enforced on `photocraft_preflight`, `photocraft_job_start`, and `photocraft_release_publish`.
+   - `photocraft_sync` fork marker guard (`check_photocraft_fork_markers`, 25 markers total) enforced on `photocraft_preflight`, `photocraft_merge`, `photocraft_job_start`, and `photocraft_release_publish`.
 
 ---
 
@@ -118,7 +118,7 @@ Latest integrated verification (`photocraft v1.6.8`, `c38a9a42f1`; `craft-libs v
 
 | Check | Result (`v1.6.8` / `c38a9a42f1`) |
 |---|---|
-| `photocraft_gates` (`fmt`, `egui-fork`, `clippy -D warnings`, `layers`, `panel-commands`, `wasm`, `parity`, `ci lint`) | exit 0 (`988.53s`) |
+| `photocraft_gates` (`craftlibs status`, `fmt`, `check --workspace --all-targets`, `clippy -D warnings`, `layers`, `panel-commands`, `wasm`, `parity`, `ci lint`; `egui-fork` runs inside `ci lint`) | exit 0 (`988.53s`) |
 | `photocraft_targeted_tests` (`engine-core` + `ui-egui` + `algo`/`engine-paint`/`automation::command_list_filters`) | **5,620 (6 slow, 12 skipped) + 375 + 3 passed / 0 failed** (`1,143.66s`) |
 | `photocraft_workspace_tests` | **26,201 passed (6 slow) / 101 skipped / 0 failed** (`3,538.03s`) |
 | `photocraft_panic_hunt` | **8 passed / 0 failed** (`130.95s`) |

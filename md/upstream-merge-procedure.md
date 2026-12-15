@@ -562,7 +562,7 @@ space and list what remains and why.
       entries (not merely compiles)
 - [ ] Every touched crate's tests compile (`cargo test --lib` builds, not just `cargo check`)
 - [ ] fmt / clippy (`-D warnings`) / workspace `cargo check --all-targets` exit 0
-- [ ] `ui-egui`, `engine-core`, `engine-paint`, `image-codecs`: 0 failed, or `photocraft_all` 6/6 stages exit 0 via `photocraft_sync` MCP
+- [ ] `ui-egui`, `engine-core`, `engine-paint`, `image-codecs`: 0 failed, or `photocraft_all` 10/10 stages exit 0 via `photocraft_sync` MCP
 - [ ] Fork wording lives in the repository (`i18n.rs` / pinned `craft-i18n`), not in a local ad-hoc catalog edit
 - [ ] Open pull-request branches updated or closed per the two-track section of §10
 - [ ] No temporary logs, probes, or backup directories left anywhere
