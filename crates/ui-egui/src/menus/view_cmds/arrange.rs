@@ -150,7 +150,7 @@ pub(super) fn arrange(app: &mut PhotocraftApp, k: &str, p: &Value) -> Result<Val
         // and covers the screen with windows. Tiling therefore splits the area into one pane per document, as the
         // n-up layouts do, so every document shows side by side (Vertically) or stacked (Horizontally).
         ArrangeCommands::TileAllVertically | ArrangeCommands::TileAllHorizontally => {
-            let active = app.session.active().map(|st| st.doc.id);
+            let active = app.session.active_index().and_then(|idx| front_key(app, idx));
             let windows = &mut app.ui.document_windows;
             windows.consolidate(active.as_ref());
             let documents = windows.docked.first().map_or(0, |group| group.documents.len());

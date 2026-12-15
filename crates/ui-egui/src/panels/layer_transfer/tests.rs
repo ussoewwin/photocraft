@@ -861,7 +861,7 @@ fn a_blocked_press_does_not_transfer_after_another_document_becomes_active() {
     // Another document window gains focus: its document becomes active while the press is held.
     h.state_mut().session.set_active(1);
     let ctx = h.ctx.clone();
-    crate::layer_transfer::over_tab(h.state_mut(), &ctx, 0);
+    crate::layer_transfer::over_tab(h.state_mut(), &ctx, crate::state::ViewKey::first(src_doc));
 
     assert!(!crate::layer_transfer::is_transfer_armed(&ctx), "no transfer is armed against another document");
     assert!(h.state().move_blocked, "the press stays with its own document");
