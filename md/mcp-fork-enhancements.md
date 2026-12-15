@@ -1,8 +1,8 @@
 # MCP & Automation Fork Enhancements: Technical Specification
 
-This document specifies the fork-side enhancements added to PhotoCraft's engine commands, selection/fill algorithms, and `photocraft_sync` MCP automation pipeline to improve command discovery, clipping-group layer placement, line-art gap-closing fills, and Windows MCP deployment reliability.
+This document specifies the fork-side enhancements added to PhotoCraft's engine commands, selection/fill algorithms, and `photocraft_sync` MCP automation pipeline to improve command discovery, clipping-group layer placement, line-art gap-closing fills, selection-result visibility, and Windows MCP deployment reliability.
 
-- **Key commit:** `9a7b90cf10` (`Add command_list opacity/blend keywords, aboveClipGroup layer placement, and closeGaps for Magic Wand and Paint Bucket`; aligned through `v1.6.8` `c38a9a42f1` / `305d994f03`)
+- **Key commits:** `9a7b90cf10` (`Add command_list opacity/blend keywords, aboveClipGroup layer placement, and closeGaps for Magic Wand and Paint Bucket`; aligned through `v1.6.8` `c38a9a42f1` / `305d994f03`); `6cf5bfe25c` (`engine-core: report selection bounds, area and delta from selection commands`, 2026-12-16)
 - **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/algo`, `crates/engine-core`, `crates/engine-paint`, `crates/automation`); `craft-libs` (`v1.3.3` `b095a51cf3`: `crates/automation`, `crates/control`) carries `0` diff for these features.
 - **Key files (`v1.6.8` verified line positions):**
   - `crates/engine-core/src/registry.rs:147-148` (`SEARCH_KEYWORDS` entries for `layer.setProps` and `layer.layerStyle.blendingOptions`)
@@ -18,12 +18,16 @@ This document specifies the fork-side enhancements added to PhotoCraft's engine 
   - `crates/engine-paint/src/cmd/paint_cmds.rs:88-225,574` (`paint.bucket` `closeGaps` handling)
   - `crates/engine-paint/src/cmd/paint_cmds/tests.rs:461-506` (`bucket_close_gaps_fills_gapped_line_art_on_active_layer_and_all_layers`)
   - `crates/engine-core/src/cmd/atn_cmds/steps_layer.rs:604` (refuse `.atn` export when `closeGaps != 0`)
+  - `crates/engine-core/src/inspect.rs` (`selection_area`, `selection_summary`, `selection_delta`, `active_selection_delta`; `"selectionArea"` in `document.inspect`)
+  - `crates/engine-core/src/cmd/selection_cmds.rs` (`selection_result`; the `set_selection`, `select.magicWand` and `polygon_selection` results)
+  - `crates/engine-core/src/cmd/table/core/select_menu.rs` (`select.all` / `select.deselect` / `select.inverse` / `select.rect` results)
+  - `crates/engine-core/src/cmd/selection_cmds/tests.rs` (`selection_commands_report_bounds_area_and_delta`)
 
 ---
 
 ## 1. Overview & Motivation
 
-Three practical bottlenecks surfaced during headless MCP image editing and integrated fork maintenance:
+Four practical bottlenecks surfaced during headless MCP image editing and integrated fork maintenance:
 
 1. **Command discovery for layer opacity and blend mode (`command_list`):**
    Querying `command_list(filter="opacity")` previously missed `layer.layerStyle.blendingOptions` and `layer.setProps` because neither command's `id`/`label` contains `"opacity"` or `"blend mode"`. Adding explicit `SEARCH_KEYWORDS` aliases surfaces both commands immediately while preserving every upstream command id and menu label.
@@ -31,11 +35,13 @@ Three practical bottlenecks surfaced during headless MCP image editing and integ
    Per Photoshop parity, `layer.new.layer` with `clipToPrevious: false` and `position: "above"` (or omitted) still joins an active clipping group when inserted immediately above a clipped layer. The additive `position: "aboveClipGroup"` option places the new layer directly above the active clip group's topmost clipped member (`clip_group::top_of`) with `clipped: false` (or `true` when `clipToPrevious: true` is explicitly passed), leaving default `"above"` and `"below"` behaviour 100% unchanged.
 3. **Contiguous selection and flood fill on sketch line art with small contour gaps (`closeGaps`):**
    Rough illustration scans and pencil outlines often contain 1–6 px gaps where a standard contiguous `select.magicWand` or `paint.bucket` floods out into the canvas. Adding an optional `closeGaps: 0..=32` (default `0`) integer parameter enables morphological barrier closing when `contiguous` is true, leaving `closeGaps = 0` on the untouched upstream flood-fill path.
-4. **Paired `photocraft_sync` MCP automation updates:**
+4. **Selection result visibility (`selectionBounds` / `selectionArea` / `deltaArea`):**
+   `select.magicWand` and the other selection-producing commands returned only `{"selected": true}` (or `null`), and `document.inspect` exposed only the bounding box `selectionBounds`; a no-op wand `add` could not be told from one that changed the selection without exporting a PNG and pixel-diffing it outside the MCP. Every selection command now also returns `selectionBounds`, `selectionArea` (pixels with coverage >= 50 % inside the canvas) and `deltaArea` (area minus the area before the call: 0 for a no-op add, negative for a subtract), and `document.inspect` reports `selectionArea` beside `selectionBounds`.
+5. **Paired `photocraft_sync` MCP automation updates:**
    - Automatic `photocraft` MCP deployment (`sync_photocraft_mcp`): copies `target\release\photocraft-cli.exe` to `~/.cargo/bin/photocraft-cli.exe` (rotating any locked live Windows handle to `photocraft-cli.exe.old.<ts>.<pid>`), keeps `~/.gemini/antigravity/mcp_config.json` synced, and executes a sequential stdio JSON-RPC `initialize` -> `tools/list` -> `fork_e2e` suite (`command_list(filter="opacity")`, `layer.new.layer` `position: "aboveClipGroup"`, `select.magicWand` `closeGaps=6`, `paint.bucket` `closeGaps=6`) after `photocraft_build_release`, `photocraft_cleanup`, and before `photocraft_release_publish`.
    - Upstream-resolved conflict scaffold alignment (`_extract_release_facts`): falls back to `git diff <merge_sha>^1 <merge_sha> -- <path>` when `<merge_sha>^2..<merge_sha>` is empty for `--theirs`-resolved conflict files, keeping scaffold generation aligned with `validate_release_notes`.
    - `photocraft_targeted_tests` targeted gate pack: explicitly executes `test(gap_closing) or test(bucket_close_gaps) or test(command_list_filters)` across `photocraft-algo`, `photocraft-engine-paint`, and `photocraft-automation` alongside the full `photocraft-engine-core` suite.
-   - `photocraft_sync` fork marker guard (`check_photocraft_fork_markers`, 24 markers total) enforced on `photocraft_preflight`, `photocraft_job_start`, and `photocraft_release_publish`.
+   - `photocraft_sync` fork marker guard (`check_photocraft_fork_markers`, 25 markers total) enforced on `photocraft_preflight`, `photocraft_job_start`, and `photocraft_release_publish`.
 
 ---
 
@@ -75,24 +81,33 @@ passable mask (similar(i) && inside(i))
 - `paint.bucket` passes `close_gaps` into `bucket_region_rgba8_with_gap_closing` (`sampleAllLayers: true`, RGB/8 & RGB/16), `WandMatch` fallback (`sampleAllLayers: true` other modes/AA), and `bucket_fill_inks_with_gap_closing` (active-layer fills).
 - `atn_cmds/steps_layer.rs::fill_to` returns `None` when `closeGaps` is non-zero so `.atn` export never drops the option silently.
 
+### 2.4 Selection Result Observability (`selectionBounds`, `selectionArea`, `deltaArea`)
+
+- `inspect::selection_area(sel: &Surface, canvas: Rect) -> u64` counts the GRAY8 selection bytes >= 128 inside the canvas; a surface whose default byte is >= 128 counts the canvas pixels no stored tile covers.
+- `inspect::selection_summary(doc)` returns `(Option<[i32; 4]>, u64)` - `selectionBounds` (the same content-bounds numbers as before) and the area; `selection_delta(doc, before_area)` adds `deltaArea = selectionArea - before_area`; `active_selection_delta(s, before_area)` is the same for the active document (or `null` / 0 / 0 without one).
+- `document.inspect` gains `"selectionArea"` next to the unchanged `"selectionBounds"`.
+- `select.magicWand`, `select.colorRange`, `select.similar`, `select.grow`, the `select.modify.*` commands and the polygon selections (`select.lasso` etc.) return `{"selected": bool, "selectionBounds": null | [x, y, w, h], "selectionArea": N, "deltaArea": D}` through `selection_result` (`crates/engine-core/src/cmd/selection_cmds.rs`); `select.all`, `select.deselect`, `select.inverse` and `select.rect` return `{"selectionBounds", "selectionArea", "deltaArea"}` (`crates/engine-core/src/cmd/table/core/select_menu.rs`; the `noPixels` / `noPixelsAbove50Percent` fields of `select.rect` are kept and merged into that object).
+- The change lives entirely in `photocraft` (`crates/engine-core`); `craft-libs` (`crates/automation`, `crates/control`) stays `0` diff.
+
 ---
 
 ## 3. Guarding Tests & Fork Markers
 
-| Capability | Guarding Tests | Fork Markers (`photocraft_sync`, 11 of 24) |
+| Capability | Guarding Tests | Fork Markers (`photocraft_sync`, 12 of 25) |
 |---|---|---|
 | `command_list` keywords | `crates/engine-core/src/tests.rs` (`search_keywords_name_real_commands`), `crates/automation/tests/it/mcp.rs` (`command_list_filters`) | `mcp_search_keywords_opacity`, `mcp_search_keywords_setprops` |
 | `layer.new.layer` `aboveClipGroup` | `crates/engine-core/src/clip_group.rs` (`new_layer_above_clip_group_exits_the_group_unclipped`) | `clip_group_top_of`, `new_layer_above_clip_group`, `layer_menu_above_clip_group` |
 | Gap-closing algorithm | `crates/algo/src/selection/tests.rs` (`gap_closing_bridges_small_line_art_gaps_without_corner_loss_or_diagonal_leaks`) | `wand_bucket_close_gaps_algo`, `bucket_close_gaps_algo` |
 | `select.magicWand` `closeGaps` | `crates/engine-core/src/cmd/selection_cmds/tests.rs` (`magic_wand_close_gaps_bridges_open_line_art_and_validates_bounds`) | `wand_close_gaps_cmd` |
 | `paint.bucket` `closeGaps` | `crates/engine-paint/src/cmd/paint_cmds/tests.rs` (`bucket_close_gaps_fills_gapped_line_art_on_active_layer_and_all_layers`) | `bucket_close_gaps_cmd`, `bucket_close_gaps_atn_guard` |
+| Selection result observability | `crates/engine-core/src/cmd/selection_cmds/tests.rs` (`selection_commands_report_bounds_area_and_delta`) | `selection_result_summary` |
 | Fork spec document | `md/mcp-fork-enhancements.md` | `mcp_fork_spec_doc` |
 
 ---
 
 ## 4. Merge Policy
 
-- During `upstream/main` merges, keep all 11 MCP fork markers listed above (24 markers total across `photocraft`) intact and preserve `position: "aboveClipGroup"` in `new_layer.rs` / `layer_menu.rs`, `SEARCH_KEYWORDS` additions in `registry.rs`, and `closeGaps` wiring in `algo/src/{selection,paint}.rs`, `selection_cmds.rs`, `paint_cmds.rs`, and `steps_layer.rs`.
+- During `upstream/main` merges, keep all 12 MCP fork markers listed above (25 markers total across `photocraft`) intact and preserve `position: "aboveClipGroup"` in `new_layer.rs` / `layer_menu.rs`, `SEARCH_KEYWORDS` additions in `registry.rs`, `closeGaps` wiring in `algo/src/{selection,paint}.rs`, `selection_cmds.rs`, `paint_cmds.rs`, and `steps_layer.rs`, and the selection result summary (`selection_area` / `selection_summary` / `selection_delta` / `active_selection_delta` and `selectionArea` in `inspect.rs`; `selection_result` in `selection_cmds.rs`; `active_selection_delta` in `select_menu.rs`).
 - If upstream extends `layer.new.layer`, `select.magicWand`, or `paint.bucket` `params` strings, merge both options cleanly so `param_schema` round-trip and `no_registry_range_is_left_as_prose` continue to pass without touching upstream defaults or assertions.
 
 ---
@@ -117,3 +132,5 @@ Product files (`c38a9a42f1`, `v1.6.8`):
 - `photocraft_cli.pdb` `11,972,608 B` (`9E2EACE6628393B2`)
 
 Initial baseline (`9a7b90cf10`) verification: `photocraft_gates` exit 0 (`2,472.74s`), targeted unit/MCP pack **411 passed / 0 failed** (`462.14s`), `photocraft_targeted_tests` **5,171 + 341 passed**, `photocraft_workspace_tests` **24,420 passed**, `photocraft_panic_hunt` **8 passed**, `photocraft_test_corpus` **3,305 passed**, and direct stdio JSON-RPC E2E check (`photocraft-cli.exe` `548183A50B02380A` / `F7F372B7087ABBD3`, `E2E_VERIFICATION_ALL_OK`).
+
+Selection observability verification (`6cf5bfe25c`, 2026-12-16): `cargo check -p photocraft-engine-core --all-targets` exit 0; `cargo test -p photocraft-engine-core --lib selection_commands_report_bounds_area_and_delta` 1 passed; `cargo test -p photocraft-engine-core --lib cmd::selection_cmds::tests` 40 passed / 0 failed; `cargo clippy -p photocraft-engine-core --all-targets -- -D warnings` exit 0. The full `photocraft_*` suites were not re-run for this commit.

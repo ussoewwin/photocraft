@@ -14,7 +14,7 @@ The task succeeded (uniform yellow fill via an inverse-background selection and 
 
 | # | Area | Impact | Effort | Status | Target Files / Modules |
 |---|---|---|---|---|---|
-| 1 | Selection observability: selection area / delta / optional mask preview | High | Medium | Planned | `crates/automation/src/server.rs` (`doc_inspect`, `command_run`), `crates/engine-core/src/inspect.rs`, `crates/engine-core/src/cmd/selection_cmds.rs` |
+| 1 | Selection observability: selection area / delta / optional mask preview | High | Medium | **Implemented (`6cf5bfe25c`)** | `crates/engine-core/src/inspect.rs`, `crates/engine-core/src/cmd/selection_cmds.rs`, `crates/engine-core/src/cmd/table/core/select_menu.rs` (`document.inspect` carries `selectionArea`) |
 | 2 | Transparent-layer sampling trap: warn when the Magic Wand samples an empty layer | High | Low | Planned | `crates/automation/src/server.rs`, `crates/engine-core/src/cmd/selection_cmds.rs`, `crates/algo/src/selection.rs` |
 | 3 | Document `closeGaps` seed-relocation behaviour in the `command_list` params text | Medium | Low | Planned | `crates/engine-core/src/cmd/selection_cmds.rs` (params doc), `crates/engine-paint/src/cmd/paint_cmds.rs` (params doc), `md/mcp-fork-enhancements.md` |
 | 4 | Document the `tolerance` reference colour (clicked pixel / Sample Size average) | Medium | Low | Planned | `crates/engine-core/src/cmd/selection_cmds.rs` (params doc), `crates/engine-paint/src/cmd/paint_cmds.rs` (params doc) |
@@ -51,6 +51,13 @@ The selection lives in the engine (`doc.selection`), but neither the select-comm
 - Unit: a wand `add` of the same region twice yields `deltaArea == 0` on the second call; an `add` of a distinct pocket yields `deltaArea > 0`.
 - Unit: `selectionArea` equals the number of mask cells >= 0.5 and stays consistent across `select.inverse` (complement on the canvas area).
 - Regression: existing `selectionBounds` assertions are unchanged.
+
+### Implemented Solution (commit `6cf5bfe25c`, 2026-12-16)
+
+- `inspect.rs` adds `selection_area`, `selection_summary`, `selection_delta` and `active_selection_delta`; `document.inspect` now carries `selectionArea` next to `selectionBounds`.
+- Selection command results carry `selectionBounds`, `selectionArea` and `deltaArea`: `select.magicWand`, `select.colorRange`, `select.similar`, `select.grow`, the `select.modify.*` commands and polygon selections through `selection_result` (`selection_cmds.rs`); `select.all`, `select.deselect`, `select.inverse` and `select.rect` return the same summary object (`select_menu.rs`).
+- Guarding test `selection_commands_report_bounds_area_and_delta` (`selection_cmds/tests.rs`) covers rect area and delta, a no-op add, `document.inspect` `selectionArea`, magic-wand area and delta, inverse and deselect.
+- Verified: `cargo check -p photocraft-engine-core --all-targets` exit 0; the new test 1 passed; `cmd::selection_cmds::tests` 40 passed / 0 failed; `cargo clippy -p photocraft-engine-core --all-targets -- -D warnings` exit 0. The full `photocraft_*` suites were not re-run. The optional mask preview and the `command_list` params text note remain open.
 
 ---
 

@@ -45,9 +45,11 @@ Note on upstream convergence (`v1.6.3`, `2971165f9d`): upstream `crates/ui-egui/
 
 Note on `v1.6.4` fork enhancement (`8eff91c6b9`): opening a listed recent file whose path no longer exists on disk (`std::io::ErrorKind::NotFound`) now calls `PhotocraftApp::prune_missing_recent` (`crates/ui-egui/src/app/files.rs:51`) from both synchronous (`crates/ui-egui/src/file_open.rs:358`) and background (`crates/ui-egui/src/jobs_ui.rs:786`) open-failure paths, removing it from `ui.recent_files`, `prefs.file_handling.recent_files`, and `thumbnail_cache` while leaving existing unreadable files listed. See [Missing recent-file auto-pruning](prune-missing-recent-files.md).
 
-Note on post-`v1.6.6` MCP & automation fork enhancements (`9a7b90cf10`): `command_list` adds opacity / blend-mode search keywords for `layer.setProps` and `layer.layerStyle.blendingOptions` (`crates/engine-core/src/registry.rs`), `layer.new.layer` adds `"position": "aboveClipGroup"` (`crates/engine-core/src/new_layer.rs`, `clip_group::top_of`), and `select.magicWand` / `paint.bucket` add `"closeGaps": 0..=32` morphological line-art gap closing (`crates/algo/src/{selection,paint}.rs`, `selection_cmds.rs`, `paint_cmds.rs`), while `photocraft_sync` runs the MCP/gap-closing test pack in `photocraft_targeted_tests`, automates `photocraft-cli.exe` installation with live `.old.<ts>.<pid>` rotation + sequential stdio JSON-RPC `fork_e2e` verification, and enforces 24 fork markers across preflight, job start, and release publish. See [MCP & automation fork enhancements](mcp-fork-enhancements.md).
+Note on post-`v1.6.6` MCP & automation fork enhancements (`9a7b90cf10`): `command_list` adds opacity / blend-mode search keywords for `layer.setProps` and `layer.layerStyle.blendingOptions` (`crates/engine-core/src/registry.rs`), `layer.new.layer` adds `"position": "aboveClipGroup"` (`crates/engine-core/src/new_layer.rs`, `clip_group::top_of`), and `select.magicWand` / `paint.bucket` add `"closeGaps": 0..=32` morphological line-art gap closing (`crates/algo/src/{selection,paint}.rs`, `selection_cmds.rs`, `paint_cmds.rs`), while `photocraft_sync` runs the MCP/gap-closing test pack in `photocraft_targeted_tests`, automates `photocraft-cli.exe` installation with live `.old.<ts>.<pid>` rotation + sequential stdio JSON-RPC `fork_e2e` verification, and enforces 25 fork markers across preflight, job start, and release publish. See [MCP & automation fork enhancements](mcp-fork-enhancements.md).
 
-### Fork markers still required after a merge (24)
+Note on selection result observability (`6cf5bfe25c`, 2026-12-16): every selection command now reports the measured selection beside `selected` - `selectionBounds` (content bounds; null when nothing is selected), `selectionArea` (pixels with coverage >= 50 % inside the canvas) and `deltaArea` (area minus the area before the call: 0 for a no-op add, negative for a subtract) - and `document.inspect` carries `selectionArea` beside the unchanged `selectionBounds` (`crates/engine-core/src/inspect.rs`, `crates/engine-core/src/cmd/selection_cmds.rs`, `crates/engine-core/src/cmd/table/core/select_menu.rs`; guarding test `selection_commands_report_bounds_area_and_delta`). This is item 1 of the [Control MCP improvement plan](mcp-improvement-plan.md), implemented. See [MCP & automation fork enhancements](mcp-fork-enhancements.md) section 2.4.
+
+### Fork markers still required after a merge (25)
 
 `command_ids_sam3_lama`, `quick_selection_badge`, `quick_selection_brush_badge`,
 `localized_fonts_ui`, `move_tool_pick_cmds`, `windows_dir_flush`, `single_instance_refused`,
@@ -56,7 +58,7 @@ Note on post-`v1.6.6` MCP & automation fork enhancements (`9a7b90cf10`): `comman
 `clip_group_top_of`, `new_layer_above_clip_group`, `layer_menu_above_clip_group`,
 `wand_bucket_close_gaps_algo`, `bucket_close_gaps_algo`, `wand_close_gaps_cmd`,
 `bucket_close_gaps_cmd`, `bucket_close_gaps_atn_guard`, `lama_cleaner_engine_paint`,
-`lama_cleaner_plugin`, `mcp_fork_spec_doc`. Two earlier markers have been retired: `localized_fonts_text` (2026-12-05, `crates/text/src/fonts.rs` matches upstream) and `quick_selection_mode` (2026-12-09 `v1.5.9`, superseded by upstream `#12925` `QuickSelectionMode`).
+`lama_cleaner_plugin`, `mcp_fork_spec_doc`, `selection_result_summary`. Two earlier markers have been retired: `localized_fonts_text` (2026-12-05, `crates/text/src/fonts.rs` matches upstream) and `quick_selection_mode` (2026-12-09 `v1.5.9`, superseded by upstream `#12925` `QuickSelectionMode`).
 
 The SAM 3 bar lives in `crates/ui-egui/src/tools/retouch_ui/bar/sam3_select.rs`; `bar/select.rs` is
 upstream's file plus the two lines the fork adds to it (the bar's Select and Mask), so a future
@@ -99,6 +101,7 @@ Older rounds are historical records and are not rewritten.
   [Move tool cross-document transfer](pr-11971-move-tool-cross-document-transfer.md),
   [Missing recent-file auto-pruning](prune-missing-recent-files.md),
   [MCP & automation fork enhancements](mcp-fork-enhancements.md),
+  [Control MCP improvement plan](mcp-improvement-plan.md),
   [Windows directory flush](pr-12339-windows-directory-flush.md),
   [Japanese font typography](japanese-font-typography-specification.md) and the
   [i18n fork catalogue](i18n-fork-japanese-catalog.md).
