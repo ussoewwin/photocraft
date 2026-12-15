@@ -569,7 +569,7 @@ space and list what remains and why.
 - [ ] Merge commit plus separate repair commits, correct author identity, nothing pushed or
       published without instruction
 
-> Paths & automation status updated `2026-12-15`, against `photocraft v1.6.8` (`c38a9a42f1` / `305d994f03`) and `craft-libs v1.3.3` (`b095a51cf3` / `92411bc39d`). `photocraft_sync` MCP v2.2.0 enforces all 25 fork markers, `craft_libs_merge` / `photocraft_merge` / `photocraft_sync_pins`, zero-`ask_question` autonomous execution, ledgered `craftlibs_all` / `photocraft_all`, `photocraft_cleanup` (`product_guard.ps1`), and 3-part release gates. Historical walkthrough examples in §2–§9 still name the earlier `6d99175b1` paths; current workspace locations:
+> Paths & automation status updated `2026-12-15`, against `photocraft v1.6.8` (`c38a9a42f1` / `305d994f03`) and `craft-libs v1.3.3` (`b095a51cf3` / `92411bc39d`). `photocraft_sync` MCP v2.8.1 enforces all 25 fork markers, `craft_libs_merge` / `photocraft_merge` / `photocraft_sync_pins`, zero-`ask_question` autonomous execution, ledgered `craftlibs_all` / `photocraft_all`, `photocraft_cleanup` (`product_guard.ps1`), and 3-part release gates. Historical walkthrough examples in §2–§9 still name the earlier `6d99175b1` paths; current workspace locations:
 > - `crates/engine/src/cmd/retouch_cmds.rs` -> `crates/engine-paint/src/cmd/retouch_cmds.rs`
 > - `crates/engine/src/cmd/retouch_cmds/lama_cleaner.rs` -> `crates/engine-paint/src/cmd/retouch_cmds/lama_cleaner.rs`
 > - `crates/engine/src/cmd/sam3_select_cmds.rs` -> `crates/engine-core/src/cmd/sam3_select_cmds.rs`
