@@ -67,13 +67,13 @@ pub fn neutral_color(mode: BlendMode) -> Option<([f32; 3], &'static str)> {
     }
 }
 
-<<<<<<< HEAD
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum NewLayerPosition {
     Above,
     Below,
     AboveClipGroup,
-=======
+}
+
 /// Layer › New › Layer is greyed in Indexed Color documents, as in the reference (#17370).
 pub(crate) fn enabled(s: &Session) -> std::result::Result<(), String> {
     let d = s.active().ok_or("no document open")?;
@@ -92,7 +92,6 @@ fn mode_refusal(mode: ColorMode) -> Option<&'static str> {
         ColorMode::Multichannel => Some("New Layer is not available in Multichannel mode"),
         _ => None,
     }
->>>>>>> upstream/main
 }
 
 /// A New Layer call's params, checked.
