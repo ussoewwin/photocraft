@@ -7,6 +7,7 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!("select.all", "All", ["Select"], Some("Cmd+A"), "{}", has_doc, |s, _| {
             // With the active layer on an artboard (the board itself or a layer inside it), Select
             // All selects that board, as Photoshop does; otherwise the whole canvas (#10258).
+            let before_area = s.active().map_or(0, |st| crate::inspect::selection_summary(&st.doc).1);
             let active = s.active().and_then(|d| d.active_layer);
             s.edit("Select All", |doc, _| {
                 let board = active.and_then(|id| doc.artboard_of(id)).and_then(|id| doc.layer(id)).and_then(|l| l.artboard()).map(|a| a.rect);
@@ -18,26 +19,28 @@ pub fn specs() -> Vec<CommandSpec> {
                 doc.selection = Some(m);
                 Ok(())
             })?;
-            Ok(Value::Null)
+            Ok(crate::inspect::active_selection_delta(s, before_area))
         }),
         cmd!("select.deselect", "Deselect", ["Select"], Some("Cmd+D"), "{}", has_selection, |s, _| {
+            let before_area = s.active().map_or(0, |st| crate::inspect::selection_summary(&st.doc).1);
             // Nothing selected: nothing to do and no history step, as in Photoshop (#6744).
             if s.active().is_none_or(|d| d.doc.selection.is_none()) {
-                return Ok(Value::Null);
+                return Ok(crate::inspect::active_selection_delta(s, before_area));
             }
             s.edit("Deselect", |doc, _| {
                 doc.selection = None;
                 Ok(())
             })?;
-            Ok(Value::Null)
+            Ok(crate::inspect::active_selection_delta(s, before_area))
         }),
         cmd!("select.inverse", "Inverse", ["Select"], Some("Cmd+Shift+I"), "{}", has_selection, |s, _| {
+            let before_area = s.active().map_or(0, |st| crate::inspect::selection_summary(&st.doc).1);
             s.edit("Select Inverse", |doc, _| {
                 let old = doc.selection.take().unwrap_or_else(|| Surface::new(photocraft_color::PixelFormat::GRAY8));
                 doc.selection = Some(photocraft_algo::selection::inverse_surface(&old, doc.bounds()));
                 Ok(())
             })?;
-            Ok(Value::Null)
+            Ok(crate::inspect::active_selection_delta(s, before_area))
         }),
         cmd!(
             "select.rect",
@@ -63,6 +66,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 // Options bar: anti-aliased ellipse edges (4x4 supersampled) and Feather (applied to the new shape only).
                 let aa = p.get("antiAlias").and_then(Value::as_bool).unwrap_or(true);
                 let feather = p.get("feather").and_then(Value::as_f64).unwrap_or(0.0).clamp(0.0, 1000.0) as f32;
+                let before_area = s.active().map_or(0, |st| crate::inspect::selection_summary(&st.doc).1);
                 s.edit(step, |doc, _| {
                     let area = doc.bounds();
                     // A marquee dragged past the canvas stops at its edge (Photoshop); the ellipse
@@ -107,10 +111,19 @@ pub fn specs() -> Vec<CommandSpec> {
                     let mask = st.doc.selection.as_ref().filter(|mask| !warns_empty || has_on_canvas_pixels(mask, bounds));
                     mask.map(|mask| ellipse && no_pixels_above_half(mask, bounds))
                 });
+                let summary = crate::inspect::active_selection_delta(s, before_area);
                 match selection {
-                    Some(None) if ellipse || mode == "intersect" => Ok(serde_json::json!({"noPixels": true})),
-                    Some(Some(true)) => Ok(serde_json::json!({"noPixelsAbove50Percent": true})),
-                    _ => Ok(Value::Null),
+                    Some(None) if ellipse || mode == "intersect" => {
+                        let mut v = summary;
+                        v["noPixels"] = serde_json::json!(true);
+                        Ok(v)
+                    }
+                    Some(Some(true)) => {
+                        let mut v = summary;
+                        v["noPixelsAbove50Percent"] = serde_json::json!(true);
+                        Ok(v)
+                    }
+                    _ => Ok(summary),
                 }
             }
         ),

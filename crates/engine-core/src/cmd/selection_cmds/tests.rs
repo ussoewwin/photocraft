@@ -961,3 +961,51 @@ fn magic_wand_close_gaps_bridges_open_line_art_and_validates_bounds() {
     }
     assert_eq!(s.active().unwrap().doc.selection, before);
 }
+
+#[test]
+fn selection_commands_report_bounds_area_and_delta() {
+    let mut s = crate::session();
+    s.execute("file.new", json!({"width": 40, "height": 40, "background": "white"})).unwrap();
+    // A 10x10 black square on the white canvas.
+    s.edit("paint", |doc, _| {
+        let bg = doc.layers[0].surface_mut().unwrap();
+        bg.fill_rect(Rect::new(10, 10, 20, 20), &[0.0, 0.0, 0.0, 1.0]);
+        Ok(())
+    })
+    .unwrap();
+    let first = s.execute("select.rect", json!({"x": 10, "y": 10, "width": 10, "height": 10, "antiAlias": false})).unwrap();
+    assert_eq!(first["selectionArea"], json!(100));
+    assert_eq!(first["deltaArea"], json!(100));
+    let cleared = s.execute("select.deselect", json!({})).unwrap();
+    assert_eq!(cleared["selectionArea"], json!(0), "deselect reports the empty summary");
+    assert_eq!(cleared["deltaArea"], json!(-100));
+
+    // select.rect reports the selected pixel count, bounds and the area it added.
+    let rect = s.execute("select.rect", json!({"x": 10, "y": 10, "width": 10, "height": 10, "antiAlias": false})).unwrap();
+    assert_eq!(rect["selectionBounds"], json!([10, 10, 10, 10]));
+    assert_eq!(rect["selectionArea"], json!(100));
+    assert_eq!(rect["deltaArea"], json!(100));
+    // Adding the same rectangle again changes nothing.
+    let again = s.execute("select.rect", json!({"x": 10, "y": 10, "width": 10, "height": 10, "antiAlias": false, "mode": "add"})).unwrap();
+    assert_eq!(again["deltaArea"], json!(0));
+    assert_eq!(again["selectionArea"], json!(100));
+    // document.inspect carries the same measured area next to selectionBounds.
+    let doc = s.execute("document.inspect", json!({})).unwrap();
+    assert_eq!(doc["selectionBounds"], json!([10, 10, 10, 10]));
+    assert_eq!(doc["selectionArea"], json!(100));
+
+    // select.magicWand reports its own summary and delta (white around the square).
+    let wand = s.execute("select.magicWand", json!({"x": 30, "y": 30, "tolerance": 0, "antiAlias": false})).unwrap();
+    assert_eq!(wand["selected"], json!(true));
+    assert_eq!(wand["selectionBounds"], json!([0, 0, 40, 40]));
+    assert_eq!(wand["selectionArea"], json!(1500), "{wand}");
+    assert_eq!(wand["deltaArea"], json!(1400));
+
+    // Inverse complements the area; deselect reports it as removed.
+    let inv = s.execute("select.inverse", json!({})).unwrap();
+    assert_eq!(inv["selectionArea"], json!(100));
+    assert_eq!(inv["deltaArea"], json!(-1400));
+    let deselect = s.execute("select.deselect", json!({})).unwrap();
+    assert_eq!(deselect["selectionArea"], json!(0));
+    assert_eq!(deselect["deltaArea"], json!(-100));
+}

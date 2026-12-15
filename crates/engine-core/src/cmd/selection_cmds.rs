@@ -88,11 +88,21 @@ fn sample_pixels(s: &Session, all_layers: bool, window: Option<Rect>) -> Result<
 }
 
 fn set_selection(s: &mut Session, label: &str, area: Rect, mask: Vec<f32>, m: SelectionMode) -> Result<Value> {
+    let before_area = s.active().map_or(0, |st| crate::inspect::selection_summary(&st.doc).1);
     let selected = s.edit(label, |doc, _| {
         doc.selection = sel::combine(doc.selection.as_ref(), &mask, area, m);
         Ok(doc.selection.is_some())
     })?;
-    Ok(json!({ "selected": selected }))
+    Ok(selection_result(s, selected, before_area))
+}
+
+/// The result selection commands return: the old `selected` flag plus the measured selection
+/// summary (`selectionBounds`, `selectionArea`, `deltaArea`) so a caller need not re-run
+/// `document.inspect` to see whether a selection step had an effect.
+fn selection_result(s: &Session, selected: bool, before_area: u64) -> Value {
+    let mut v = crate::inspect::active_selection_delta(s, before_area);
+    v["selected"] = json!(selected);
+    v
 }
 
 fn current_mask(doc: &Document) -> (Rect, Vec<f32>) {
@@ -335,11 +345,12 @@ fn magic_wand(s: &mut Session, p: &Value) -> Result<Value> {
     };
     let region = sel::wand_region_on(&pixels, (x, y), &how);
     drop(picture);
+    let before_area = s.active().map_or(0, |st| crate::inspect::selection_summary(&st.doc).1);
     let selected = s.edit("Magic Wand", |doc, _| {
         doc.selection = sel::combine_region(doc.selection.as_ref(), region.as_ref(), m);
         Ok(doc.selection.is_some())
     })?;
-    Ok(json!({ "selected": selected }))
+    Ok(selection_result(s, selected, before_area))
 }
 
 fn parse_color(p: &Value) -> [f32; 3] {
@@ -857,6 +868,7 @@ pub(crate) fn polygon_selection(s: &mut Session, cmd: &str, label: &str, pts: &[
         return Err(EngineError::BadParams { cmd: cmd.into(), msg: "feather must be a number in 0..1000".into() });
     }
     let area = s.active().ok_or(EngineError::NoDocument)?.doc.bounds();
+    let before_area = s.active().map_or(0, |st| crate::inspect::selection_summary(&st.doc).1);
     if feather > 0.0 {
         let (mut lo, mut hi) = ((f32::INFINITY, f32::INFINITY), (f32::NEG_INFINITY, f32::NEG_INFINITY));
         for &(x, y) in pts {
@@ -877,7 +889,7 @@ pub(crate) fn polygon_selection(s: &mut Session, cmd: &str, label: &str, pts: &[
             doc.selection = combine_band(doc.selection.as_ref(), &mask, window, mode(p));
             Ok(doc.selection.is_some())
         })?;
-        return Ok(json!({ "selected": selected }));
+        return Ok(selection_result(s, selected, before_area));
     }
     // Only the rows the polygon spans (#4532): rows outside it are empty, and full-width rows
     // keep `polygon`'s coverage bit-identical (its x arithmetic is relative to the area's left
@@ -905,7 +917,7 @@ pub(crate) fn polygon_selection(s: &mut Session, cmd: &str, label: &str, pts: &[
         doc.selection = combine_band(doc.selection.as_ref(), &mask, band, m);
         Ok(doc.selection.is_some())
     })?;
-    Ok(json!({ "selected": selected }))
+    Ok(selection_result(s, selected, before_area))
 }
 
 /// How far past each canvas edge a lasso selection reaches, at least: the pasteboard around a small

@@ -2,10 +2,80 @@
 
 use std::collections::HashMap;
 
-use photocraft_doc::{Adjustment, Layer, LayerContent, SmartContentsId, SmartSource};
+use photocraft_doc::{Adjustment, Document, Layer, LayerContent, SmartContentsId, SmartSource};
+use photocraft_geom::{Rect, TILE_SIZE};
+use photocraft_raster::Surface;
 use serde_json::{Value, json};
 
 use crate::{DocState, Session};
+
+/// Number of pixels of `canvas` whose selection coverage is at least 50 % (GRAY8 byte >= 128).
+/// Missing tiles read as the surface's default byte, as everywhere else in the raster.
+pub fn selection_area(sel: &Surface, canvas: Rect) -> u64 {
+    if sel.format() != photocraft_color::PixelFormat::GRAY8 || canvas.is_empty() {
+        return 0;
+    }
+    let default = sel.default_bytes().first().copied().unwrap_or(0);
+    let tile = TILE_SIZE as usize;
+    let mut count = 0u64;
+    let mut covered = 0u64;
+    for (coord, t) in sel.tiles() {
+        let bounds = coord.rect();
+        let overlap = bounds.intersect(&canvas);
+        if overlap.is_empty() {
+            continue;
+        }
+        let w = overlap.width() as usize;
+        let h = overlap.height() as usize;
+        covered += (w as u64) * (h as u64);
+        let (x0, y0) = ((overlap.x0 - bounds.x0) as usize, (overlap.y0 - bounds.y0) as usize);
+        let bytes = t.bytes();
+        for row in 0..h {
+            let start = (y0 + row) * tile + x0;
+            if let Some(values) = bytes.get(start..start + w) {
+                count += values.iter().filter(|&&v| v >= 128).count() as u64;
+            }
+        }
+    }
+    let canvas_area = u64::from(canvas.width()) * u64::from(canvas.height());
+    if default >= 128 {
+        count += canvas_area.saturating_sub(covered.min(canvas_area));
+    }
+    count
+}
+
+/// The selection summary: its content bounds (null when nothing is selected) and its area
+/// (`selection_area` over the document canvas).
+pub fn selection_summary(doc: &Document) -> (Option<[i32; 4]>, u64) {
+    match doc.selection.as_ref() {
+        Some(sel) => {
+            let r = sel.content_bounds();
+            (Some([r.x0, r.y0, r.width() as i32, r.height() as i32]), selection_area(sel, doc.bounds()))
+        }
+        None => (None, 0),
+    }
+}
+
+/// The fields a selection command returns next to `selected`: `selectionBounds` (content bounds,
+/// null when nothing is selected), `selectionArea` (pixels with coverage >= 50 % inside the
+/// canvas), and `deltaArea` (`selectionArea` minus `before_area`, the area before the command
+/// ran: negative for a subtract, 0 for a no-op add).
+pub fn selection_delta(doc: &Document, before_area: u64) -> Value {
+    let (selection_bounds, selection_area) = selection_summary(doc);
+    json!({
+        "selectionBounds": selection_bounds,
+        "selectionArea": selection_area,
+        "deltaArea": selection_area as i64 - before_area as i64,
+    })
+}
+
+/// [`selection_delta`] for the active document of `s`; the empty summary when there is none.
+pub fn active_selection_delta(s: &Session, before_area: u64) -> Value {
+    match s.active() {
+        Some(st) => selection_delta(&st.doc, before_area),
+        None => json!({ "selectionBounds": null, "selectionArea": 0, "deltaArea": 0 }),
+    }
+}
 
 pub fn session(s: &Session) -> Value {
     json!({
@@ -53,6 +123,7 @@ fn document_with(d: &DocState, detail: bool) -> Value {
         "isolatedLayers": d.isolated_layers.iter().map(|l| l.0).collect::<Vec<_>>(),
         "hasSelection": doc.selection.is_some(),
         "selectionBounds": doc.selection.as_ref().map(|s| { let r = s.content_bounds(); [r.x0, r.y0, r.width() as i32, r.height() as i32] }),
+        "selectionArea": doc.selection.as_ref().map(|s| selection_area(s, doc.bounds())),
         "layers": doc.layers.iter().rev().map(|l| layer_sel(l, selected, &instances, Some(&doc.metadata), detail)).collect::<Vec<_>>(),
         "history": d.history.entries(),
         "historySource": crate::history_source_cmds::source_json(d),
