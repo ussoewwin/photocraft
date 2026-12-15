@@ -568,15 +568,15 @@ space and list what remains and why.
 - [ ] Merge commit plus separate repair commits, correct author identity, nothing pushed or
       published without instruction
 
-> Paths updated 2026-12-07, against `photocraft v1.5.8` (`7a7d530e08`). Historical walkthrough examples in §2–§9 still name the earlier `6d99175b1` paths; what the tree holds now:
+> Paths & automation status updated `2026-12-15`, against `photocraft v1.6.8` (`c38a9a42f1` / `305d994f03`) and `craft-libs v1.3.3` (`b095a51cf3` / `92411bc39d`). `photocraft_sync` MCP v2.2.0 enforces all 24 fork markers, `craft_libs_merge` / `photocraft_merge` / `photocraft_sync_pins`, zero-`ask_question` autonomous execution, ledgered `craftlibs_all` / `photocraft_all`, `photocraft_cleanup` (`product_guard.ps1`), and 3-part release gates. Historical walkthrough examples in §2–§9 still name the earlier `6d99175b1` paths; current workspace locations:
 > - `crates/engine/src/cmd/retouch_cmds.rs` -> `crates/engine-paint/src/cmd/retouch_cmds.rs`
 > - `crates/engine/src/cmd/retouch_cmds/lama_cleaner.rs` -> `crates/engine-paint/src/cmd/retouch_cmds/lama_cleaner.rs`
 > - `crates/engine/src/cmd/sam3_select_cmds.rs` -> `crates/engine-core/src/cmd/sam3_select_cmds.rs`
 > - `crates/engine/src/prefs.rs` -> `crates/engine-core/src/prefs.rs`
-> - `crates/codecs/src/codecs/tiff/decode.rs` -> `crates/image-codecs/src/codecs/tiff/decode.rs` (craft-libs; the `codecs` crate is now `image-codecs`)
-> - `crates/ui-egui/src/canvas/tool_input.rs` (`record_move_blocked()`) -> retired; `tool_input` is in `crates/ui-egui/src/control/dispatch.rs`, blocked Move presses clear via `app.clear_move_blocked()` (`crates/ui-egui/src/app.rs:294`, `canvas/tools/move_tool.rs:635` beside upstream `#19855`)
-> - `crates/ui-egui/src/text/font_preview.rs` -> removed in `#15449`; the type font preview is `crates/ui-egui/src/tools/type_font_preview.rs`, and font name localization lives in `crates/ui-egui/src/tools/type_tool/fonts.rs:134` (`crates/text/src/fonts.rs` converged with upstream on `2026-12-05`)
-> - `JA_TEXT_OVERRIDES` / `JA_ID_OVERRIDES` -> retired from `crates/ui-egui/src/i18n.rs`; SAM strings use `CRAFT_I18N_DIR` (`tools/retouch_ui/tests.rs:1242`)
+> - `crates/codecs/src/codecs/tiff/decode.rs` -> `crates/image-codecs/src/codecs/tiff/decode.rs` (`craft-libs`; `crates/codecs` moved upstream to `crates/image-codecs`)
+> - `crates/ui-egui/src/canvas/tool_input.rs` (`record_move_blocked()`) -> retired; `tool_input` is in `crates/ui-egui/src/control/dispatch.rs`, blocked Move presses clear via `app.clear_move_blocked()` (`crates/ui-egui/src/app.rs:310`, `canvas/tools/move_tool.rs:658,713` beside upstream `#19855`)
+> - `crates/ui-egui/src/text/font_preview.rs` -> removed in `#15449`; the type font preview is `crates/ui-egui/src/tools/type_font_preview.rs`, and font name localization lives in `crates/ui-egui/src/tools/type_tool/fonts.rs:147` (`crates/text/src/fonts.rs` converged with upstream on `2026-12-05`)
+> - `JA_TEXT_OVERRIDES` / `JA_ID_OVERRIDES` -> retired from `crates/ui-egui/src/i18n.rs`; SAM strings use `CRAFT_I18N_DIR` (`tools/retouch_ui/tests.rs:1176`) and `JAPANESE_FONT_SAMPLE` lives in `crates/ui-egui/src/i18n.rs:73` (`framework_catalogs`)
 > - `crates/ui-egui/src/panels/layers.rs`: temporary `#17660` outer `LayerFilterBar` retired in `7a7d530e08` (`v1.5.8`) in favor of upstream `#21144` (`LayersPanel::filter_enabled(false)`), keeping `deselect_hidden`.
 > - `apps/photocraft/tests/windows_delay_loads.rs`: aligned in `7a7d530e08` (`v1.5.8`) for dynamic `windows.data.pdf.dll` loading in `craft-libs` `winprint` (`32fb22de8c`).
 

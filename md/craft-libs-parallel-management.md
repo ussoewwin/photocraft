@@ -14,7 +14,7 @@ Get the relationship between these three wrong and you end up in a state where "
 
 ## 1. Premise: both repositories track `main` (historical note: formerly `next`)
 
-> **Current status (2026-12-07, `v1.5.8` / `craft-libs v1.2.4`):** Upstream retired `craft-libs`'s `next` branch, so both `storytold/craft-libs` and `ussoewwin/craft-libs` track `main` (`086f04bd7fa25789f6d1a50c729b8c1e677e2b16`), and `photocraft` pins `44` root + `2` member entries to it. Automated pin syncing (`cargo xtask craftlibs off`) and cleanup are driven by `photocraft_sync` MCP (`photocraft_sync_pins`, `photocraft_cleanup`). The original 2026-11-22 walkthrough below is preserved for command mechanics.
+> **Current status (`2026-12-15`, `photocraft v1.6.8` / `craft-libs v1.3.3`):** Upstream retired `craft-libs`'s `next` branch on `2026-11-27`, so both `storytold/craft-libs` (`upstream/main`) and `ussoewwin/craft-libs` (`fork/main`) track `main` (`b095a51cf3d53ca53e1b82df53779aa5b6e87538` / docs `92411bc39d`), and `photocraft` pins `47` root + `2` subcrate (`crates/engine-core/Cargo.toml`, `crates/ipp/Cargo.toml`) manifest entries plus `111` `Cargo.lock` entries to it (`egui = 2bb73d8a200c75634e547460124e6ed1b280547f`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`). Automated pin syncing (`cargo xtask craftlibs off`), ledgered verification, and cleanup are driven by `photocraft_sync` MCP v2.2.0 (`photocraft_sync_pins`, `photocraft_job_start`, `photocraft_cleanup`). The original `2026-11-22` walkthrough sections below are preserved as command-mechanics reference for the retired `next`-branch era.
 
 `docs/craft-framework.md` (on the craft-libs side) set the original `next` policy:
 
@@ -399,7 +399,6 @@ Automated tools (such as `photocraft_sync_mcp_server.py`) performing upstream sy
 5. **Pre-Push Quality Gates**:
    - Automated sync must verify all 6 pillars via the MSVC x64 test suite (`craft-ui-contract`, `craft-ui-canvas`, `craft-ui-widgets`, `craft-ui-panels`, `craft-font-manager`, `craft-print`, `craft-psd`, `craft-zip`) before pushing to `fork:next`.
 
-> Paths updated 2026-12-01, against the tree after v1.4.9. The paths above are the ones this
-> document was written against; what the tree holds now:
-> - `crates/ui-patterns/src/action/button.rs` -> `crates/ui-widgets/src/buttons/button.rs`
+> Paths updated `2026-12-15`, against `photocraft v1.6.8` / `craft-libs v1.3.3` (`b095a51cf3`). Note the sections above reflect the `2026-11-22` `next`-branch layout (`main` is now the sole branch in both repositories; `push` targets `fork/main` for `craft-libs` and `origin/main` for `photocraft`):
+> - `crates/ui-patterns/src/action/button.rs` -> `crates/ui-widgets/src/buttons/button.rs` (`craft-libs`)
 

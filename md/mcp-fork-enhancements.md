@@ -2,22 +2,22 @@
 
 This document specifies the fork-side enhancements added to PhotoCraft's engine commands, selection/fill algorithms, and `photocraft_sync` MCP automation pipeline to improve command discovery, clipping-group layer placement, line-art gap-closing fills, and Windows MCP deployment reliability.
 
-- **Key commit:** `9a7b90cf10` (`Add command_list opacity/blend keywords, aboveClipGroup layer placement, and closeGaps for Magic Wand and Paint Bucket`)
-- **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/algo`, `crates/engine-core`, `crates/engine-paint`, `crates/automation`); `craft-libs` (`crates/automation`, `crates/control`) carries `0` diff for these features.
-- **Key files:**
+- **Key commit:** `9a7b90cf10` (`Add command_list opacity/blend keywords, aboveClipGroup layer placement, and closeGaps for Magic Wand and Paint Bucket`; aligned through `v1.6.8` `c38a9a42f1` / `305d994f03`)
+- **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/algo`, `crates/engine-core`, `crates/engine-paint`, `crates/automation`); `craft-libs` (`v1.3.3` `b095a51cf3`: `crates/automation`, `crates/control`) carries `0` diff for these features.
+- **Key files (`v1.6.8` verified line positions):**
   - `crates/engine-core/src/registry.rs:147-148` (`SEARCH_KEYWORDS` entries for `layer.setProps` and `layer.layerStyle.blendingOptions`)
-  - `crates/automation/tests/it/mcp.rs:179-184` (`command_list_filters` opacity & blend-mode assertions)
-  - `crates/engine-core/src/clip_group.rs:52-54,301-318` (`top_of`, `new_layer_above_clip_group_exits_the_group_unclipped`)
-  - `crates/engine-core/src/new_layer.rs:67-110,170-185` (`NewLayerPosition::AboveClipGroup`)
-  - `crates/engine-core/src/cmd/table/model/layer_menu.rs:28` (`layer.new.layer` `params` doc)
-  - `crates/algo/src/selection.rs:640-655,717-990` (`flood_fill_with_gap_closing`, `WandMatch.close_gaps`, `bucket_region_rgba8_with_gap_closing`, `wand_region_bucket_with_gap_closing`)
+  - `crates/automation/tests/it/mcp.rs:176-212` (`command_list_filters` opacity & blend-mode assertions)
+  - `crates/engine-core/src/clip_group.rs:54,332-348` (`top_of`, `new_layer_above_clip_group_exits_the_group_unclipped`)
+  - `crates/engine-core/src/new_layer.rs:70-135,229-243` (`NewLayerPosition::AboveClipGroup`)
+  - `crates/engine-core/src/cmd/table/model/layer_menu.rs:30` (`layer.new.layer` `params` doc)
+  - `crates/algo/src/selection.rs:719-1065,1177,1280` (`flood_fill_with_gap_closing`, `WandMatch.close_gaps`, `bucket_region_rgba8_with_gap_closing`, `wand_region_bucket_with_gap_closing`)
   - `crates/algo/src/selection/tests.rs:845-923` (`gap_closing_bridges_small_line_art_gaps_without_corner_loss_or_diagonal_leaks`)
-  - `crates/algo/src/paint.rs:515-558` (`bucket_fill_inks_with_gap_closing`)
-  - `crates/engine-core/src/cmd/selection_cmds.rs:202-217,270-318,956-964` (`MAX_CLOSE_GAPS`, `parse_close_gaps`, `select.magicWand`)
-  - `crates/engine-core/src/cmd/selection_cmds/tests.rs:933-963` (`magic_wand_close_gaps_bridges_open_line_art_and_validates_bounds`)
-  - `crates/engine-paint/src/cmd/paint_cmds.rs:90-220,552-560` (`paint.bucket` `closeGaps` handling)
-  - `crates/engine-paint/src/cmd/paint_cmds/tests.rs:460-505` (`bucket_close_gaps_fills_gapped_line_art_on_active_layer_and_all_layers`)
-  - `crates/engine-core/src/cmd/atn_cmds/steps_layer.rs:592-594` (refuse `.atn` export when `closeGaps != 0`)
+  - `crates/algo/src/paint.rs:526-570` (`bucket_fill_inks_with_gap_closing`)
+  - `crates/engine-core/src/cmd/selection_cmds.rs:203-220,287-338,984` (`MAX_CLOSE_GAPS`, `parse_close_gaps`, `select.magicWand`)
+  - `crates/engine-core/src/cmd/selection_cmds/tests.rs:934-964` (`magic_wand_close_gaps_bridges_open_line_art_and_validates_bounds`)
+  - `crates/engine-paint/src/cmd/paint_cmds.rs:88-225,574` (`paint.bucket` `closeGaps` handling)
+  - `crates/engine-paint/src/cmd/paint_cmds/tests.rs:461-506` (`bucket_close_gaps_fills_gapped_line_art_on_active_layer_and_all_layers`)
+  - `crates/engine-core/src/cmd/atn_cmds/steps_layer.rs:604` (refuse `.atn` export when `closeGaps != 0`)
 
 ---
 
@@ -53,7 +53,7 @@ Added two entries to `SEARCH_KEYWORDS` (both referencing commands installed by `
 - `clip_group::top_of(doc, id)` returns `group_of(doc, id).last().copied()`.
 - `crates/engine-core/src/new_layer.rs` parses `"position": "above" | "below" | "aboveClipGroup"` into `NewLayerPosition`.
 - When `NewLayerPosition::AboveClipGroup` is chosen and `top_of(doc, active)` yields the clip group's top layer, `insert_new` inserts `Place::Above` that top layer (`anchor = Some(group_top)`), so `neighbour(doc, id, 1)` is not clipped and `clip_group::settle` leaves the new layer unclipped (`clipped: false`) unless `clipToPrevious: true` is also set.
-- ATN action export (`crates/engine-core/src/cmd/atn_cmds/steps_make.rs:772`) skips exporting `position != "above"` because Photoshop descriptors cannot represent `aboveClipGroup`.
+- ATN action export (`crates/engine-core/src/cmd/atn_cmds/steps_make.rs:776`) skips exporting `position != "above"` because Photoshop descriptors cannot represent `aboveClipGroup`.
 
 ### 2.3 Morphological Gap Closing (`closeGaps: 0..=32`)
 
@@ -97,21 +97,23 @@ passable mask (similar(i) && inside(i))
 
 ---
 
-## 5. Measured Verification (`9a7b90cf10`)
+## 5. Measured Verification (`v1.6.8` / `c38a9a42f1`; baseline `9a7b90cf10`)
 
-| Check | Result |
+Latest integrated verification (`photocraft v1.6.8`, `c38a9a42f1`; `craft-libs v1.3.3`, `b095a51cf3`; `photocraft_sync` MCP `v2.2.0` enforcing autonomous zero-`ask_question` execution):
+
+| Check | Result (`v1.6.8` / `c38a9a42f1`) |
 |---|---|
-| `photocraft_gates` (`fmt`, `egui-fork`, `clippy -D warnings`, `layers`, `panel-commands`, `test-binaries`, `script-hosts`, `scorecard`, `wasm`, `parity`, `i18n`) | exit 0 (`2,472.74s`, 9/10 steps passed) |
-| Targeted unit & MCP tests (`algo`, `engine-core`, `engine-paint`, `automation::mcp::command_list`) | **411 passed / 0 failed** (`159 + 166 + 84 + 2`, `462.14s`) |
-| `photocraft_targeted_tests` | **5,171 passed (6 slow), 12 skipped** + **341 passed, 9,202 skipped** (`1,443.8s`) |
-| `photocraft_workspace_tests` | **24,420 passed (6 slow, 1 flaky retry passed) / 99 skipped / 0 failed** (`5,190.89s`) |
-| `photocraft_panic_hunt` | **8 passed / 0 failed** (`75.78s`) |
-| `photocraft_test_corpus` | **3,305 passed / 0 failed** (`1 + 38 + 1,451 + 2 + 294 + 802 + 717`, `1,605.49s`) |
-| `photocraft_build_release` + §6b MCP sync | exit 0 (`2,347.49s`), CLI `0.24.6 (dev build, 9a7b90cf1)`, 4/4 backup match, live `.old.<ts>.<pid>` rotation (`updated=True, rotated=True, handshake=True`) |
-| Direct stdio JSON-RPC E2E check (`~/.cargo/bin/photocraft-cli.exe`) | Verified `command_list(filter="opacity")`, `position: "aboveClipGroup"` (`clipped: false`), `select.magicWand` `closeGaps=6` (`[11, 11, 19, 19]`), and `paint.bucket` `closeGaps=6` (`E2E_VERIFICATION_ALL_OK`) |
+| `photocraft_gates` (`fmt`, `egui-fork`, `clippy -D warnings`, `layers`, `panel-commands`, `wasm`, `parity`, `ci lint`) | exit 0 (`988.53s`) |
+| `photocraft_targeted_tests` (`engine-core` + `ui-egui` + `algo`/`engine-paint`/`automation::command_list_filters`) | **5,620 (6 slow, 12 skipped) + 375 + 3 passed / 0 failed** (`1,143.66s`) |
+| `photocraft_workspace_tests` | **26,201 passed (6 slow) / 101 skipped / 0 failed** (`3,538.03s`) |
+| `photocraft_panic_hunt` | **8 passed / 0 failed** (`130.95s`) |
+| `photocraft_test_corpus` | **3,422 passed / 0 failed** (`1 + 38 + 1,495 + 2 + 314 + 833 + 739`, `1,820.84s`) |
+| `photocraft_build_release` + §6b MCP sync | exit 0 (`2,226.44s`), CLI `0.24.6 (dev build, c38a9a42f)`, 4/4 backup match, live `.old.<ts>.<pid>` rotation (`updated=True, rotated=True, handshake=True, fork_e2e=True, tools=20`) |
 
-Product files (`9a7b90cf10`):
-- `photocraft.exe` `354,414,592 B` (`548183A50B02380A`)
-- `photocraft.pdb` `24,743,936 B` (`50E1092767DA501E`)
-- `photocraft-cli.exe` `150,633,472 B` (`F7F372B7087ABBD3`)
-- `photocraft_cli.pdb` `11,874,304 B` (`F5B2ED543B368A14`)
+Product files (`c38a9a42f1`, `v1.6.8`):
+- `photocraft.exe` `369,977,856 B` (`5A69B58485449317`)
+- `photocraft.pdb` `25,227,264 B` (`232943553888F8BD`)
+- `photocraft-cli.exe` `154,399,232 B` (`8097ED3300953107`)
+- `photocraft_cli.pdb` `11,972,608 B` (`9E2EACE6628393B2`)
+
+Initial baseline (`9a7b90cf10`) verification: `photocraft_gates` exit 0 (`2,472.74s`), targeted unit/MCP pack **411 passed / 0 failed** (`462.14s`), `photocraft_targeted_tests` **5,171 + 341 passed**, `photocraft_workspace_tests` **24,420 passed**, `photocraft_panic_hunt` **8 passed**, `photocraft_test_corpus` **3,305 passed**, and direct stdio JSON-RPC E2E check (`photocraft-cli.exe` `548183A50B02380A` / `F7F372B7087ABBD3`, `E2E_VERIFICATION_ALL_OK`).

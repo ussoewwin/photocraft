@@ -435,9 +435,9 @@ VERIFICATION_CRATES = [
 
 ---
 
-## 6. Status, 2026-12-07 (`photocraft v1.5.8` / `craft-libs v1.2.4`)
+## 6. Status, 2026-12-15 (`photocraft v1.6.8` / `craft-libs v1.3.3`)
 
-- Historical sync walkthroughs (`2026-11-26` / `2026-11-27`) remain archived in `md/2026-11-*`. For the current pin alignment (`craft-libs v1.2.4` `086f04bd7f`, `egui` `6efc317490d9aaac118cd7a2bc9471b0a2eca96d`, `winit` `3fd7ae64762f82a73b78bd24f453f82c4291067d`) and live conflict/convergence resolutions (`os_reported` retired in `8f00aad601`, `#17660` outer `LayerFilterBar` retired for `#21144` in `7a7d530e08`, `content_rects` and `Glyph` adopted in `19757ed53d`), see [md/README.md](README.md) and [2026-12-07-v158-merge-code-00-index.md](2026-12-07-v158-merge-code-00-index.md).
+- Historical sync walkthroughs (`2026-11-26` / `2026-11-27`) remain archived in `md/2026-11-*`. For the current pin alignment (`craft-libs v1.3.3` `b095a51cf3d53ca53e1b82df53779aa5b6e87538`, `egui` `2bb73d8a200c75634e547460124e6ed1b280547f`, `winit` `60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `craft-i18n` `e56d26244b`) and live conflict/convergence resolutions (`ArrangeSpace<ViewKey>` / `over_tab(ViewKey)`, `LINE_WEIGHT_RANGE = 0.0..=1000.0`, shared `Mods::to_egui` folding, `english_font_names` Japanese font-name rule, `new_layer` `enabled` / `mode_refusal` beside `AboveClipGroup`), see [md/README.md](README.md) and [2026-12-15-merge-code-00-index.md](2026-12-15-merge-code-00-index.md).
 - Upstream retired `design/exceptions/craft-menu/mac.toml`, `design/exceptions/craft-draw/bezier.toml`, and `crates/menu/src/mac.rs` duplicates from earlier rounds.
 
-> Paths updated 2026-12-07 against `photocraft v1.5.8` / `craft-libs v1.2.4`. Note `craft-libs` tracks `main` (`upstream/main` / `fork/main`), and `photocraft_sync` MCP automates `craftlibs_all` / `photocraft_all`, pin alignment, and cleanup.
+> Paths updated 2026-12-15 against `photocraft v1.6.8` / `craft-libs v1.3.3`. Note `craft-libs` tracks `main` (`upstream/main` / `fork/main`), and `photocraft_sync` MCP v2.2.0 automates `craftlibs_all` / `photocraft_all`, pin alignment, cleanup, and release gates.

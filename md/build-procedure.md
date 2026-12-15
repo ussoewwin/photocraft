@@ -1,5 +1,7 @@
 # Building PhotoCraft From This Repository — Complete Procedure
 
+> **Current status (`2026-12-15`, `photocraft v1.6.8` / `craft-libs v1.3.3`):** Automated builds, tests, MCP binary sync (`~/.cargo/bin/photocraft-cli.exe` with `.old.<ts>.<pid>` live-handle rotation + stdio `fork_e2e` verification), and `product_guard.ps1` cleanup are executed through `photocraft_sync` MCP v2.2.0 (`photocraft_job_start` -> `photocraft_build_release` -> `photocraft_cleanup`) with `CARGO_BUILD_JOBS=4`, `CARGO_PROFILE_TEST_DEBUG=0`, `CARGO_PROFILE_DEV_DEBUG=0`, `CRAFT_I18N_DIR=D:\USERFILES\GitHub\photocraft\craft-i18n`, `CRAFT_I18N_REQUIRED=1`, and `CRAFT_FONTS_DIR=D:\USERFILES\GitHub\photocraft\craft-fonts`. The sections below preserve the full manual reference measured at `v0.23.1` (`2026-11-12`).
+
 This document is the full, repeatable procedure for building the PhotoCraft desktop app
 (`photocraft`) and its CLI (`photocraft-cli`) from this fork's `main`, without breaking the
 user's environment. It reflects the incidents of the 2026-11-12 build session (a stale

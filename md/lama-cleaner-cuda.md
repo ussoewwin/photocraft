@@ -238,8 +238,8 @@ Measured: the plugin tests pass (5 lib + 6 bin), all of them (2026-11-16).
 | `85c1b5a1c` | Fix LaMa cleaner warm-up contention, bin\x64 toolkit paths and resident error handling — the warm-up contention, the `bin\<ver>\x64` layouts, and the `Unavailable` / `Failed` split |
 | `b14e2651a` | Make the LaMa CUDA path work without the toolkit on PATH — the folder-wide DLL preload and the run-time lazy provider degradation |
 
-> Paths & integration status updated 2026-12-07 (`photocraft v1.5.8`):
+> Paths & integration status updated `2026-12-15` (`photocraft v1.6.8`):
 > - `crates/engine/src/cmd/retouch_cmds/lama_cleaner.rs` -> `crates/engine-paint/src/cmd/retouch_cmds/lama_cleaner.rs` (`mod resident` at `L361`, `run_helper_once` at `L579`, `execute_lama` at `L607`)
-> - `crates/engine/src/cmd/retouch_cmds.rs:336` -> `crates/engine-paint/src/cmd/retouch_cmds.rs:372`
-> - `crates/ui-egui/src/state/tool.rs`: `Tool::LamaCleaner` remains active alongside `Tool::Sam3Select` and upstream `Tool::SelectionBrush` (`Tool::ALL` length `73`, dispatched at `crates/ui-egui/src/tools/retouch_ui.rs:294`).
+> - `crates/engine/src/cmd/retouch_cmds.rs:336` -> `crates/engine-paint/src/cmd/retouch_cmds.rs:358,439`
+> - `crates/ui-egui/src/state/tool.rs`: `Tool::LamaCleaner` remains active alongside `Tool::Sam3Select` and upstream `Tool::SelectionBrush` (`Tool::ALL` length `73`, `74` enum variants, dispatched at `crates/ui-egui/src/tools/retouch_ui.rs:351`).
 
