@@ -44,14 +44,25 @@ pub fn selection_area(sel: &Surface, canvas: Rect) -> u64 {
     count
 }
 
+/// Content bounds of the selection (null when nothing is selected, or when the stored tile
+/// coordinates lie outside the range `content_bounds` can sort safely). Raw tile coordinates
+/// can come from document data; `content_bounds` sorts by i32 coordinate differences, which
+/// overflows there (the same guard `modify_window::area` applies to its window).
+pub fn selection_content_bounds(doc: &Document) -> Option<[i32; 4]> {
+    let sel = doc.selection.as_ref()?;
+    let valid = (i32::MIN / TILE_SIZE)..=(i32::MAX / TILE_SIZE);
+    if sel.tiles().any(|(t, _)| !valid.contains(&t.tx) || !valid.contains(&t.ty)) {
+        return None;
+    }
+    let r = sel.content_bounds();
+    Some([r.x0, r.y0, r.width() as i32, r.height() as i32])
+}
+
 /// The selection summary: its content bounds (null when nothing is selected) and its area
 /// (`selection_area` over the document canvas).
 pub fn selection_summary(doc: &Document) -> (Option<[i32; 4]>, u64) {
     match doc.selection.as_ref() {
-        Some(sel) => {
-            let r = sel.content_bounds();
-            (Some([r.x0, r.y0, r.width() as i32, r.height() as i32]), selection_area(sel, doc.bounds()))
-        }
+        Some(sel) => (selection_content_bounds(doc), selection_area(sel, doc.bounds())),
         None => (None, 0),
     }
 }
@@ -122,7 +133,7 @@ fn document_with(d: &DocState, detail: bool) -> Value {
         "selectedLayers": selected.iter().map(|l| l.0).collect::<Vec<_>>(),
         "isolatedLayers": d.isolated_layers.iter().map(|l| l.0).collect::<Vec<_>>(),
         "hasSelection": doc.selection.is_some(),
-        "selectionBounds": doc.selection.as_ref().map(|s| { let r = s.content_bounds(); [r.x0, r.y0, r.width() as i32, r.height() as i32] }),
+        "selectionBounds": selection_content_bounds(doc),
         "selectionArea": doc.selection.as_ref().map(|s| selection_area(s, doc.bounds())),
         "layers": doc.layers.iter().rev().map(|l| layer_sel(l, selected, &instances, Some(&doc.metadata), detail)).collect::<Vec<_>>(),
         "history": d.history.entries(),

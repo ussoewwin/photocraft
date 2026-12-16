@@ -390,17 +390,16 @@ fn layers_min_width(app: &PhotocraftApp, fonts_ready: bool) -> f32 {
         let kind_slot = control.height.max(small.height);
         let filter_row = filter_select + tokens.space.gap.row + 5.0 * kind_slot;
 
-        // Row 2: Blend mode Select + Opacity caption + percent NumberField.
+        // Rows 2-3: one two-column Grid — Blend mode Select over the Lock strip, Opacity over Fill — with an item
+        // gap between the columns. The fitted blend select has no field-length floor, so the first column is as wide
+        // as the lock strip, and the grid stacks when the two columns do not fit beside each other.
         let opacity_width = caption_width(blend_words.opacity.as_str()) + label_gap + percent_field;
-        let blend_min = tokens.size.length.short.max(cx.text_width(TypeRole::Label, tl!("Normal")) + select_chrome);
-        let blend_row = blend_min + tokens.space.gap.section + opacity_width;
-
-        // Row 3: Lock caption + 5 small Lock toggles + Fill caption + percent NumberField.
-        let lock_width = caption_width(blend_words.lock.as_str()) + label_gap + 5.0 * small.height;
         let fill_width = caption_width(blend_words.fill.as_str()) + label_gap + percent_field;
-        let lock_row = lock_width + tokens.space.gap.section + fill_width;
+        let blend_min = cx.text_width(TypeRole::Body, tl!("Normal")) + select_chrome;
+        let lock_width = caption_width(blend_words.lock.as_str()) + label_gap + 5.0 * small.height;
+        let grid_row = blend_min.max(lock_width) + tokens.space.gap.item + opacity_width.max(fill_width);
 
-        fallback.max(filter_row.max(blend_row).max(lock_row) + pad_x).ceil()
+        fallback.max(filter_row.max(grid_row) + pad_x).ceil()
     })
 }
 
