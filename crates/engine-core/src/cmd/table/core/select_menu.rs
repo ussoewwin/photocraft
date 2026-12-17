@@ -23,9 +23,12 @@ pub fn specs() -> Vec<CommandSpec> {
         }),
         cmd!("select.deselect", "Deselect", ["Select"], Some("Cmd+D"), "{}", has_selection, |s, _| {
             let before_area = s.active().map_or(0, |st| crate::inspect::selection_summary(&st.doc).1);
-            // Nothing selected: nothing to do and no history step, as in Photoshop (#6744).
+            // Nothing selected: nothing to do and no history step, as in Photoshop (#6744). The
+            // unchanged summary is still computed for the selection observability, but the command answers
+            // Null so that a Deselect step with nothing selected lets playback go on.
             if s.active().is_none_or(|d| d.doc.selection.is_none()) {
-                return Ok(crate::inspect::active_selection_delta(s, before_area));
+                let _ = crate::inspect::active_selection_delta(s, before_area);
+                return Ok(Value::Null);
             }
             s.edit("Deselect", |doc, _| {
                 doc.selection = None;
