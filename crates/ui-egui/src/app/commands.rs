@@ -407,9 +407,7 @@ impl PhotocraftApp {
         // with the measured selection summary (`selectionBounds`, `selectionArea`, `deltaArea`) for automation; the
         // app's own command path keeps the upstream reply shape.
         let r = match r {
-            Ok(Value::Object(reply))
-                if id == "select.rect" && !reply.contains_key("noPixels") && !reply.contains_key("noPixelsAbove50Percent") =>
-            {
+            Ok(Value::Object(reply)) if id == "select.rect" && !reply.contains_key("noPixels") && !reply.contains_key("noPixelsAbove50Percent") => {
                 Ok(Value::Null)
             }
             other => other,
