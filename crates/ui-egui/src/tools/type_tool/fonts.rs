@@ -205,6 +205,7 @@ pub(crate) fn font_state(app: &PhotocraftApp) -> FontSourceState {
 
 #[cfg(test)]
 #[path = "localized_font_order_tests.rs"]
+#[allow(dead_code)]
 mod localized_font_order_tests;
 
 impl FontSourceState {
