@@ -133,6 +133,8 @@ fn card(tool: Tool) -> Option<(&'static str, &'static str)> {
         Tool::Hand => (tl!("Hand tool"), tl!("Scrolls the view by dragging.")),
         Tool::RotateView => (tl!("Rotate View tool"), tl!("Turns the view without changing the image.")),
         Tool::Zoom => (tl!("Zoom tool"), tl!("Zooms the view in or out where you click.")),
+        Tool::LamaCleaner => (tl!("LaMa Cleaner tool"), tl!("Erases the objects you paint over and fills in what was behind.")),
+        Tool::Sam3Select => (tl!("SAM Selection tool"), tl!("Selects the object you name or point to.")),
         Tool::EditToolbar => return None,
     })
 }
