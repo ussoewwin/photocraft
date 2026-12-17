@@ -378,7 +378,12 @@ fn draft_language(doc: &Doc) -> Option<String> {
 /// The language `code` stands for, `host`'s own where it names none.
 fn language_of(host: &Host, code: &str) -> Lang {
     let Some(i18n) = host.i18n_shared() else { return host.lang() };
-    if code == "auto" { i18n.system_lang() } else { i18n.from_code(code).unwrap_or_else(|| host.lang()) }
+    if code == "auto" {
+        // The app's own system-language resolution, as `Lang::from_pref` reads `auto`: tests pin the system
+        // language there, so the dialog's preview does not follow the developer's locale.
+        return i18n.from_code(crate::i18n::system_lang().code()).unwrap_or_else(|| host.lang());
+    }
+    i18n.from_code(code).unwrap_or_else(|| host.lang())
 }
 
 /// Writes the keys Apply or OK changed through the engine, and returns the `prefs.set` reply. Only these keys go,
