@@ -402,6 +402,18 @@ impl PhotocraftApp {
         } else {
             jobs_ui::run_typed(self, id, params)
         };
+        // The reference application's `select.rect` reply: `noPixels` / `noPixelsAbove50Percent` when the result is
+        // empty or too weak (#18106, #18125, #18107), `null` for every other result. The engine's Session answers
+        // with the measured selection summary (`selectionBounds`, `selectionArea`, `deltaArea`) for automation; the
+        // app's own command path keeps the upstream reply shape.
+        let r = match r {
+            Ok(Value::Object(reply))
+                if id == "select.rect" && !reply.contains_key("noPixels") && !reply.contains_key("noPixelsAbove50Percent") =>
+            {
+                Ok(Value::Null)
+            }
+            other => other,
+        };
         self.target_pasted_layer(before_paste, &r);
         if r.is_ok() && bucket_background.is_some_and(|closed| self.session.documents().iter().all(|st| st.doc.id != closed)) {
             self.ui.tool_options.set_bucket_normal();
