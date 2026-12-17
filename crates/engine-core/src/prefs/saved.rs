@@ -77,7 +77,7 @@ impl craft::settings::Settings for SavedPrefs {
             && let Some(type_prefs) = doc.get_mut("type").and_then(|v| v.as_table_like_mut())
             && type_prefs.get(FONT_NAMES_IN_ENGLISH).and_then(|v| v.as_bool()) == Some(true)
         {
-            type_prefs.remove(FONT_NAMES_IN_ENGLISH);
+            type_prefs.insert(FONT_NAMES_IN_ENGLISH, false.into());
         }
         Ok(())
     }
@@ -112,7 +112,7 @@ pub fn parse_prefs_json(s: &str) -> std::result::Result<(SavedPrefs, Vec<Invalid
         && let Some(type_prefs) = v.get_mut("type").and_then(Value::as_object_mut)
         && type_prefs.get(FONT_NAMES_IN_ENGLISH) == Some(&json!(true))
     {
-        type_prefs.remove(FONT_NAMES_IN_ENGLISH);
+        type_prefs.insert(FONT_NAMES_IN_ENGLISH.to_string(), json!(false));
     }
     // Saved preferences before appearance modes had one concrete theme. Preserve its appearance
     // instead of silently switching established users to Auto.
