@@ -114,7 +114,7 @@ passable mask (similar(i) && inside(i))
 
 ## 5. Measured Verification (`v1.6.9` / `fd4eefc602`; baseline `9a7b90cf10`)
 
-Latest integrated verification (`photocraft v1.6.9` + the 2026-12-18 font cleanup, `fd4eefc602`; `craft-libs v1.3.4` + font-name cleanup, `f59cd08e953a`; `photocraft_sync` MCP `v2.8.1` enforcing autonomous zero-`ask_question` execution):
+Latest integrated verification (`photocraft v1.6.9` + the 2026-12-18 font cleanup, `fd4eefc602`; `craft-libs v1.3.4` + font-name cleanup, `f59cd08e953a`; `photocraft_sync` MCP `v2.8.1` enforcing autonomous zero-`ask_question` execution; the rows are the jobs of the round ledger: `craftlibs_*` 20261218-202529-craftlibs_all-d1d548, `photocraft_*` the 2026-12-18/19 jobs, corpus re-run 20261219-041824-custom_cargo-d18ce9):
 
 | Check | Result (`v1.6.9` / `fd4eefc602`) |
 |---|---|

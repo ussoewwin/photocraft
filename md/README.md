@@ -26,7 +26,7 @@ specifications, and the procedures that keep the two repositories in step.
 | `photocraft_panic_hunt` | `fd4eefc602` | `8 passed, 0 failed, 2 filtered out`, `153.27s` |
 | `photocraft_test_corpus` | `fd4eefc602` / `8e9495513d` | exit 0, `0` failed; 7 test binaries: `1 + 38 + 1,583 (9 ignored) + 2 (8 ignored) + 320 + 859 (2 ignored) + 795 (11 ignored)` = **3,598 passed, 0 failed, 30 ignored** (re-run at `8e9495513d` on 2026-12-19, job `20261219-041824-custom_cargo-d18ce9`, `1,372.64s`; the 2026-12-19 00:07 run at `fd4eefc602` took `1,714.49s` and its closing two lines were the same `859` / `795`) |
 | `photocraft_build_release` | `fd4eefc602` | 4/4 products match backup + MCP sync (`updated=True, tools=20, fork_e2e OK`, installed sha256 `047630f0a550b892`), `2,262.90s` |
-| `craftlibs_*` (4 suites) | `f59cd08e953a` | `103 / 7,257 (3 skipped) + 172 / exit 0 / 31,474` passed (`83` skipped), `5,160.91s` |
+| `craftlibs_*` (4 suites) | `f59cd08e953a` | `103 / 7,257 (1 slow, 3 skipped) + 172 / exit 0 / 31,474 (11 slow, 83 skipped)` passed, `66.91s / 1711.3s / 344.04s / 3037.92s` (job `20261218-202529-craftlibs_all-d1d548`, `5,160.91s` in all) |
 
 Products: `photocraft.exe` 382,364,160 B `06C86585E51A8D83`; `photocraft.pdb` 25,882,624 B
 `AE5F33941E7D26B2`; `photocraft-cli.exe` 162,031,104 B `047630F0A550B892`;
