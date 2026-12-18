@@ -4,11 +4,11 @@ This document describes the fork enhancement that automatically removes non-exis
 
 - **Key commit:** `8eff91c6b9` (`fix(ui-egui): prune missing files from recent list on NotFound open failure`)
 - **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/ui-egui`); `craft-libs` (`craft-ui-shell` `StartAction::OpenRecent` / `RecentFile`) remains `0` diff against `upstream/main`.
-- **Key files (`v1.6.8` verified line positions):**
-  - `crates/ui-egui/src/app/files.rs:50-58` (`PhotocraftApp::prune_missing_recent`)
-  - `crates/ui-egui/src/file_open.rs:355-361` (`PhotocraftApp::open_path_placed`)
-  - `crates/ui-egui/src/jobs_ui.rs:783-791` (`JobOutcome::Failed` handler)
-  - `crates/ui-egui/src/menus.rs:305-331` (`opening_a_missing_recent_file_removes_it_from_recent_list`)
+- **Key files (`v1.6.9` verified line positions):**
+  - `crates/ui-egui/src/app/files.rs:68-75` (`PhotocraftApp::prune_missing_recent`)
+  - `crates/ui-egui/src/file_open.rs:381-387` (`PhotocraftApp::open_path_placed`)
+  - `crates/ui-egui/src/jobs_ui.rs:804-808` (`JobOutcome::Failed` handler)
+  - `crates/ui-egui/src/menus.rs:329-355` (`opening_a_missing_recent_file_removes_it_from_recent_list`)
   - `crates/ui-egui/src/file_open/unreadable_alert_tests.rs:314-334` (`recent_grid_and_list_read_failures_keep_the_reason_without_repeating_the_path`)
 
 ---
@@ -24,22 +24,22 @@ Photoshop removes missing entries from the recent list once an open attempt conf
 ```text
 Home screen Grid/List click (home_recent_ui::act -> open_recent_gate -> app.open_path)
   or File > Open Recent menu (menus::invoke "file.openRecent.<i>" -> open_path)
-    └─ PhotocraftApp::open_path_placed (crates/ui-egui/src/file_open.rs:337)
+    └─ PhotocraftApp::open_path_placed (crates/ui-egui/src/file_open.rs:363)
          ├─ [background_jobs == false] photocraft_format::read_file(path) fails
-         │    └─ self.prune_missing_recent(path)                  (file_open.rs:358)
+         │    └─ self.prune_missing_recent(path)                  (file_open.rs:384)
          │         └─ open_failed(...) shows error dialog
          └─ [background_jobs == true]  jobs_ui::start_open -> JobOutcome::Failed
               └─ if let Some(path) = tab.path.as_deref() {
-                     app.prune_missing_recent(path);              (jobs_ui.rs:786)
+                     app.prune_missing_recent(path);              (jobs_ui.rs:807)
                  }
                  └─ app.open_failed(source, reason) shows error dialog
 ```
 
-### `PhotocraftApp::prune_missing_recent` (`crates/ui-egui/src/app/files.rs:50-58`)
+### `PhotocraftApp::prune_missing_recent` (`crates/ui-egui/src/app/files.rs:68-75`)
 
 1. Checks `self.ui.recent_files.iter().any(|p| p == path)` first so non-recent opens never perform extra filesystem calls or touch preferences.
 2. Checks `std::fs::metadata(path).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)` (gated with `#[cfg(not(target_arch = "wasm32"))]`).
-3. Only when `NotFound` is confirmed, calls `self.remove_recent(path)` (`app/files.rs:41-45`), which:
+3. Only when `NotFound` is confirmed, calls `self.remove_recent(path)` (`app/files.rs:55-66`), which:
    - removes `path` from `self.ui.recent_files` (immediately updating the Home screen Grid/List and **File › Open Recent** menu),
    - removes `path` from `self.session.prefs` (`file_handling.recent_files`, persisting across restarts), and
    - invalidates `path` in `self.thumbnail_cache`.
@@ -56,7 +56,7 @@ Home screen Grid/List click (home_recent_ui::act -> open_recent_gate -> app.open
 
 ## 3. Guarding Tests
 
-1. `menus::open_recent_tests::opening_a_missing_recent_file_removes_it_from_recent_list` (`crates/ui-egui/src/menus.rs:305-331`):
+1. `menus::open_recent_tests::opening_a_missing_recent_file_removes_it_from_recent_list` (`crates/ui-egui/src/menus.rs:329-355`):
    - Pushes a real corrupt file and a non-existent file into `recent_files`.
    - Invokes `file.openRecent.0` on the missing file: asserts error return, verifies both `ui.recent_files` and `session.prefs().file_handling.recent_files` drop the missing entry.
    - Invokes `file.openRecent.0` on the remaining existing corrupt file: asserts error return and verifies the existing unreadable file stays listed.

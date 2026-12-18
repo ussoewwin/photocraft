@@ -214,7 +214,7 @@ git diff upstream/main...origin/feat/move-tool-selection-drag-transfer -- crates
 - The PR branch is pushed to `origin/feat/move-tool-selection-drag-transfer`, merged into `main`, and pushed
   to `origin/main`.
 
-> Paths updated `2026-12-15` (`photocraft v1.6.8`). The paths above reflect the pre-split layout when PR #11971 was reconciled; current workspace paths:
+> Paths updated `2026-12-19` (`photocraft v1.6.9` / `fd4eefc602`). The paths above reflect the pre-split layout when PR #11971 was reconciled; current workspace paths:
 > - `crates/engine/src/cmd/edit_cmds.rs` -> `crates/engine-core/src/cmd/edit_cmds.rs`
 > - `crates/engine/src/cmd/float_cmds.rs` -> `crates/engine-core/src/cmd/float_cmds.rs`
 > - `crates/engine/src/cmd/layer_copy_cmds.rs` -> `crates/engine-core/src/cmd/layer_copy_cmds.rs`

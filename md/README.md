@@ -3,34 +3,34 @@
 This directory holds the round documents (one set per upstream sync), the fork's feature
 specifications, and the procedures that keep the two repositories in step.
 
-## Current state (2026-12-15, `v1.6.8`)
+## Current state (2026-12-19, `v1.6.9` + the 2026-12-18 font cleanup; HEAD `fd4eefc602`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.6.8` (verified `c38a9a42f1` + `CHANGELOG.md` / `md/` commit) |
-| Verified code | `c38a9a42f1` (`69625b6dc5..df871efe62` merged at `92517cb84b`, `2,881` commits / `1,393` non-merge, `1,167` files changed, `+83,630 / -8,437`) |
-| `craft-libs` merged | upstream `afab6167eb..ba31c631cc` (`489` commits, `300` non-merge, `412` files, `+22,864 / -2,197`) at `b095a51cf3` (`v1.3.3`, changelog `92411bc39d`) |
-| `craft-libs` pins | `Cargo.lock` (`111` entries) + `47+2` manifest refs to `ussoewwin/craft-libs` `b095a51cf3d53ca53e1b82df53779aa5b6e87538` |
+| Release | `v1.6.9` (`7263a02ad0`: `CHANGELOG.md` + the five `2026-12-18` round documents); `HEAD` adds `0764c16625` (pin `f59cd08e953a`) and `fd4eefc602` (font cleanup; next release `v1.7.0`) |
+| Verified code | `fd4eefc602` (merges `e1b3598b94` = upstream `70bc214c87`, `4145cc0f1f` = upstream `1eff3e323a`, `b88b7a7ad5` = upstream `faff58fc1d`; `1,018` / `227` / `114` files changed; post-merge commits up to `6eec87cec4`) |
+| `craft-libs` merged | upstream `e4c775e77d..c761a3a993` (`43` files, `+3,239 / -336`) at `ae4ec10628` (repairs `b59b6ad4b4`, `d9671b1eb8`, `071b52331b`), `v1.3.4` (`52a2f16e84`), pinned at `f59cd08e953a` (post-`v1.3.4` font-name cleanup) |
+| `craft-libs` pins | `Cargo.lock` (`111` entries) + `47+2` manifest refs to `ussoewwin/craft-libs` `f59cd08e953a211bc5f2419f90d3d6b53157367a` |
 | `egui` | `2bb73d8a200c75634e547460124e6ed1b280547f` (`= craft::egui_fork::REV`, 14 patches) |
 | `winit` | `60d49bec0ab21a0f085dd0f89587771d42fdeda4` |
 | `craft-i18n` | `e56d26244b` |
-| Behind upstream at merge | 0 in both repositories (`craft-libs` `ba31c631cc`, `photocraft` `df871efe62`) |
+| Behind upstream at merge | 0 in both repositories (`craft-libs` `c761a3a993`, `photocraft` `faff58fc1d`) |
 
 ### Verified suites (all exit 0)
 
 | Stage | Commit | Result |
 |---|---|---|
-| `photocraft_gates` | `c38a9a42f1` | exit 0, `988.53s` |
-| `photocraft_targeted_tests` | `c38a9a42f1` | `5,620 (6 slow, 12 skipped)` + `375 (9,954 skipped)` + `3 (3,167 skipped)`, `1,143.66s` |
-| `photocraft_workspace_tests` | `c38a9a42f1` | `26,201 passed (6 slow), 101 skipped, 0 failed`, `3,538.03s` |
-| `photocraft_panic_hunt` | `c38a9a42f1` | `8 passed, 0 failed, 2 filtered out`, `130.95s` |
-| `photocraft_test_corpus` | `c38a9a42f1` | `1 + 38 + 1,495 + 2 + 314 + 833 + 739` (`3,422` passed, `0` failed), `1,820.84s` |
-| `photocraft_build_release` | `c38a9a42f1` | 4/4 products match backup + MCP sync (`updated=True, rotated=True, handshake=True, fork_e2e=True, tools=20`), `2,226.44s` |
-| `craftlibs_*` (4 suites) | `b095a51cf3` | `103 / 6,884 + 162 / exit 0 / 30,249` passed, `3,497.97s` |
+| `photocraft_gates` | `fd4eefc602` | exit 0, `2,114.47s` |
+| `photocraft_targeted_tests` | `fd4eefc602` | `6,179 (10 slow, 12 skipped)` + `3 (3,296 skipped)` + `489 (11,405 skipped)`, `1,480.25s` |
+| `photocraft_workspace_tests` | `fd4eefc602` | `28,805 passed (10 slow, 1 flaky), 101 skipped, 0 failed` (the flaky, `gpu_tests::full_res_preview::compositor_chunks_keep_their_columns`, passed on retry), `6,430.77s` |
+| `photocraft_panic_hunt` | `fd4eefc602` | `8 passed, 0 failed, 2 filtered out`, `153.27s` |
+| `photocraft_test_corpus` | `fd4eefc602` | `859` passed (2 ignored) + `795` passed (11 ignored) (`1,654` passed, `0` failed), `1,714.49s` |
+| `photocraft_build_release` | `fd4eefc602` | 4/4 products match backup + MCP sync (`updated=True, tools=20, fork_e2e OK`, installed sha256 `047630f0a550b892`), `2,262.90s` |
+| `craftlibs_*` (4 suites) | `f59cd08e953a` | `103 / 7,257 (3 skipped) + 172 / exit 0 / 31,474` passed (`83` skipped), `5,160.91s` |
 
-Products: `photocraft.exe` 369,977,856 B `5A69B58485449317`; `photocraft.pdb` 25,227,264 B
-`232943553888F8BD`; `photocraft-cli.exe` 154,399,232 B `8097ED3300953107`;
-`photocraft_cli.pdb` 11,972,608 B `9E2EACE6628393B2`; `photocraft-cli 0.24.6 (dev build, c38a9a42f)`.
+Products: `photocraft.exe` 382,364,160 B `06C86585E51A8D83`; `photocraft.pdb` 25,882,624 B
+`AE5F33941E7D26B2`; `photocraft-cli.exe` 162,031,104 B `047630F0A550B892`;
+`photocraft_cli.pdb` 13,070,336 B `D7AB369DEF3C5595`; `photocraft-cli 0.24.6 (dev build, fd4eefc60)`.
 
 Note on upstream convergence (`v1.5.7`–`v1.5.9` / `craft-libs v1.2.3`–`v1.2.5`): `craft-libs`
 retired its temporary `os_reported` filter in `crates/ui-contract/src/runtime/windows.rs`
@@ -49,6 +49,8 @@ Note on post-`v1.6.6` MCP & automation fork enhancements (`9a7b90cf10`): `comman
 
 Note on selection result observability (`6cf5bfe25c`, 2026-12-16): the selection commands updated by this commit report the measured selection: `selectionBounds` (content bounds; null when nothing is selected), `selectionArea` (pixels with coverage >= 50 % inside the canvas) and `deltaArea` (area minus the area before the call: 0 for a no-op add, negative for a subtract). `select.magicWand`, `select.colorRange`, `select.similar`, `select.grow`, the `select.modify.*` commands and the polygon selections return them beside `selected`; `select.all`, `select.deselect`, `select.inverse` and `select.rect` return the same three fields without `selected`; other selection commands (`select.reselect`, the channel selections and the smart-selection commands) keep their previous shape. `document.inspect` carries `selectionArea` beside the unchanged `selectionBounds` (`crates/engine-core/src/inspect.rs`, `crates/engine-core/src/cmd/selection_cmds.rs`, `crates/engine-core/src/cmd/table/core/select_menu.rs`; guarding test `selection_commands_report_bounds_area_and_delta`). This is item 1 of the [Control MCP improvement plan](mcp-improvement-plan.md), implemented. See [MCP & automation fork enhancements](mcp-fork-enhancements.md) section 2.4.
 
+Note on the post-`v1.6.9` fork cleanup (`0764c16625`, `fd4eefc602`, 2026-12-18): the fork now follows upstream `#10321` exactly. `TypePrefs.show_font_names_in_english` defaults to `false` again, the `english_font_names` Japanese override is removed (`settings.names_in_english = prefs.type_.show_font_names_in_english`, `crates/ui-egui/src/tools/type_tool/fonts.rs`), and `craft-libs` `crates/font-manager/src/picker/rank.rs` uses upstream `shown_name` again; the fork's `font_names_tests.rs`, `font_picker_tests.rs` override test and `a_japanese_interface_lists_japanese_family_names` are retired and `localized_font_order_tests.rs` is upstream's. Fork marker `localized_fonts_ui` is retired (25 -> 24 markers). The verified suites above were re-run at `fd4eefc602` / `f59cd08e953a` after the cleanup.
+
 ### Fork markers still required after a merge (24)
 
 `command_ids_sam3_lama`, `quick_selection_badge`, `quick_selection_brush_badge`,
@@ -65,7 +67,7 @@ upstream's file plus the two lines the fork adds to it (the bar's Select and Mas
 upstream change there has a 2-line surface to conflict with.
 
 Object Selection needs no marker for the same reason: upstream now carries `ObjectFinderMode`
-(`state/tool_options.rs:13`), `object_finder_mode` (line 36), `finder_buttons` and
+(`state/tool_options.rs:16`), `object_finder_mode` (line 341), `finder_buttons` and
 `object_selection`, and the fork's copies are byte-identical to upstream (`0` lines of diff), so the
 fork contributes nothing there and nothing has to be released.
 
@@ -74,6 +76,7 @@ fork contributes nothing there and nothing has to be released.
 Newest first. Each set is `-00-index`, `-01-craft-libs`, `-02-photocraft`,
 `-03-upstream-inventory`, `-04-upstream-code`.
 
+- 2026-12-18: `2026-12-18-merge-code-00-index.md` (`v1.6.9` / `craft-libs` `v1.3.4`)
 - 2026-12-15: `2026-12-15-merge-code-00-index.md` (`v1.6.8` / `craft-libs` `v1.3.3`)
 - 2026-12-14: `2026-12-14-merge-code-00-index.md` (`v1.6.6` / `craft-libs` `v1.3.1`)
 - 2026-12-13: `2026-12-13-merge-code-00-index.md` (`v1.6.5` / `craft-libs` `v1.3.0`)

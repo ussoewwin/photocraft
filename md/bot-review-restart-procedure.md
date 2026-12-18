@@ -1,6 +1,6 @@
 # Restarting the CodeRabbit review on the fork's pull requests
 
-> **Status (`2026-12-15`, Historical Reference):** Fork development now integrates directly onto `main` (`ussoewwin/craft-libs:fork/main` and `ussoewwin/photocraft:origin/main`) without opening pull requests. `#11837` was retired in `v1.5.9` (superseded by upstream `#12925`), while `#11971` and `#12452` remain maintained on `main`. The command sequence below is preserved for historical PR workflows.
+> **Status (`2026-12-19`, Historical Reference):** Fork development now integrates directly onto `main` (`ussoewwin/craft-libs:fork/main` and `ussoewwin/photocraft:origin/main`) without opening pull requests. `#11837` was retired in `v1.5.9` (superseded by upstream `#12925`), `#12452`'s Japanese font-name override was retired on `2026-12-18` to follow upstream `#10321`, and `#11971` remains maintained on `main`. The command sequence below is preserved for historical PR workflows.
 
 Measured on 2026-11-17 while restarting the review on all three open fork PRs
 (#11837 quick-selection mode buttons, #11971 move-tool cross-document transfer,

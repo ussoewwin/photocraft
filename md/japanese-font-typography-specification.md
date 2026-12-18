@@ -5,7 +5,7 @@ This document details the architectural specification and implementation of nati
 | Capability | Technical Implementation |
 |---|---|
 | Localized Family Names | Resolves localized native font family names (e.g. `HG行書体`, `ＭＳ ゴシック`, `游明朝`, `メイリオ`, `HG正楷書体-PRO`) via OpenType `name` records (Platform 3 / Language ID 0x0411) |
-| Dynamic UI Locale Coupling | When UI locale is Japanese (`ja`), font menus automatically prioritize localized native family records in `sync_font_names` |
+| Interface Language Coupling | Font names follow `TypePrefs.show_font_names_in_english` in every interface language (upstream `#10321`). With the default `false`, the pickers list each family by its record in the interface language (`rank::shown_name`: the exact language record, else one with the same primary language, else the family name) |
 | Preference Defaults | `TypePrefs.show_font_names_in_english` defaults to `false`, providing immediate localized font listing out of the box |
 | Native Sample Glyph Previews | Fonts containing Hiragana glyphs (`['あ', 'い', 'う']`) dynamically switch preview rendering from Latin `AaBbCc` to Japanese `あいうえお` |
 | High-Resolution Banner | Font picker top preview banner renders `あいうえお` at 40 pt (`Huge`), faithfully reflecting brush weight, termination, and calligraphic nuances |
@@ -25,7 +25,7 @@ In digital typography on Windows, Japanese OpenType/TrueType collections (`.ttc`
 - Platform ID 3 (Windows), Encoding ID 1 (Unicode BMP), Language ID 0x0409 (`en-US`): e.g. `HGGyoshotai`, `MS Gothic`, `Yu Gothic`, `Meiryo`, `HGSeikaishotaiPRO`.
 - Platform ID 3 (Windows), Encoding ID 1 (Unicode BMP), Language ID 0x0411 (`ja-JP`): e.g. `HG行書体`, `ＭＳ ゴシック`, `游ゴシック`, `メイリオ`, `HG正楷書体-PRO`.
 
-Prior to this implementation, the engine fell back to ASCII family names whenever `show_font_names_in_english` was enabled. In professional image editors operating in Japanese locales, native Japanese speakers expect font pickers and character panels to display fonts using their native Japanese names, indexed and sorted accordingly.
+With `show_font_names_in_english` (upstream `#10321`) at its default `false`, font pickers and character panels in a Japanese interface list fonts by these native Japanese names, indexed and sorted accordingly; enabling the preference lists the ASCII family names in every interface language (the fork's Japanese-only override was retired on `2026-12-18`).
 
 ### 1.2 Hiragana Glyph Preview vs. Latin Fallback (`AaBbCc`)
 Standard desktop font menus display a visual sample of each font. Because standard Japanese fonts on Windows contain basic ASCII glyphs for half-width alphanumeric input, naive preview systems checked for ASCII coverage and rendered `AaBbCc`.
@@ -116,12 +116,12 @@ Previously, PhotoCraft maintained duplicate classification heuristics in `crates
 - **Fallback Resolution**: When an ASCII family name does not match CJK heuristics, `rank.rs` evaluates `localized_families` (e.g. native Japanese family names), ensuring consistent classification without redundant code in `photocraft/crates/text`.
 
 ### 3.4 UI Preferences & Font Synchronization (`crates/ui-egui/src/tools/type_tool/fonts.rs`)
-- `TypePrefs.show_font_names_in_english` defaults to `false`.
-- When UI language is set to `ja` (`craft_i18n::current().starts_with("ja")`), localized names are enabled regardless of legacy configurations:
+- `TypePrefs.show_font_names_in_english` (upstream `#10321`) defaults to `false`.
+- The preference is applied as-is in every interface language: the fork's per-language override (`english_font_names`, which forced localized names in a Japanese interface) was retired on `2026-12-18`.
 ```rust
-let show_english = app.session.prefs.type_tool.show_font_names_in_english
-    && !craft_i18n::current().starts_with("ja");
+settings.names_in_english = prefs.type_.show_font_names_in_english;
 ```
+- With `names_in_english` false, `craft::font_manager`'s `shown_name(info, family, language, english)` picks the family's record in the interface language (exact language, else the same primary language, else the family name).
 - Populates `font_names` with `localized_families` while preserving ASCII indexing for persistent document interchange.
 
 ### 3.5 System CJK Fallback Integration (`crates/text/src/cjk.rs`)
@@ -144,7 +144,7 @@ Windows system fallback chains provide seamless rendering across:
    - Built optimized production release binary `photocraft.exe`.
    - Validated font picker display with Windows native Japanese fonts.
 
-> Paths & convergence status updated `2026-12-15` (`photocraft v1.6.8` / `craft-libs v1.3.3`):
+> Paths & convergence status updated `2026-12-19` (`photocraft v1.6.9` / `craft-libs` `v1.3.4`; HEAD `fd4eefc602` / `f59cd08e953a`):
 > - `crates/ui-egui/src/text/font_preview.rs` -> removed in `#15449`; Kana sample injection for `craft::font_manager` (`JAPANESE_FONT_SAMPLE`) now lives in `crates/ui-egui/src/i18n.rs:73` (`framework_catalogs`).
 > - `crates/text/src/fonts.rs` (`localized_fonts_text`) -> converged 100% with upstream (`0` diff as of `2026-12-05`); fork marker `localized_fonts_text` was retired.
 > - Fork UI localization rule (`localized_fonts_ui`) -> retired 2026-12-18: the fork font-name default (`show_font_names_in_english = true`) and the Japanese override (`english_font_names`) were removed to follow upstream `#10321`; `craft-font-manager/src/picker/rank.rs` now uses upstream `shown_name` and font names follow the preference in every interface language (`localized_font_order_tests.rs` restored to upstream).
