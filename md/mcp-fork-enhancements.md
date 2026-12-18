@@ -122,7 +122,7 @@ Latest integrated verification (`photocraft v1.6.9` + the 2026-12-18 font cleanu
 | `photocraft_targeted_tests` (`engine-core` + `ui-egui` + `algo`/`engine-paint`/`automation::command_list_filters`) | **6,179 (10 slow, 12 skipped) + 3 + 489 passed / 0 failed** (`1,480.25s`) |
 | `photocraft_workspace_tests` | **28,805 passed (10 slow, 1 flaky) / 101 skipped / 0 failed** (`6,430.77s`; the flaky is `gpu_tests::full_res_preview::compositor_chunks_keep_their_columns`, passed on retry) |
 | `photocraft_panic_hunt` | **8 passed / 0 failed** (`153.27s`) |
-| `photocraft_test_corpus` | exit 0 (`1,714.49s`), `0` failed; the closing test-binary summaries read `859 passed (2 ignored)` + `795 passed (11 ignored)` |
+| `photocraft_test_corpus` | exit 0 (`1,714.49s`), `0` failed; the two summary lines captured from the log read `859 passed (2 ignored)` + `795 passed (11 ignored)` = **1,654 passed, 13 ignored** |
 | `photocraft_build_release` + §6b MCP sync | exit 0 (`2,262.90s`), CLI `0.24.6 (dev build, fd4eefc60)`, 4/4 backup match, installed `~/.cargo/bin/photocraft-cli.exe` sha256 `047630f0a550b892` (`updated=True`), `tools=20`, `fork_e2e` OK, smoke `EXITED: 0` |
 
 Product files (`fd4eefc602`, `v1.6.9` + the cleanup):
