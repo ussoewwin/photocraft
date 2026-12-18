@@ -11,7 +11,7 @@ specifications, and the procedures that keep the two repositories in step.
 | Verified code | `fd4eefc602` (merges `e1b3598b94` = upstream `70bc214c87`, `4145cc0f1f` = upstream `1eff3e323a`, `b88b7a7ad5` = upstream `faff58fc1d`; `1,018` / `227` / `114` files changed; post-merge commits up to `6eec87cec4`) |
 | `craft-libs` merged | upstream `e4c775e77d..c761a3a993` (`43` files, `+3,239 / -336`) at `ae4ec10628` (repairs `b59b6ad4b4`, `d9671b1eb8`, `071b52331b`), `v1.3.4` (`52a2f16e84`), pinned at `f59cd08e953a` (post-`v1.3.4` font-name cleanup) |
 | `craft-libs` pins | `Cargo.lock` (`111` entries) + `47+2` manifest refs to `ussoewwin/craft-libs` `f59cd08e953a211bc5f2419f90d3d6b53157367a` |
-| `egui` | `2bb73d8a200c75634e547460124e6ed1b280547f` (`= craft::egui_fork::REV`, 14 patches) |
+| `egui` | `2bb73d8a200c75634e547460124e6ed1b280547f` (`= craft::egui_fork::REV`; the 14 egui-family `[patch.crates-io]` entries, `egui_fork::PACKAGES`) |
 | `winit` | `60d49bec0ab21a0f085dd0f89587771d42fdeda4` |
 | `craft-i18n` | `e56d26244b` |
 | Behind upstream at merge | 0 in both repositories (`craft-libs` `c761a3a993`, `photocraft` `faff58fc1d`) |

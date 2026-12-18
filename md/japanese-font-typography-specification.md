@@ -7,8 +7,8 @@ This document details the architectural specification and implementation of nati
 | Localized Family Names | Resolves localized native font family names (e.g. `HG行書体`, `ＭＳ ゴシック`, `游明朝`, `メイリオ`, `HG正楷書体-PRO`) via OpenType `name` records (Platform 3 / Language ID 0x0411) |
 | Interface Language Coupling | Font names follow `TypePrefs.show_font_names_in_english` in every interface language (upstream `#10321`). With the default `false`, the pickers list each family by its record in the interface language (`rank::shown_name`: the exact language record, else one with the same primary language, else the family name) |
 | Preference Defaults | `TypePrefs.show_font_names_in_english` defaults to `false`, providing immediate localized font listing out of the box |
-| Native Sample Glyph Previews | Fonts containing Hiragana glyphs (`['あ', 'い', 'う']`) dynamically switch preview rendering from Latin `AaBbCc` to Japanese `あいうえお` |
-| High-Resolution Banner | Font picker top preview banner renders `あいうえお` at 40 pt (`Huge`), faithfully reflecting brush weight, termination, and calligraphic nuances |
+| Kana Sample Previews | `craft-font-manager`'s `sample_text` (`rank.rs:560`) gives a face that draws every Kana of `KANA_SAMPLE` (`あいうえお`, `rank.rs:259`) that sample as its automatic preview text (`rank.rs:617-622`); a host that names its own preview text keeps it in every row |
+| Sample Rows & Banner | The same sample text is drawn in each row and in the banner (`rank.rs:557-559`); the preview size follows `TypePrefs.font_preview` (`FontPreviewSize::None` .. `Huge`, set in `font_state`, `crates/ui-egui/src/tools/type_tool/fonts.rs:185-192`) |
 | Visual Classification: Serif | Mapped via OpenType `sFamilyClass`, PANOSE, and name patterns (`mincho`, `明朝`, `sung`, `song`, `宋体`, `宋體`) |
 | Visual Classification: Sans Serif | Mapped via name patterns (`gothic`, `ゴシック`, `ｺﾞｼｯｸ`, `meiryo`, `メイリオ`, `hei`, `maru`, `丸ゴシック`) |
 | Visual Classification: Script | Mapped via name patterns (`gyosho`, `行書`, `kaisho`, `楷書`, `sousho`, `草書`, `reisho`, `隷書`, `kanteiryu`, `勘亭流`) including `HG行書体` and `HG正楷書体-PRO` |
@@ -77,10 +77,10 @@ Without explicit classification patterns, Japanese fonts were either dumped into
 |  - names_in_english = the         |     |    - PANOSE & IBM Family Class        |
 |    show_font_names_in_english pref|     |    - CJK Mincho/Gothic/Script/Pop     |
 |                                   |     |    - localized_families fallback      |
-|  * font_preview                   |     |                                       |
-|    - JAPANESE_CORE ['あ','い','う']|     |  * OpenType name table resolution     |
-|    - JAPANESE_SAMPLE "あいうえお" |     |    - StringId::TYPOGRAPHIC_FAMILY     |
-|    - offscreen 18pt / 40pt render |     |    - StringId::FAMILY_NAME (Lang 0x411)|
+|  * i18n.rs:97 (Kana sample row)   |     |  * rank::sample_text / KANA_SAMPLE    |
+|    - fontPicker.sample row        |     |  * OpenType name table resolution     |
+|  * font_state: FontPreviewSize    |     |    - StringId::TYPOGRAPHIC_FAMILY     |
+|    - None..Huge from the pref     |     |    - StringId::FAMILY_NAME (Lang 0x411)|
 +-----------------------------------+     +---------------------------------------+
 ```
 
@@ -96,16 +96,19 @@ OpenType name table records are resolved with language precedence:
 4. If no language tag strictly matches but a name record contains non-ASCII multi-byte characters (`!b.is_ascii()`), it is extracted as the localized representation.
 5. Populates `FaceInfo.localized_family` alongside the standard ASCII `family`.
 
-### 3.2 Dynamic Preview Generation (`crates/ui-egui/src/text/font_preview.rs`)
-In `font_preview.rs`, sample text resolution inspects the font's character mapping:
+### 3.2 Kana Sample Previews (`craft-font-manager/src/picker/rank.rs`, `crates/ui-egui/src/i18n.rs`)
+`crates/ui-egui/src/text/font_preview.rs` (the `JAPANESE_CORE` / `JAPANESE_SAMPLE` offscreen renderer) was removed in `#15449`; neither constant exists in the tree any more. The sample text is resolved by `craft-font-manager` now:
 ```rust
-const JAPANESE_CORE: [char; 3] = ['あ', 'い', 'う'];
-const JAPANESE_SAMPLE: &str = "あいうえお";
+const KANA_SAMPLE: &str = "\u{3042}\u{3044}\u{3046}\u{3048}\u{304A}"; // "あいうえお"   (rank.rs:259)
+fn has_kana_sample(drawn: &dyn Fn(&str) -> bool) -> bool { drawn(KANA_SAMPLE) } // (rank.rs:262)
 ```
-When `JAPANESE_CORE.iter().copied().all(|c| face.has_char(c))` evaluates to `true`:
-- The primary sample string switches to `"あいうえお"`.
-- Offscreen rasterization renders the sample at medium menu size (18 pt) and banner size (40 pt).
-- Provides immediate visual discrimination between Mincho, Gothic, Gyosho, and Kaisho typefaces.
+`sample_text` (`rank.rs:560`) returns, for a family's regular face:
+- `KANA_SAMPLE` when the sample is the automatic one and the face draws (inked) every Kana (`rank.rs:617-622`),
+- else the picker's sample word (`fontPicker.sample`, `picker.rs:78`) when the face draws it, else the shown family name, else the first of the script samples it draws, else the first glyphs the face has (`rank.rs:623-626`).
+
+PhotoCraft supplies the Japanese sample word itself: `JAPANESE_FONT_SAMPLE` (`crates/ui-egui/src/i18n.rs:97`) adds the catalog row `@id\tfontPicker.sample\tあいうえお` to the Japanese catalog while no catalog translates it (`framework_catalogs`, `i18n.rs:73`).
+
+The same text is drawn in each row and in the banner (`rank.rs:557-559`), and the preview size is `TypePrefs.font_preview` (`FontPreviewSize::None` .. `Huge`, set in `font_state`, `crates/ui-egui/src/tools/type_tool/fonts.rs:185-192`), so Mincho, Gothic, Gyosho and Kaisho faces are told apart at a glance.
 
 ### 3.3 Visual Class Classification (Consolidated in `craft-font-manager/rank.rs`)
 Previously, PhotoCraft maintained duplicate classification heuristics in `crates/text/src/font_class.rs`. In v1.3.6, this downstream logic was completely consolidated into `craft-libs/crates/font-manager/src/picker/rank.rs` with `localized_families` fallback, establishing a single source of truth (SSOT) across the workspace:
@@ -138,11 +141,11 @@ Windows system fallback chains provide seamless rendering across:
 ## 4. Verification & Validation
 
 1. **Unit Testing**:
-   - `craft-font-manager`: `tests/it/picker.rs` validates comprehensive classification of `MS Mincho`, `游明朝`, `MS Gothic`, `游ゴシック`, `Meiryo`, `メイリオ`, `HGGyoshotai`, `HG行書体`, `HG正楷書体-PRO`, and `UD デジタル 教科書体` (60 passed, 0 failed).
-   - `photocraft-text`: `cjk::tests::type_tool_fallback_follows_locale` validates locale-driven candidate ordering; `tests::works_without_craft_fonts` validates fallback stability (6 passed, 0 failed).
+   - `craft-font-manager`: `tests/it/picker.rs` (`classifies_japanese_and_cjk_families`, `picker.rs:581`) validates the classification of `MS Mincho`, `游明朝`, `MS Gothic`, `游ゴシック`, `Meiryo`, `メイリオ`, `HGGyoshotai`, `HG行書体`, `HG正楷書体-PRO`, and `UD デジタル 教科書体`; the file declares 79 `#[trial]` functions. The suite total measured at `f59cd08e953a` is `craftlibs_fork_tests` **7,257 passed (1 slow), 3 skipped**.
+   - `photocraft-text`: `cjk::tests::type_tool_fallback_follows_locale` (`crates/text/src/cjk.rs:733`) validates locale-driven candidate ordering; `tests::works_without_craft_fonts` (`crates/text/src/tests.rs:2652`) validates fallback stability. The suite total measured at `fd4eefc602` is `photocraft_workspace_tests` **28,805 passed (10 slow, 1 flaky), 101 skipped**.
 2. **Binary Verification**:
-   - Built optimized production release binary `photocraft.exe`.
-   - Validated font picker display with Windows native Japanese fonts.
+   - `photocraft_build_release` at `fd4eefc602`: `photocraft.exe` 382,364,160 B (`06C86585E51A8D83`), smoke `EXITED: 0`.
+   - The font picker display with Windows native Japanese fonts was not re-validated by hand in this round.
 
 > Paths & convergence status updated `2026-12-19` (`photocraft v1.6.9` / `craft-libs` `v1.3.4`; verified `fd4eefc602` / `f59cd08e953a`):
 > - `crates/ui-egui/src/text/font_preview.rs` -> removed in `#15449`; Kana sample injection for `craft::font_manager` (`JAPANESE_FONT_SAMPLE`) now lives in `crates/ui-egui/src/i18n.rs:73` (`framework_catalogs`).
