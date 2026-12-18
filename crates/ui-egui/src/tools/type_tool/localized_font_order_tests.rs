@@ -53,29 +53,23 @@ fn jetbrains_mono_with_family_record(encoding: u16, language: u16, label: &[u8])
     bytes
 }
 
-fn catalog_with(language_id: u16) -> Arc<Catalog> {
+#[test]
+fn font_name_preference_keeps_family_order_search_and_recents() {
     let catalog = Arc::new(Catalog::new(FontEnv { os: Os::None, ..FontEnv::default() }).with_font_service(false));
-    for bytes in [photocraft_text::fonts::INTER_REGULAR.clone(), localized_jetbrains_mono_in(language_id, LOCALIZED_NAME)] {
+    for bytes in [photocraft_text::fonts::INTER_REGULAR.clone(), localized_jetbrains_mono()] {
         catalog.add_bytes(bytes, Source::Bundled, &Limits::default()).unwrap();
     }
     catalog.rescan();
-    catalog
-}
 
-#[test]
-fn font_name_preference_keeps_family_order_search_and_recents() {
-    let _language = crate::i18n::language_scope(crate::i18n::Lang::EN);
-    let filters = FontFilters::default();
-
-    let fr_catalog = catalog_with(0x040C);
-    let fr_families = FamilyInfos::of(&fr_catalog);
     let mut app = crate::PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
     app.ui.recent_fonts = vec!["JetBrains Mono".to_owned(), "Inter".to_owned()];
+    let families = FamilyInfos::of(&catalog);
+    let filters = FontFilters::default();
 
     for (english, label) in [(true, "JetBrains Mono"), (false, LOCALIZED_NAME)] {
         app.run("prefs.set", json!({"path": "type.showFontNamesInEnglish", "value": english})).unwrap();
         let font_state = super::font_state(&app);
-        let rows = |query| family_rows(&fr_catalog, &fr_families, query, Some(&font_state.settings), &filters, &[], "fr");
+        let rows = |query| family_rows(&catalog, &families, query, Some(&font_state.settings), &filters, &[], "ja");
         let unfiltered = rows("");
         let (recent, all): (Vec<_>, Vec<_>) = unfiltered.iter().partition(|row| row.recent);
         assert_eq!(all.iter().map(|row| row.family.as_str()).collect::<Vec<_>>(), ["Inter", "JetBrains Mono"],);
@@ -87,27 +81,6 @@ fn font_name_preference_keeps_family_order_search_and_recents() {
             assert_eq!(matched.len(), 1, "query {query:?}");
             assert_eq!(matched[0].family, "JetBrains Mono");
             assert_eq!(matched[0].shown, label);
-            assert!(!matched[0].recent);
-        }
-    }
-
-    let ja_catalog = catalog_with(0x0411);
-    let ja_families = FamilyInfos::of(&ja_catalog);
-    for english in [true, false] {
-        app.run("prefs.set", json!({"path": "type.showFontNamesInEnglish", "value": english})).unwrap();
-        let font_state = super::font_state(&app);
-        let rows = |query| family_rows(&ja_catalog, &ja_families, query, Some(&font_state.settings), &filters, &[], "ja");
-        let unfiltered = rows("");
-        let (recent, all): (Vec<_>, Vec<_>) = unfiltered.iter().partition(|row| row.recent);
-        assert_eq!(all.iter().map(|row| row.family.as_str()).collect::<Vec<_>>(), ["Inter", "JetBrains Mono"],);
-        assert_eq!(recent.iter().map(|row| row.family.as_str()).collect::<Vec<_>>(), ["JetBrains Mono", "Inter"],);
-        assert_eq!(all[1].shown, LOCALIZED_NAME);
-
-        for query in ["JetBrains", LOCALIZED_NAME] {
-            let matched = rows(query);
-            assert_eq!(matched.len(), 1, "query {query:?}");
-            assert_eq!(matched[0].family, "JetBrains Mono");
-            assert_eq!(matched[0].shown, LOCALIZED_NAME);
             assert!(!matched[0].recent);
         }
     }

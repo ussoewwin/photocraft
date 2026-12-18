@@ -141,13 +141,6 @@ pub(super) fn preview_line(chars: impl Iterator<Item = char>) -> Option<String> 
     (!line.is_empty()).then_some(line)
 }
 
-/// Show the families by their English names. This is the one place the fork differs from the upstream
-/// default: the preference decides, except in a Japanese interface, which lists the families by their
-/// Japanese names (ＭＳ Ｐ明朝, not MS PMincho) as Photoshop does, whatever the preference says.
-pub(super) fn english_font_names(preference: bool, language: &str) -> bool {
-    preference && !language.starts_with("ja")
-}
-
 /// The scripts the font pickers' script row offers: Latin, the Indic scripts, then the East Asian ones and Thai.
 const PICKER_SCRIPTS: [FontScript; 13] = [
     FontScript::Latin,
@@ -197,7 +190,7 @@ pub(crate) fn font_state(app: &PhotocraftApp) -> FontSourceState {
         FontPreview::ExtraLarge => FontPreviewSize::ExtraLarge,
         FontPreview::Huge => FontPreviewSize::Huge,
     };
-    settings.names_in_english = english_font_names(prefs.type_.show_font_names_in_english, crate::i18n::current().code());
+    settings.names_in_english = prefs.type_.show_font_names_in_english;
     let catalog = photocraft_text::fonts::catalog();
     let served = photocraft_text::served::families().into_iter().filter(|f| catalog.family(f).is_none()).collect();
     FontSourceState { before: settings.clone(), settings, filters: app.ui.font_filters.clone(), preview_text: preview_text(app), served }
@@ -205,7 +198,6 @@ pub(crate) fn font_state(app: &PhotocraftApp) -> FontSourceState {
 
 #[cfg(test)]
 #[path = "localized_font_order_tests.rs"]
-#[allow(dead_code)]
 mod localized_font_order_tests;
 
 impl FontSourceState {
