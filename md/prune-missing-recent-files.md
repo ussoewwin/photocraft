@@ -39,7 +39,7 @@ Home screen Grid/List click (home_recent_ui::act -> open_recent_gate -> app.open
 
 1. Checks `self.ui.recent_files.iter().any(|p| p == path)` first so non-recent opens never perform extra filesystem calls or touch preferences.
 2. Checks `std::fs::metadata(path).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)` (gated with `#[cfg(not(target_arch = "wasm32"))]`).
-3. Only when `NotFound` is confirmed, calls `self.remove_recent(path)` (`app/files.rs:55-66`), which:
+3. Only when `NotFound` is confirmed, calls `self.remove_recent(path)` (`app/files.rs:55-62`), which:
    - removes `path` from `self.ui.recent_files` (immediately updating the Home screen Grid/List and **File › Open Recent** menu),
    - removes `path` from `self.session.prefs` (`file_handling.recent_files`, persisting across restarts), and
    - invalidates `path` in `self.thumbnail_cache`.

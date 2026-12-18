@@ -73,9 +73,9 @@ Without explicit classification patterns, Japanese fonts were either dumped into
 +-----------------------------------+     +---------------------------------------+
 |  crates/ui-egui                   |     |  craft-libs / craft-font-manager      |
 |                                   |     |                                       |
-|  * sync_font_names                |     |  * rank::classify (SSOT)              |
-|    - checks i18n::current()       |     |    - PANOSE & IBM Family Class        |
-|    - unblocks localized_families  |     |    - CJK Mincho/Gothic/Script/Pop     |
+|  * font_state (type_tool/fonts.rs)|     |  * rank::classify (SSOT)              |
+|  - names_in_english = the         |     |    - PANOSE & IBM Family Class        |
+|    show_font_names_in_english pref|     |    - CJK Mincho/Gothic/Script/Pop     |
 |                                   |     |    - localized_families fallback      |
 |  * font_preview                   |     |                                       |
 |    - JAPANESE_CORE ['あ','い','う']|     |  * OpenType name table resolution     |
@@ -144,8 +144,9 @@ Windows system fallback chains provide seamless rendering across:
    - Built optimized production release binary `photocraft.exe`.
    - Validated font picker display with Windows native Japanese fonts.
 
-> Paths & convergence status updated `2026-12-19` (`photocraft v1.6.9` / `craft-libs` `v1.3.4`; HEAD `fd4eefc602` / `f59cd08e953a`):
+> Paths & convergence status updated `2026-12-19` (`photocraft v1.6.9` / `craft-libs` `v1.3.4`; verified `fd4eefc602` / `f59cd08e953a`):
 > - `crates/ui-egui/src/text/font_preview.rs` -> removed in `#15449`; Kana sample injection for `craft::font_manager` (`JAPANESE_FONT_SAMPLE`) now lives in `crates/ui-egui/src/i18n.rs:73` (`framework_catalogs`).
 > - `crates/text/src/fonts.rs` (`localized_fonts_text`) -> converged 100% with upstream (`0` diff as of `2026-12-05`); fork marker `localized_fonts_text` was retired.
+> - `sync_font_names` (the v1.3.6-era coupling that checked `i18n::current()`) -> no longer exists; the preference is applied in `font_state` (`crates/ui-egui/src/tools/type_tool/fonts.rs:193`) and the language rule is `craft-font-manager`'s `shown_name` (`rank.rs:694`).
 > - Fork UI localization rule (`localized_fonts_ui`) -> retired 2026-12-18: the fork font-name default (`show_font_names_in_english = true`) and the Japanese override (`english_font_names`) were removed to follow upstream `#10321`; `craft-font-manager/src/picker/rank.rs` now uses upstream `shown_name` and font names follow the preference in every interface language (`localized_font_order_tests.rs` restored to upstream).
 

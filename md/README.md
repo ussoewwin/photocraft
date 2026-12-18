@@ -3,11 +3,11 @@
 This directory holds the round documents (one set per upstream sync), the fork's feature
 specifications, and the procedures that keep the two repositories in step.
 
-## Current state (2026-12-19, `v1.6.9` + the 2026-12-18 font cleanup; HEAD `fd4eefc602`)
+## Current state (2026-12-19, `v1.6.9` + the 2026-12-18 font cleanup; verified `fd4eefc602`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.6.9` (`7263a02ad0`: `CHANGELOG.md` + the five `2026-12-18` round documents); `HEAD` adds `0764c16625` (pin `f59cd08e953a`) and `fd4eefc602` (font cleanup; next release `v1.7.0`) |
+| Release | `v1.6.9` (`7263a02ad0`: `CHANGELOG.md` + the five `2026-12-18` round documents); `main` adds `0764c16625` (pin `f59cd08e953a`) and `fd4eefc602` (font cleanup; next release `v1.7.0`), then docs-only commits |
 | Verified code | `fd4eefc602` (merges `e1b3598b94` = upstream `70bc214c87`, `4145cc0f1f` = upstream `1eff3e323a`, `b88b7a7ad5` = upstream `faff58fc1d`; `1,018` / `227` / `114` files changed; post-merge commits up to `6eec87cec4`) |
 | `craft-libs` merged | upstream `e4c775e77d..c761a3a993` (`43` files, `+3,239 / -336`) at `ae4ec10628` (repairs `b59b6ad4b4`, `d9671b1eb8`, `071b52331b`), `v1.3.4` (`52a2f16e84`), pinned at `f59cd08e953a` (post-`v1.3.4` font-name cleanup) |
 | `craft-libs` pins | `Cargo.lock` (`111` entries) + `47+2` manifest refs to `ussoewwin/craft-libs` `f59cd08e953a211bc5f2419f90d3d6b53157367a` |
@@ -24,7 +24,7 @@ specifications, and the procedures that keep the two repositories in step.
 | `photocraft_targeted_tests` | `fd4eefc602` | `6,179 (10 slow, 12 skipped)` + `3 (3,296 skipped)` + `489 (11,405 skipped)`, `1,480.25s` |
 | `photocraft_workspace_tests` | `fd4eefc602` | `28,805 passed (10 slow, 1 flaky), 101 skipped, 0 failed` (the flaky, `gpu_tests::full_res_preview::compositor_chunks_keep_their_columns`, passed on retry), `6,430.77s` |
 | `photocraft_panic_hunt` | `fd4eefc602` | `8 passed, 0 failed, 2 filtered out`, `153.27s` |
-| `photocraft_test_corpus` | `fd4eefc602` | `859` passed (2 ignored) + `795` passed (11 ignored) (`1,654` passed, `0` failed), `1,714.49s` |
+| `photocraft_test_corpus` | `fd4eefc602` | exit 0, `0` failed (`1,714.49s`); the log's closing test-binary summaries read `859 passed; 2 ignored` and `795 passed; 11 ignored` (the earlier binaries' totals were not captured before cleanup removed the log) |
 | `photocraft_build_release` | `fd4eefc602` | 4/4 products match backup + MCP sync (`updated=True, tools=20, fork_e2e OK`, installed sha256 `047630f0a550b892`), `2,262.90s` |
 | `craftlibs_*` (4 suites) | `f59cd08e953a` | `103 / 7,257 (3 skipped) + 172 / exit 0 / 31,474` passed (`83` skipped), `5,160.91s` |
 

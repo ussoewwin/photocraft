@@ -399,7 +399,7 @@ The script that copied upstream files into the working tree no longer lists `cra
 > **Note (2026-12-16).** This subsection records the local sync script as it stood at the time of that
 > repair; that script lived outside this repository and its identifiers below (`upstream_only_prefixes`,
 > `FORK_PROTECTED_TOKENS`, `VERIFICATION_CRATES`) are not part of the current automation. Fork protection
-> today is the `photocraft_sync` MCP server (`photocraft_sync_core.py`, v2.8.1): 24 `PHOTOCRAFT_FORK_MARKERS`
+> today is the `photocraft_sync` MCP server (`photocraft_sync_core.py`, v2.8.1): 24 `PHOTOCRAFT_FORK_MARKERS` (25 until `localized_fonts_ui` was retired on 2026-12-18)
 > (regular-expression conditions, some requiring a minimum match count) checked on `photocraft_preflight`,
 > `photocraft_merge`, `photocraft_job_start` and `photocraft_release_publish`, and the fork test packages
 > `CRAFTLIBS_FORK_CRATES` run by `craftlibs_fork_tests` (craft-font-manager, craft-font-store, craft-audio,
