@@ -3,19 +3,19 @@
 This document specifies the fork-side enhancements added to PhotoCraft's engine commands, selection/fill algorithms, and `photocraft_sync` MCP automation pipeline to improve command discovery, clipping-group layer placement, line-art gap-closing fills, selection-result visibility, and Windows MCP deployment reliability.
 
 - **Key commits:** `9a7b90cf10` (`Add command_list opacity/blend keywords, aboveClipGroup layer placement, and closeGaps for Magic Wand and Paint Bucket`; aligned through `v1.6.9` `fd4eefc602`); `6cf5bfe25c` (`engine-core: report selection bounds, area and delta from selection commands`, 2026-12-16)
-- **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/algo`, `crates/engine-core`, `crates/engine-paint`, `crates/automation`); `craft-libs` (`v1.3.4` `f59cd08e953a`: `crates/automation`, `crates/control`) carries `0` diff for these features.
+- **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/algo`, `crates/engine-core`, `crates/engine-paint`, `crates/automation`); `craft-libs` (`v1.3.4` `f59cd08e953a`: `crates/automation`, `crates/control`) carries `0` diff for these features (its only fork delta in those crates is in `crates/automation/tests/it/{control,synthetic}.rs`, unrelated to them).
 - **Key files (`v1.6.9` verified line positions):**
   - `crates/engine-core/src/registry.rs:147-148` (`SEARCH_KEYWORDS` entries for `layer.setProps` and `layer.layerStyle.blendingOptions`)
   - `crates/automation/tests/it/mcp.rs:176-212` (`command_list_filters` opacity & blend-mode assertions)
   - `crates/engine-core/src/clip_group.rs:54,387-403` (`top_of`, `new_layer_above_clip_group_exits_the_group_unclipped`)
-  - `crates/engine-core/src/new_layer.rs:70-135,229-243` (`NewLayerPosition::AboveClipGroup`)
+  - `crates/engine-core/src/new_layer.rs:71-75,122,233` (`NewLayerPosition::AboveClipGroup`, its use in `insert_new` and the `"aboveClipGroup"` parse)
   - `crates/engine-core/src/cmd/table/model/layer_menu.rs:30` (`layer.new.layer` `params` doc)
-  - `crates/algo/src/selection.rs:719-1065,1177,1280` (`flood_fill_with_gap_closing`, `WandMatch.close_gaps`, `bucket_region_rgba8_with_gap_closing`, `wand_region_bucket_with_gap_closing`)
+  - `crates/algo/src/selection.rs:724-744,801-816,1054-1069,1280-1296` (`bucket_region_rgba8_with_gap_closing`, `wand_region_bucket_with_gap_closing`, `flood_fill_with_gap_closing`, `WandMatch` with `close_gaps`)
   - `crates/algo/src/selection/tests.rs:845-922` (`gap_closing_bridges_small_line_art_gaps_without_corner_loss_or_diagonal_leaks`)
   - `crates/algo/src/paint.rs:542-590` (`bucket_fill_inks_with_gap_closing`)
   - `crates/engine-core/src/cmd/selection_cmds.rs:232-249,319` (`MAX_CLOSE_GAPS`, `parse_close_gaps`, `select.magicWand`)
   - `crates/engine-core/src/cmd/selection_cmds/tests.rs:974-1003` (`magic_wand_close_gaps_bridges_open_line_art_and_validates_bounds`)
-  - `crates/engine-paint/src/cmd/paint_cmds.rs:88-225,574` (`paint.bucket` `closeGaps` handling)
+  - `crates/engine-paint/src/cmd/paint_cmds.rs:88-248,1058-1067` (`paint.bucket` `closeGaps` handling and its spec)
   - `crates/engine-paint/src/cmd/paint_cmds/tests.rs:461-505` (`bucket_close_gaps_fills_gapped_line_art_on_active_layer_and_all_layers`)
   - `crates/engine-core/src/cmd/atn_cmds/steps_layer.rs:604` (refuse `.atn` export when `closeGaps != 0`)
   - `crates/engine-core/src/inspect.rs` (`selection_area`, `selection_summary`, `selection_delta`, `active_selection_delta`; `"selectionArea"` in `document.inspect`)

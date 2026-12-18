@@ -24,7 +24,7 @@ specifications, and the procedures that keep the two repositories in step.
 | `photocraft_targeted_tests` | `fd4eefc602` | `6,179 (10 slow, 12 skipped)` + `3 (3,296 skipped)` + `489 (11,405 skipped)`, `1,480.25s` |
 | `photocraft_workspace_tests` | `fd4eefc602` | `28,805 passed (10 slow, 1 flaky), 101 skipped, 0 failed` (the flaky, `gpu_tests::full_res_preview::compositor_chunks_keep_their_columns`, passed on retry), `6,430.77s` |
 | `photocraft_panic_hunt` | `fd4eefc602` | `8 passed, 0 failed, 2 filtered out`, `153.27s` |
-| `photocraft_test_corpus` | `fd4eefc602` | exit 0, `0` failed (`1,714.49s`); the log's closing test-binary summaries read `859 passed; 2 ignored` and `795 passed; 11 ignored` (the earlier binaries' totals were not captured before cleanup removed the log) |
+| `photocraft_test_corpus` | `fd4eefc602` | exit 0, `0` failed (`1,714.49s`); the log lines captured at the time read `859 passed; 2 ignored` and `795 passed; 11 ignored` (no total is stated here: the job log is no longer on disk) |
 | `photocraft_build_release` | `fd4eefc602` | 4/4 products match backup + MCP sync (`updated=True, tools=20, fork_e2e OK`, installed sha256 `047630f0a550b892`), `2,262.90s` |
 | `craftlibs_*` (4 suites) | `f59cd08e953a` | `103 / 7,257 (3 skipped) + 172 / exit 0 / 31,474` passed (`83` skipped), `5,160.91s` |
 
@@ -68,7 +68,8 @@ upstream change there has a 2-line surface to conflict with.
 
 Object Selection needs no marker for the same reason: upstream now carries `ObjectFinderMode`
 (`state/tool_options.rs:16`), `object_finder_mode` (line 341), `finder_buttons` and
-`object_selection`, and the fork's copies are byte-identical to upstream (`0` lines of diff), so the
+`object_selection`, and the fork's copies of those items are byte-identical to upstream (the file's only fork
+delta is the SAM 3 fields), so the
 fork contributes nothing there and nothing has to be released.
 
 ## Round documents
