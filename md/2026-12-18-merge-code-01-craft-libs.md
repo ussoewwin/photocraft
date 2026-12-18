@@ -1,0 +1,9 @@
+# 01 — craft-libs pin & cross-repo changes (`v1.3.4`, pin `071b52331bf9`)
+
+- **craft-libs merge:** `ae4ec10628` merges upstream `main` `e4c775e77d..c761a3a993` (`43 files changed, 3,239 insertions(+), 336 deletions(-)`), clean (0 conflicts, 0 dual-modified kept files).
+- **Post-merge repairs:**
+  - `b59b6ad4b4` (`fix(nightly): report plain paths from resolved portable-copy ancestors`) — `crates/nightly/src/validate.rs`: `resolve_existing_prefix` returns `without_verbatim_prefix(canonical)` on both paths; the new helper strips the Windows verbatim `\\?\` / `\\?\UNC\` prefixes.
+  - `d9671b1eb8` (`font-manager: a Korean interface lists fonts by their own names`) — `crates/font-manager/src/picker/rank.rs`: `shown_localized` adds `let is_ko = primary(language) == "ko";` and the guard `(!is_ja && !is_ko && english)`.
+  - `071b52331b` (`draw: the gradient overlay add band leaves out the start's surroundings (upstream 639396c9)`) — `crates/draw/src/ui/gradient/gradient_overlay/parts.rs`: `ADD_SKIP = 13.0`, `ADD_SKIP_FROM = 8.0`, the `add_band` polygon leaves out the start's surroundings.
+- **Pins in photocraft:** 49 manifest refs (47 root `Cargo.toml` + `crates/engine-core/Cargo.toml` + `crates/ipp/Cargo.toml`) and 111 `Cargo.lock` package entries at `071b52331bf94e11f55298fa205938e27e6d25b9`; `egui_fork::REV = 2bb73d8a200c75634e547460124e6ed1b280547f`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`.
+- **Deliberate pin stop:** a merge of the newer craft-libs tip (`8b815ed1ee`, `b19c16cd77cd`, upstream `0c07ecc406`) was made and then reverted by restoring fork main to `d9671b1eb8` before the `071b52331b` commit; it is kept on `backup-tip-merge-20261218`. The tip carries `RecentBrush` / `BrushPickerState::recent` (42644d31d7, 1fe610ad1e) that upstream photocraft has not adopted.
