@@ -34,6 +34,8 @@ pub enum Tool {
     MagicEraser,
     Gradient,
     PaintBucket,
+    /// Outline Fill: a Lasso outline that fills the enclosed area instead of selecting it (#13506).
+    OutlineFill,
     Type,
     VerticalType,
     /// Horizontal Type Mask: types a selection in the shape of the glyphs, no type layer.
@@ -122,6 +124,7 @@ impl Tool {
             Self::MagicEraser => "magicEraser",
             Self::Gradient => "gradient",
             Self::PaintBucket => "paintBucket",
+            Self::OutlineFill => "outlineFill",
             Self::Type => "type",
             Self::VerticalType => "verticalType",
             Self::HorizontalTypeMask => "horizontalTypeMask",
@@ -183,7 +186,7 @@ impl Tool {
             .copied()
     }
 
-    pub const ALL: [Tool; 73] = [
+    pub const ALL: [Tool; 74] = [
         Tool::Move,
         Tool::Artboard,
         Tool::RectMarquee,
@@ -212,6 +215,7 @@ impl Tool {
         Tool::MagicEraser,
         Tool::Gradient,
         Tool::PaintBucket,
+        Tool::OutlineFill,
         Tool::Type,
         Tool::VerticalType,
         Tool::HorizontalTypeMask,
@@ -292,6 +296,7 @@ impl Tool {
             Tool::Frame => "Frame Tool",
             Tool::Gradient => "Gradient Tool",
             Tool::PaintBucket => "Paint Bucket Tool",
+            Tool::OutlineFill => "Outline Fill Tool",
             Tool::Type => "Horizontal Type Tool",
             Tool::VerticalType => "Vertical Type Tool",
             Tool::HorizontalTypeMask => "Horizontal Type Mask Tool",
@@ -388,7 +393,7 @@ impl Tool {
             Tool::MagicWand => 'W',
             Tool::Crop | Tool::PerspectiveCrop | Tool::Slice | Tool::SliceSelect => 'C',
             Tool::Frame => 'K',
-            Tool::Gradient | Tool::PaintBucket => 'G',
+            Tool::Gradient | Tool::PaintBucket | Tool::OutlineFill => 'G',
             Tool::Type | Tool::VerticalType | Tool::HorizontalTypeMask | Tool::VerticalTypeMask => 'T',
             Tool::Hand => 'H',
             Tool::RotateView => 'R',
@@ -426,7 +431,7 @@ impl Tool {
             Tool::MagicWand => "W",
             Tool::Sam3Select => "✳",
             Tool::Crop => "C",
-            Tool::Gradient | Tool::PaintBucket => "G",
+            Tool::Gradient | Tool::PaintBucket | Tool::OutlineFill => "G",
             Tool::Type | Tool::VerticalType | Tool::HorizontalTypeMask | Tool::VerticalTypeMask => "T",
             Tool::Hand => "✋",
             Tool::RotateView => "🧭",

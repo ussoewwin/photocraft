@@ -56,21 +56,7 @@ static I18N: LazyLock<I18n> = LazyLock::new(|| {
     i18n
 });
 
-/// The same catalogs for the craft framework's components, which take their words from the
-/// framework's own craft-i18n through the `Host`.
-///
-/// One row is PhotoCraft's own: the font picker's sample. A Japanese interface samples each row
-/// in the family's own face, and Photoshop draws Kana there (`あいうえお`), not Latin; the
-/// picker falls back to the family's name for a face that can't draw the sample, so a Latin-only
-/// font still shows itself.
-pub(crate) fn framework_i18n() -> &'static std::sync::Arc<craft::i18n::I18n> {
-    static FRAMEWORK: LazyLock<std::sync::Arc<craft::i18n::I18n>> = LazyLock::new(|| std::sync::Arc::new(framework_catalogs()));
-    &FRAMEWORK
-}
-
-/// The framework's catalogs: the embedded ones, with `settingsPage.integrations` aliased and
-/// `JAPANESE_FONT_SAMPLE` added while no catalog translates the font picker's sample.
-fn framework_catalogs() -> craft::i18n::I18n {
+fn new_framework_i18n() -> craft::i18n::I18n {
     let offered: Vec<&str> = LANGUAGES.iter().map(|l| l.code).collect();
     let (probe, _) = craft::i18n::I18n::new(CRAFT_I18N, &offered);
     let ja_has_sample = probe.from_code("ja").is_some_and(|ja| probe.get(ja, "@id", FONT_PICKER_SAMPLE).is_some());
@@ -87,6 +73,25 @@ fn framework_catalogs() -> craft::i18n::I18n {
         (code.to_owned(), shared.to_owned(), app)
     });
     craft::i18n::I18n::from_owned(catalogs, &offered).0
+}
+
+/// The same catalogs for the craft framework's components, which take their words from the
+/// framework's own craft-i18n through the `Host`.
+///
+/// One row is PhotoCraft's own: the font picker's sample. A Japanese interface samples each row
+/// in the family's own face, and Photoshop draws Kana there (`あいうえお`), not Latin; the
+/// picker falls back to the family's name for a face that can't draw the sample, so a Latin-only
+/// font still shows itself.
+pub(crate) fn framework_i18n() -> &'static std::sync::Arc<craft::i18n::I18n> {
+    static FRAMEWORK: LazyLock<std::sync::Arc<craft::i18n::I18n>> = LazyLock::new(|| std::sync::Arc::new(new_framework_i18n()));
+    &FRAMEWORK
+}
+
+#[cfg(test)]
+pub(crate) fn framework_i18n_in_number_region(tag: &str) -> craft::i18n::I18n {
+    let i18n = new_framework_i18n();
+    i18n.set_region(&craft::i18n::Region::from_tag(tag), craft::i18n::Digits::Latin);
+    i18n
 }
 
 /// The font picker's sample word: craft-libs' `picker::FontPickerWords::sample`.

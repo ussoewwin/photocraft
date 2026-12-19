@@ -55,6 +55,7 @@ const TOOL_KEYS: &[(&str, &[u8; 4])] = &[
     ("MagicEraser", b"mera"),
     ("Gradient", b"bndT"),
     ("PaintBucket", b"buck"),
+    ("OutlineFill", b"outf"),
     ("Blur", b"blur"),
     ("Sharpen", b"shar"),
     ("Smudge", b"smud"),
