@@ -41,7 +41,7 @@ Four practical bottlenecks surfaced during headless MCP image editing and integr
    - Automatic `photocraft` MCP deployment (`sync_photocraft_mcp`): copies `target\release\photocraft-cli.exe` to `~/.cargo/bin/photocraft-cli.exe` (rotating any locked live Windows handle to `photocraft-cli.exe.old.<ts>.<pid>`) and executes a sequential stdio JSON-RPC `initialize` -> `tools/list` -> `fork_e2e` suite (`command_list(filter="opacity")`, `layer.new.layer` `position: "aboveClipGroup"`, `select.magicWand` `closeGaps=6`, selection observability: `select.magicWand` `selectionBounds` / `selectionArea` / `deltaArea` and `document.inspect` `selectionArea`, `paint.bucket` `closeGaps=6`) after `photocraft_build_release`, `photocraft_cleanup`, and before `photocraft_release_publish`. It never touches Antigravity's files (no `~/.gemini` config sync).
    - Upstream-resolved conflict scaffold alignment (`_extract_release_facts`): falls back to `git diff <merge_sha>^1 <merge_sha> -- <path>` when `<merge_sha>^2..<merge_sha>` is empty for `--theirs`-resolved conflict files, keeping scaffold generation aligned with `validate_release_notes`.
    - `photocraft_targeted_tests` targeted gate pack: explicitly executes `test(gap_closing) or test(bucket_close_gaps) or test(command_list_filters)` across `photocraft-algo`, `photocraft-engine-paint`, and `photocraft-automation`, the `photocraft-ui-egui` filter pack (`test(prefs::prefs_ui) or test(quick_selection) or test(layer_transfer) or test(font_picker)`), alongside the full `photocraft-engine-core` suite.
-   - `photocraft_sync` fork marker guard (`check_photocraft_fork_markers`, 25 markers total) enforced on `photocraft_preflight`, `photocraft_merge`, `photocraft_job_start`, and `photocraft_release_publish`.
+   - `photocraft_sync` fork marker guard (`check_photocraft_fork_markers`, 26 markers total) enforced on `photocraft_preflight`, `photocraft_merge`, `photocraft_job_start`, and `photocraft_release_publish`.
 
 ---
 
@@ -107,7 +107,7 @@ passable mask (similar(i) && inside(i))
 
 ## 4. Merge Policy
 
-- During `upstream/main` merges, keep all 12 MCP fork markers listed above (25 markers total across `photocraft`) intact and preserve `position: "aboveClipGroup"` in `new_layer.rs` / `layer_menu.rs`, `SEARCH_KEYWORDS` additions in `registry.rs`, `closeGaps` wiring in `algo/src/{selection,paint}.rs`, `selection_cmds.rs`, `paint_cmds.rs`, and `steps_layer.rs`, and the selection result summary (`selection_area` / `selection_summary` / `selection_delta` / `active_selection_delta` and `selectionArea` in `inspect.rs`; `selection_result` in `selection_cmds.rs`; `active_selection_delta` in `select_menu.rs`).
+- During `upstream/main` merges, keep all 12 MCP fork markers listed above (26 markers total across `photocraft`) intact and preserve `position: "aboveClipGroup"` in `new_layer.rs` / `layer_menu.rs`, `SEARCH_KEYWORDS` additions in `registry.rs`, `closeGaps` wiring in `algo/src/{selection,paint}.rs`, `selection_cmds.rs`, `paint_cmds.rs`, and `steps_layer.rs`, and the selection result summary (`selection_area` / `selection_summary` / `selection_delta` / `active_selection_delta` and `selectionArea` in `inspect.rs`; `selection_result` in `selection_cmds.rs`; `active_selection_delta` in `select_menu.rs`).
 - If upstream extends `layer.new.layer`, `select.magicWand`, or `paint.bucket` `params` strings, merge both options cleanly so `param_schema` round-trip and `no_registry_range_is_left_as_prose` continue to pass without touching upstream defaults or assertions.
 
 ---

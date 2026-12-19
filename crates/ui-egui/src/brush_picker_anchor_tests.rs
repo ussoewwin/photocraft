@@ -1,4 +1,5 @@
-//! #25074: the Brush Preset picker opened from the options bar's chip is about 280 x 360 and centred under the chip.
+//! The Brush Preset picker opened from the options bar's chip hangs under the chip and fits its content up to the
+//! dropdown's share. (Fork: the fixed 280 x 360 opening size of #25074 clipped the Japanese head and preset list.)
 
 use crate::app::framework::BuildApp as _;
 use egui::accesskit::Role;
@@ -38,14 +39,14 @@ fn popover(h: &Harness<'static, Box<PhotocraftApp>>) -> Rect {
 }
 
 #[test]
-fn the_chip_picker_opens_centred_under_the_chip_at_a_default_size() {
+fn the_chip_picker_opens_under_the_chip_fitting_its_content() {
     let mut h = harness();
     let chip = chip(&h);
     h.get_all_by_role(Role::ComboBox).next().unwrap().click();
     h.run_steps(12);
     let pop = popover(&h);
-    assert!((pop.center().x - chip.center().x).abs() < 2.0, "centred on the chip: {pop:?} under {chip:?}");
+    assert!((pop.min.x - chip.min.x).abs() < 2.0, "starts at the chip's start: {pop:?} under {chip:?}");
     assert!(pop.min.y >= chip.max.y - 1.0, "it hangs below the chip: {pop:?} under {chip:?}");
-    assert!(pop.height() < 420.0, "about 360 high, not down to the window's bottom: {pop:?}");
-    assert!(pop.width() < 340.0, "about 280 wide, not the 378 of before: {pop:?}");
+    assert!(pop.width() > 340.0, "wider than the 280 fixed default, fitting the head and preset names: {pop:?}");
+    assert!((300.0..=370.0).contains(&pop.height()), "about the dropdown's 40% share high: {pop:?}");
 }
