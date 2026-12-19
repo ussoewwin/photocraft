@@ -2600,13 +2600,15 @@ fn the_interface_page_lists_appearance_presentation_then_options_on_one_label_co
     // Presentation rows are the ones below the section's heading.
     let heading = at("Presentation").top();
     let below = |name: &str| {
-        texts.iter().find(|(text, rect)| text == name && rect.top() > heading).map(|(_, rect)| *rect).unwrap_or_else(|| panic!("{name:?} is painted below the Presentation heading"))
+        texts
+            .iter()
+            .find(|(text, rect)| text == name && rect.top() > heading)
+            .map(|(_, rect)| *rect)
+            .unwrap_or_else(|| panic!("{name:?} is painted below the Presentation heading"))
     };
     let order = ["Appearance", "Mode", "Canvas color", "Presentation", "UI Language", "UI Font Size", "UI Scaling", "Options"];
-    let tops: Vec<f32> = order
-        .iter()
-        .map(|name| if ["UI Language", "UI Font Size", "UI Scaling"].contains(name) { below(name).top() } else { at(name).top() })
-        .collect();
+    let tops: Vec<f32> =
+        order.iter().map(|name| if ["UI Language", "UI Font Size", "UI Scaling"].contains(name) { below(name).top() } else { at(name).top() }).collect();
     assert!(tops.windows(2).all(|pair| pair[0] < pair[1]), "top to bottom {order:?}: {tops:?}");
     let ends: Vec<f32> = ["Mode", "UI Language", "Notification Duration (seconds)"].iter().map(|name| at(name).right()).collect();
     assert!(ends.iter().all(|end| (end - ends[0]).abs() < 0.5), "one right-aligned label column: {ends:?}");
