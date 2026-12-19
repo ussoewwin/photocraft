@@ -6,8 +6,7 @@
 use craft::behavior::{IconId, NumberCodec, PaintedCursor};
 use craft::theme::variant::Tone;
 use craft::theme::{ModeChoice, Size, ThemeId};
-use craft::theme_store::ui::AppearancePage;
-use craft::theme_store::{SelectionChange, SuiteView};
+use craft::theme_store::{AppearanceAction, AppearanceDraft, SelectionChange, SuiteView};
 use craft::ui::buttons::Button;
 use craft::ui::choice::{Checkbox, Radio, RadioGroup, Swatch};
 use craft::ui::contract::{Bind, Entry, FieldLayout, Props as _, Show as _, ShowContainer as _, Sizing};
@@ -21,7 +20,7 @@ use craft::ui::pickers::Select;
 use craft::ui::primitives::IconSpec;
 use craft::ui::primitives::painted_image;
 use craft::ui::runtime::cursor::CursorBitmap;
-use craft::ui::runtime::env::{Env, Label, Word, system_appearance};
+use craft::ui::runtime::env::{Env, Label, Word};
 use craft::ui::runtime::requests::ColorRequest;
 use craft::ui::sections::{GroupBox, Section};
 use craft::ui::style::TypeRole;
@@ -34,6 +33,7 @@ use super::fields::{
     NOTIFICATIONS_INTRO, NOTIFICATIONS_SYSTEM_ALERTS, PrefPages, QUIET_MODE, RECENT_FONTS, RESET_WARNING_DIALOGS_ROW, RICH_TOOLTIPS, choice_label,
 };
 use super::{PhotocraftApp, prefs};
+use craft::ui::patterns::preferences::appearance::AppearanceGroup;
 use craft::ui::patterns::preferences::{CustomSettings, PreferencesWords, SettingsDraft};
 use photocraft_engine::prefs::{BrushTipOutlineWeight, RawSharpen, RawSharpenAmount};
 
@@ -80,7 +80,7 @@ const SYSTEM_TEMP: &str = "(system temp)";
 /// of the dialog host (`PrefsCustom::new`), because the dialog runs inside the host and has no app to read.
 #[derive(Clone)]
 pub(super) struct PrefsCustom {
-    suite: SuiteView,
+    suite: Option<SuiteView>,
     picker_open: bool,
     // Shared only by clones for this Preferences pass; never a global pending picker request.
     pending_color: Arc<Mutex<Option<ColorRequest>>>,
@@ -112,7 +112,7 @@ impl PrefsCustom {
         let mut gpu_info = app.perf.gpu_info.lines();
         gpu_info.extend(gpu_memory_lines(app));
         PrefsCustom {
-            suite: app.framework.suite().view(),
+            suite: crate::app::framework::photocraft_app_id().map(|id| app.framework.suite().app_view(&id)),
             picker_open,
             pending_color: Arc::default(),
             lang: crate::i18n::Lang::from_pref(&app.session.prefs().interface.language),
@@ -897,9 +897,14 @@ impl PrefsCustom {
             SelectionChange { mode: Some(mode), theme_light: theme(LIGHT_THEME), theme_dark: theme(DARK_THEME), size: Some(size), ..Default::default() };
         let mut change = shown.clone();
         let favorites: Vec<ThemeId> = draft.get::<Vec<String>>(FAVORITE_THEMES).unwrap_or_default().iter().filter_map(|s| ThemeId::parse(s).ok()).collect();
-        // Unknown OS answer previews light, which is what Auto resolves to then.
-        let system_dark = system_appearance(ui.ctx()).appearance.mode == Some(craft::theme::Mode::Dark);
-        let out = AppearancePage::new(&self.suite, Bind::bound(&mut change)).favorites(&favorites).text_size(false).system_dark(system_dark).show(ui);
+        let Some(suite) = &self.suite else { return };
+        // The group's star reads the suite snapshot's favourites; let it show the draft's until they are applied.
+        let mut snapshot = (*suite.snapshot).clone();
+        snapshot.accepted.favorites = favorites.iter().cloned().collect();
+        let view = SuiteView { snapshot: Arc::new(snapshot), ..suite.clone() };
+        let mut edit = AppearanceDraft { change, ..Default::default() };
+        let out = AppearanceGroup::new(&view, Bind::bound(&mut edit)).show(ui);
+        change = edit.change;
         if change != shown {
             if change.mode != shown.mode {
                 let name = match change.mode {
@@ -925,11 +930,10 @@ impl PrefsCustom {
                 draft.set(DENSITY, &if size == Size::Comfortable { "comfortable" } else { "compact" });
             }
         }
-        if let Some(id) = out.favorite_toggled {
+        if let Some(AppearanceAction::Favorite(id, on)) = out.action {
             let mut saved: Vec<String> = draft.get(FAVORITE_THEMES).unwrap_or_default();
-            if let Some(at) = saved.iter().position(|f| f == id.as_str()) {
-                saved.remove(at);
-            } else {
+            saved.retain(|f| f != id.as_str());
+            if on {
                 saved.push(id.as_str().to_owned());
             }
             draft.set(FAVORITE_THEMES, &saved);

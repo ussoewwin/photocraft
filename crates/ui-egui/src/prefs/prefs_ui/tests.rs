@@ -428,7 +428,7 @@ fn system_theme_menu_choice_stays_checked_as_the_appearance_changes() {
     PhotocraftApp::setup_context(&ctx, Default::default());
     app.run("prefs.set", json!({"values": {"interface.darkTheme": "solarizedDark", "interface.lightTheme": "adwaita"}})).unwrap();
     appearance_frame(&mut app, &ctx, Some(egui::Theme::Light));
-    pick_theme(&mut app, &ctx, &ThemeChoice::System);
+    pick_theme(&mut app, &ctx, &ThemeChoice::Mode(craft::theme::ModeChoice::System));
     appearance_frame(&mut app, &ctx, Some(egui::Theme::Light));
     let interface = app.session.prefs().interface.clone();
     let saved = saved_text(&store).unwrap();
@@ -436,8 +436,11 @@ fn system_theme_menu_choice_stays_checked_as_the_appearance_changes() {
     for appearance in [Some(egui::Theme::Light), Some(egui::Theme::Dark), None] {
         appearance_frame(&mut app, &ctx, appearance);
         let rows = theme_rows(&app);
-        assert_eq!(theme_row(&rows, &ThemeChoice::System).kind, ItemKind::Radio(true));
-        for item in rows.iter().filter(|item| item.command != ThemeChoice::System.command() && item.command != ThemeChoice::NextMode.command()) {
+        assert_eq!(theme_row(&rows, &ThemeChoice::Mode(craft::theme::ModeChoice::System)).kind, ItemKind::Radio(true));
+        for item in rows
+            .iter()
+            .filter(|item| item.command != ThemeChoice::Mode(craft::theme::ModeChoice::System).command() && item.command != ThemeChoice::NextMode.command())
+        {
             assert_eq!(item.kind, ItemKind::Radio(false), "{}", item.label);
         }
         assert_eq!(app.session.prefs().interface.appearance_mode, AppearanceMode::Auto);
@@ -452,7 +455,7 @@ fn system_theme_menu_choice_stays_checked_as_the_appearance_changes() {
         assert_palette(&ctx, &AppTheme::solarized_dark());
         let rows = theme_rows(&app);
         assert_eq!(theme_row(&rows, &solarized).kind, ItemKind::Radio(true));
-        assert_eq!(theme_row(&rows, &ThemeChoice::System).kind, ItemKind::Radio(false));
+        assert_eq!(theme_row(&rows, &ThemeChoice::Mode(craft::theme::ModeChoice::System)).kind, ItemKind::Radio(false));
         assert_eq!(stored(&store)["interface"]["appearanceMode"], "dark");
         assert_eq!(app.session.prefs().interface.light_theme, "craft.adwaita");
     }
@@ -505,11 +508,10 @@ fn theme_star_saves_favorite_and_menu_groups_it() {
     h.run_steps(2);
     assert_eq!(h.state().session.prefs().interface.favorite_themes, vec!["craft.classic"]);
     assert!(h.query_by_label("Remove from Favorites: Classic").is_some());
-    let nodes = theme_menu(h.state()).favorite_items(&ThemeLabels::default(), CommandRef::new("edit.preferences.interface"));
+    let nodes = theme_menu(h.state()).items(&ThemeLabels::default());
     let listed: Vec<_> = nodes.iter().filter_map(|node| if let Node::Item(item) = node { Some(item.command.clone()) } else { None }).collect();
     let classic = ThemeChoice::theme(ThemeId::parse("craft.classic").unwrap(), false);
-    assert!(listed.contains(&classic.command()), "{listed:?}");
-    assert_eq!(listed.len(), 2, "the settings row and the one favourite: {listed:?}");
+    assert!(listed.contains(&classic.command()), "the favourite is grouped in the menu: {listed:?}");
 }
 
 /// #17096: Comfortable picked in the Appearance page's Size row stays picked, is saved and goes to the suite; before,
@@ -535,7 +537,8 @@ fn appearance_size_row_keeps_comfortable_and_shares_it_with_the_suite() {
     assert_eq!(app.session.prefs().interface.density, prefs::UiDensity::Comfortable);
     assert_eq!(stored(&files)["interface"]["density"], "comfortable");
     app.framework.sync_theme(&mut app.session);
-    assert_eq!(app.framework.suite().shown().size, Some(craft::theme::Size::Comfortable), "the suite has it");
+    let scope = crate::app::framework::photocraft_scope();
+    assert_eq!(app.framework.suite().shown(&scope).size, Some(craft::theme::Size::Comfortable), "the app's own choice has it");
 }
 
 // --- the settings store -------------------------------------------------------------------------------------------

@@ -8,7 +8,7 @@ fn a_japanese_interface_samples_the_font_picker_in_kana() {
     if !needs_catalogs() {
         return;
     }
-    let i18n = framework_catalogs();
+    let i18n = new_framework_i18n();
     let Some(ja) = i18n.from_code("ja") else { return };
     assert_eq!(i18n.get(ja, "@id", FONT_PICKER_SAMPLE), Some("あいうえお"), "the picker's Japanese sample");
     // The rest of the Japanese catalogs still parse around the added row.

@@ -1325,8 +1325,13 @@ fn invoke_view_command(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, p
 /// Appearance › Sync with System, a theme in a mode, or the next mode.
 fn theme_command(app: &mut PhotocraftApp, ctx: &egui::Context, params: &Value) -> Result<Value, String> {
     match ThemeChoice::from_command(&CommandRef::with_params(THEME_COMMAND, params.clone())) {
-        Some(ThemeChoice::System) => {
-            app.run("prefs.set", json!({"path": "interface.appearanceMode", "value": "auto"}))?;
+        Some(ThemeChoice::Mode(mode)) => {
+            let value = match mode {
+                craft::theme::ModeChoice::System => "auto",
+                craft::theme::ModeChoice::Light => "light",
+                craft::theme::ModeChoice::Dark => "dark",
+            };
+            app.run("prefs.set", json!({"path": "interface.appearanceMode", "value": value}))?;
             crate::prefs_ui::sync_appearance(app, ctx);
             Ok(Value::Null)
         }

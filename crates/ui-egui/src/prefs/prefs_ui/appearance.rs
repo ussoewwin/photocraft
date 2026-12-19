@@ -1,7 +1,7 @@
 use super::{AppearanceMode, Color32, PhotocraftApp, json, prefs};
 use crate::theme::AppTheme;
-use craft::menu::{ThemeChoice, ThemeMenu, ThemeRow};
-use craft::theme::{Mode, ThemeId};
+use craft::menu::ThemeMenu;
+use craft::theme::{Mode, ModeChoice, Selection, Size, ThemeId, ThemePair};
 use craft::ui::runtime::env::system_appearance;
 use photocraft_engine::prefs::PasteboardSlot;
 
@@ -100,24 +100,28 @@ pub(crate) fn step_brightness(app: &mut PhotocraftApp, ctx: &egui::Context, ligh
     Ok(())
 }
 
-/// The Appearance menu's rows: every theme in both modes, the current choice and the favourites.
+/// The Appearance menu's rows: the suite's themes, the current choice and the favourites.
 pub fn theme_menu(app: &PhotocraftApp) -> ThemeMenu {
     let interface = &app.session.prefs().interface;
-    let mut rows = Vec::new();
-    for (row, dark) in [(AppTheme::light_row(), false), (AppTheme::dark_row(), true)] {
-        for theme in &row {
-            rows.push(ThemeRow::new(theme.id().clone(), dark, app.framework.theme_name(theme.id(), dark)));
-        }
-    }
-    let current = match interface.appearance_mode {
-        AppearanceMode::Auto => ThemeChoice::System,
-        _ => {
-            let (id, dark) = selected_theme(interface, None);
-            ThemeChoice::theme(id, dark)
-        }
+    let theme = |slot: &str| ThemeId::parse(slot).unwrap_or_else(|_| ThemeId::suite_default());
+    let mode = match interface.appearance_mode {
+        AppearanceMode::Auto => ModeChoice::System,
+        AppearanceMode::Light => ModeChoice::Light,
+        AppearanceMode::Dark => ModeChoice::Dark,
     };
+    let size = if matches!(interface.density, prefs::UiDensity::Comfortable) { Size::Comfortable } else { Size::Compact };
+    let shown = Selection {
+        theme: ThemePair { light: theme(&interface.light_theme), dark: theme(&interface.dark_theme) },
+        mode,
+        contrast: Default::default(),
+        motion: Default::default(),
+        size,
+        text_size: Default::default(),
+        set: Default::default(),
+    };
+    let themes = app.framework.suite().snapshot().app_themes();
     let favorites: Vec<ThemeId> = interface.favorite_themes.iter().filter_map(|f| ThemeId::parse(f).ok()).collect();
-    ThemeMenu::new(rows, current).favorites(&favorites)
+    ThemeMenu::of(&themes, &shown).favorites(&favorites)
 }
 
 /// The OS's light or dark mode, `None` where it gives no answer.

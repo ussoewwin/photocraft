@@ -18,7 +18,17 @@ use craft::host::{AppInfo, Files, Host, SectionStore};
 use craft::i18n::Direction;
 use craft::keymap::Overrides;
 use craft::theme::{AppDefaults, AppSizes, ComponentSet, ModeChoice, Size, SuiteChoice, ThemeId, ThemePair, resolve_sized};
-use craft::theme_store::{SelectionChange, SuiteClient};
+use craft::theme_store::{Scope, SelectionChange, SuiteClient};
+
+/// PhotoCraft's id in the suite's per-app choices ([`craft::theme::suite_apps`]).
+pub(crate) fn photocraft_app_id() -> Option<craft::theme::AppId> {
+    craft::theme::suite_apps().into_iter().find_map(|(id, _)| (id.as_str() == "photocraft").then_some(id))
+}
+
+/// The scope of PhotoCraft's own appearance choice in the suite (the suite's own when its id is not listed).
+pub(crate) fn photocraft_scope() -> Scope {
+    photocraft_app_id().map_or(Scope::Suite, Scope::App)
+}
 use craft::ui::canvas::ReadoutCorner;
 use craft::ui::contract::{MemoProps, Tracked};
 use craft::ui::dialog::DialogHost;
@@ -540,18 +550,19 @@ impl Framework {
     /// preferences show. Runs only when the suite moved or the preferences changed. Returns
     /// whether the theme on screen may need to change.
     pub(crate) fn sync_theme(&mut self, session: &mut Session) -> bool {
+        let scope = photocraft_scope();
         let moved = self.suite.sync();
         if !moved && self.synced_rev == Some(session.prefs.rev()) {
             return false;
         }
         let mine = ThemePrefs::of(session.prefs());
-        let suite = moved.then(|| ThemePrefs::of_suite(&self.suite.shown()));
+        let suite = moved.then(|| ThemePrefs::of_suite(&self.suite.shown(&scope)));
         let previous = self.synced.take();
         let agreed = match &previous {
             _ if !self.suite.selection_read() => mine.clone(),
             _ if !self.started => {
                 self.started = true;
-                let chosen = self.suite.accepted().suite.clone();
+                let chosen = self.suite.accepted().choice(&scope);
                 let blank = ThemePrefs::of_suite(&SuiteChoice::default());
                 let mut start = mine.clone();
                 let mut change = SelectionChange::default();
@@ -575,11 +586,11 @@ impl Framework {
                     None if mine.size != blank.size => change.size = Some(suite_size(mine.size)),
                     None => {}
                 }
-                self.suite.change(change);
+                self.suite.change(scope.clone(), change);
                 start
             }
             Some(agreed) if mine != *agreed => {
-                self.suite.change(mine.change_from(agreed));
+                self.suite.change(scope.clone(), mine.change_from(agreed));
                 mine.clone()
             }
             Some(agreed) => match suite {
@@ -650,6 +661,7 @@ impl Framework {
     }
 
     /// The name of theme `id` for a menu: PhotoCraft's own name for its palettes, else the suite's.
+    #[cfg(test)]
     pub(crate) fn theme_name(&self, id: &ThemeId, dark: bool) -> String {
         AppTheme::palette_label(id.as_str(), dark)
             .map(str::to_owned)
