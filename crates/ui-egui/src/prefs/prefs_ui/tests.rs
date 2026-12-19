@@ -165,6 +165,10 @@ pub(super) fn prefs_harness(
     let mut h = egui_kittest::Harness::builder().with_size(size).build_eframe(move |cc| {
         PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
         let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), photocraft_engine::Session::new(), services_on(&files));
+        // The trials assert the words upstream writes, so the harness runs the interface in English:
+        // the app's default follows the system's language, and a Japanese machine would paint
+        // Japanese. The shipped app still follows the user's preferences.
+        let _ = app.run("prefs.set", json!({"values": {"interface.language": "en"}}));
         setup(&mut app);
         open_prefs(&mut app, section);
         app
@@ -173,10 +177,20 @@ pub(super) fn prefs_harness(
     h
 }
 
-/// The Appearance menu's rows (items only).
+/// The Appearance menu's rows (items only, the theme rows inside their Light/Dark Theme submenus included).
 fn theme_rows(app: &PhotocraftApp) -> Vec<craft::menu::Item> {
-    let nodes = theme_menu(app).items(&ThemeLabels::default());
-    nodes.into_iter().filter_map(|node| if let Node::Item(item) = node { Some(item) } else { None }).collect()
+    fn collect(nodes: Vec<Node>, out: &mut Vec<craft::menu::Item>) {
+        for node in nodes {
+            match node {
+                Node::Item(item) => out.push(item),
+                Node::Submenu { children, .. } => collect(children, out),
+                _ => {}
+            }
+        }
+    }
+    let mut out = Vec::new();
+    collect(theme_menu(app).items(&ThemeLabels::default()), &mut out);
+    out
 }
 
 /// The row of `choice` among `rows`.
@@ -424,7 +438,7 @@ fn system_theme_menu_choice_stays_checked_as_the_appearance_changes() {
     PhotocraftApp::setup_context(&ctx, Default::default());
     app.run("prefs.set", json!({"values": {"interface.darkTheme": "solarizedDark", "interface.lightTheme": "adwaita"}})).unwrap();
     appearance_frame(&mut app, &ctx, Some(egui::Theme::Light));
-    pick_theme(&mut app, &ctx, &ThemeChoice::System);
+    pick_theme(&mut app, &ctx, &ThemeChoice::Mode(craft::theme::ModeChoice::System));
     appearance_frame(&mut app, &ctx, Some(egui::Theme::Light));
     let interface = app.session.prefs().interface.clone();
     let saved = saved_text(&store).unwrap();
@@ -432,9 +446,14 @@ fn system_theme_menu_choice_stays_checked_as_the_appearance_changes() {
     for appearance in [Some(egui::Theme::Light), Some(egui::Theme::Dark), None] {
         appearance_frame(&mut app, &ctx, appearance);
         let rows = theme_rows(&app);
-        assert_eq!(theme_row(&rows, &ThemeChoice::System).kind, ItemKind::Radio(true));
-        for item in rows.iter().filter(|item| item.command != ThemeChoice::System.command() && item.command != ThemeChoice::NextMode.command()) {
-            assert_eq!(item.kind, ItemKind::Radio(false), "{}", item.label);
+        assert_eq!(theme_row(&rows, &ThemeChoice::Mode(craft::theme::ModeChoice::System)).kind, ItemKind::Radio(true));
+        let slots = [
+            ThemeChoice::theme(ThemeId::parse(&interface.light_theme).unwrap(), false),
+            ThemeChoice::theme(ThemeId::parse(&interface.dark_theme).unwrap(), true),
+        ];
+        for item in rows.iter().filter(|item| matches!(ThemeChoice::from_command(&item.command), Some(ThemeChoice::Theme { .. }))) {
+            let want = slots.iter().any(|choice| choice.command() == item.command);
+            assert_eq!(item.kind, ItemKind::Radio(want), "{}", item.label);
         }
         assert_eq!(app.session.prefs().interface.appearance_mode, AppearanceMode::Auto);
         assert_eq!(app.session.prefs().interface, interface);
@@ -448,7 +467,7 @@ fn system_theme_menu_choice_stays_checked_as_the_appearance_changes() {
         assert_palette(&ctx, &AppTheme::solarized_dark());
         let rows = theme_rows(&app);
         assert_eq!(theme_row(&rows, &solarized).kind, ItemKind::Radio(true));
-        assert_eq!(theme_row(&rows, &ThemeChoice::System).kind, ItemKind::Radio(false));
+        assert_eq!(theme_row(&rows, &ThemeChoice::Mode(craft::theme::ModeChoice::System)).kind, ItemKind::Radio(false));
         assert_eq!(stored(&store)["interface"]["appearanceMode"], "dark");
         assert_eq!(app.session.prefs().interface.light_theme, "craft.adwaita");
     }
@@ -488,22 +507,23 @@ fn preferences_interface_offers_and_applies_sync_with_system() {
 #[test]
 fn theme_star_saves_favorite_and_menu_groups_it() {
     use egui_kittest::kittest::Queryable;
-    let (_, files) = app_with_store();
+    // The framework's star and footer read the window's language: pin English, so a Japanese
+    // system locale does not rename them under the test.
+    let (_, files) = app_with_json(&json!({"interface": {"language": "en"}}));
     let mut h = prefs_harness(&files, "interface", vec2(1280.0, 800.0), |_| {});
-    h.get_by_label("Classic").hover();
+    h.get_by_label("ArtCraft").hover();
     h.run_steps(2);
-    h.get_by_label("Add to Favorites: Classic").click();
+    h.get_by_label("Add to Favorites").click();
     h.run_steps(2);
     // The window has no Apply button (#17014): apply as the control channel does and keep it open.
     apply_window(h.state_mut()).unwrap();
     h.run_steps(2);
-    assert_eq!(h.state().session.prefs().interface.favorite_themes, vec!["craft.classic"]);
-    assert!(h.query_by_label("Remove from Favorites: Classic").is_some());
-    let nodes = theme_menu(h.state()).favorite_items(&ThemeLabels::default(), CommandRef::new("edit.preferences.interface"));
+    assert_eq!(h.state().session.prefs().interface.favorite_themes, vec!["craft.artcraft"]);
+    assert!(h.query_by_label("Remove from Favorites").is_some());
+    let nodes = theme_menu(h.state()).items(&ThemeLabels::default());
     let listed: Vec<_> = nodes.iter().filter_map(|node| if let Node::Item(item) = node { Some(item.command.clone()) } else { None }).collect();
-    let classic = ThemeChoice::theme(ThemeId::parse("craft.classic").unwrap(), false);
-    assert!(listed.contains(&classic.command()), "{listed:?}");
-    assert_eq!(listed.len(), 2, "the settings row and the one favourite: {listed:?}");
+    let artcraft = ThemeChoice::theme(ThemeId::parse("craft.artcraft").unwrap(), false);
+    assert!(listed.contains(&artcraft.command()), "the favourite is grouped in the menu: {listed:?}");
 }
 
 /// #17096: Comfortable picked in the Appearance page's Size row stays picked, is saved and goes to the suite; before,
@@ -529,7 +549,8 @@ fn appearance_size_row_keeps_comfortable_and_shares_it_with_the_suite() {
     assert_eq!(app.session.prefs().interface.density, prefs::UiDensity::Comfortable);
     assert_eq!(stored(&files)["interface"]["density"], "comfortable");
     app.framework.sync_theme(&mut app.session);
-    assert_eq!(app.framework.suite().shown().size, Some(craft::theme::Size::Comfortable), "the suite has it");
+    let scope = crate::app::framework::photocraft_scope();
+    assert_eq!(app.framework.suite().shown(&scope).size, Some(craft::theme::Size::Comfortable), "the app's own choice has it");
 }
 
 // --- the settings store -------------------------------------------------------------------------------------------
@@ -2489,6 +2510,9 @@ fn scratch_disk_browse_sets_only_its_draft_entry_and_cancel_keeps_it() {
     use egui_kittest::kittest::Queryable;
     let scripted = Arc::new(ScriptedFiles::answering([Picked::Paths(vec!["/tmp/scratch".into()]), Picked::Cancelled]));
     let (store, picks) = (Arc::new(MemoryFiles::new()), scripted.clone());
+    // Browse… comes from the framework's words: pin English, so a Japanese system locale does not
+    // rename it under the test.
+    seed(&store, &json!({"interface": {"language": "en"}}), Some(<prefs::SavedPrefs as Settings>::SCHEMA_VERSION));
     let mut h = egui_kittest::Harness::builder().with_size(vec2(1280.0, 800.0)).build_eframe(move |cc| {
         PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
         let services = crate::Services { files: Some(picks), ..services_on(&store) };
@@ -2560,8 +2584,8 @@ fn painted_texts(h: &egui_kittest::Harness<'static, Box<PhotocraftApp>>) -> Vec<
 fn the_appearance_mode_row_shows_its_label_once() {
     let (_, files) = app_with_store();
     let h = prefs_harness(&files, "interface", vec2(1280.0, 800.0), |_| {});
-    let shown = painted_texts(&h).into_iter().filter(|(text, _)| text == "Appearance Mode").count();
-    assert_eq!(shown, 1, "\"Appearance Mode\" is painted once");
+    let shown = painted_texts(&h).into_iter().filter(|(text, _)| text == "Mode").count();
+    assert_eq!(shown, 1, "\"Mode\" is painted once");
 }
 
 /// #15554: Preferences › Interface shows Appearance (the mode and the canvas), then Presentation (language, font size,
@@ -2572,10 +2596,10 @@ fn the_interface_page_lists_appearance_presentation_then_options_on_one_label_co
     let h = prefs_harness(&files, "interface", vec2(1280.0, 800.0), |_| {});
     let texts = painted_texts(&h);
     let at = |name: &str| texts.iter().find(|(text, _)| text == name).map(|(_, rect)| *rect).unwrap_or_else(|| panic!("{name:?} is painted"));
-    let order = ["Appearance", "Appearance Mode", "Canvas color", "Presentation", "UI Language", "UI Font Size", "UI Scaling", "Options"];
+    let order = ["Appearance", "Mode", "Canvas color", "Presentation", "UI Language", "UI Font Size", "UI Scaling", "Options"];
     let tops: Vec<f32> = order.iter().map(|name| at(name).top()).collect();
     assert!(tops.windows(2).all(|pair| pair[0] < pair[1]), "top to bottom {order:?}: {tops:?}");
-    let ends: Vec<f32> = ["Appearance Mode", "UI Language", "Notification Duration (seconds)"].iter().map(|name| at(name).right()).collect();
+    let ends: Vec<f32> = ["Mode", "UI Language", "Notification Duration (seconds)"].iter().map(|name| at(name).right()).collect();
     assert!(ends.iter().all(|end| (end - ends[0]).abs() < 0.5), "one right-aligned label column: {ends:?}");
 }
 
