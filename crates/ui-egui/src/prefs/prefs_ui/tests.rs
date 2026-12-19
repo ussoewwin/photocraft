@@ -511,19 +511,19 @@ fn theme_star_saves_favorite_and_menu_groups_it() {
     // system locale does not rename them under the test.
     let (_, files) = app_with_json(&json!({"interface": {"language": "en"}}));
     let mut h = prefs_harness(&files, "interface", vec2(1280.0, 800.0), |_| {});
-    h.get_by_label("Classic").hover();
+    h.get_by_label("ArtCraft").hover();
     h.run_steps(2);
-    h.get_by_label("Add to Favorites: Classic").click();
+    h.get_by_label("Add to Favorites").click();
     h.run_steps(2);
     // The window has no Apply button (#17014): apply as the control channel does and keep it open.
     apply_window(h.state_mut()).unwrap();
     h.run_steps(2);
-    assert_eq!(h.state().session.prefs().interface.favorite_themes, vec!["craft.classic"]);
-    assert!(h.query_by_label("Remove from Favorites: Classic").is_some());
+    assert_eq!(h.state().session.prefs().interface.favorite_themes, vec!["craft.artcraft"]);
+    assert!(h.query_by_label("Remove from Favorites").is_some());
     let nodes = theme_menu(h.state()).items(&ThemeLabels::default());
     let listed: Vec<_> = nodes.iter().filter_map(|node| if let Node::Item(item) = node { Some(item.command.clone()) } else { None }).collect();
-    let classic = ThemeChoice::theme(ThemeId::parse("craft.classic").unwrap(), false);
-    assert!(listed.contains(&classic.command()), "the favourite is grouped in the menu: {listed:?}");
+    let artcraft = ThemeChoice::theme(ThemeId::parse("craft.artcraft").unwrap(), false);
+    assert!(listed.contains(&artcraft.command()), "the favourite is grouped in the menu: {listed:?}");
 }
 
 /// #17096: Comfortable picked in the Appearance page's Size row stays picked, is saved and goes to the suite; before,
