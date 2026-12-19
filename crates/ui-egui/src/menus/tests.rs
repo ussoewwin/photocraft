@@ -19,10 +19,10 @@ fn live_lookup_finds_engine_and_shell_commands() {
     }
 }
 
-/// The Appearance menu's current choice. `ThemeMenu` keeps it private; its `Debug` text names it.
+/// The Appearance menu's checked mode radio. `ThemeMenu` keeps its fields private; its `Debug` text names them.
 fn current_choice(app: &PhotocraftApp) -> String {
     let text = format!("{:?}", crate::prefs_ui::theme_menu(app));
-    text.split("current: ").nth(1).unwrap_or_default().to_string()
+    text.split(", mode: ").nth(1).unwrap_or_default().split(',').next().unwrap_or_default().to_string()
 }
 
 #[test]
@@ -40,7 +40,7 @@ fn sync_with_system_menu_keeps_saved_slots_and_its_checkmark() {
     let studio = ThemeChoice::theme(craft::theme::ThemeId::parse("craft.studio").unwrap(), true).command();
     invoke(&mut app, &ctx, &studio.id, studio.params.clone()).unwrap();
     assert_eq!(app.session.prefs().interface.appearance_mode, AppearanceMode::Dark);
-    assert!(current_choice(&app).starts_with("Theme"), "picking a theme leaves Auto: {}", current_choice(&app));
+    assert!(current_choice(&app).starts_with("Dark"), "picking a theme leaves Auto: {}", current_choice(&app));
 }
 
 /// What a case expects of one menu row.
