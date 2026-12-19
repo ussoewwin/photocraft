@@ -329,6 +329,7 @@ select.refineEdge
 select.focusArea
 select.sam3
 layer.removeBackground
+select.subjectModel.install
 paint.setSymmetry
 paint.transformSymmetry
 paint.symmetryFromPath
