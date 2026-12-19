@@ -177,10 +177,20 @@ pub(super) fn prefs_harness(
     h
 }
 
-/// The Appearance menu's rows (items only).
+/// The Appearance menu's rows (items only, the theme rows inside their Light/Dark Theme submenus included).
 fn theme_rows(app: &PhotocraftApp) -> Vec<craft::menu::Item> {
-    let nodes = theme_menu(app).items(&ThemeLabels::default());
-    nodes.into_iter().filter_map(|node| if let Node::Item(item) = node { Some(item) } else { None }).collect()
+    fn collect(nodes: Vec<Node>, out: &mut Vec<craft::menu::Item>) {
+        for node in nodes {
+            match node {
+                Node::Item(item) => out.push(item),
+                Node::Submenu { children, .. } => collect(children, out),
+                _ => {}
+            }
+        }
+    }
+    let mut out = Vec::new();
+    collect(theme_menu(app).items(&ThemeLabels::default()), &mut out);
+    out
 }
 
 /// The row of `choice` among `rows`.
@@ -437,11 +447,13 @@ fn system_theme_menu_choice_stays_checked_as_the_appearance_changes() {
         appearance_frame(&mut app, &ctx, appearance);
         let rows = theme_rows(&app);
         assert_eq!(theme_row(&rows, &ThemeChoice::Mode(craft::theme::ModeChoice::System)).kind, ItemKind::Radio(true));
-        for item in rows
-            .iter()
-            .filter(|item| item.command != ThemeChoice::Mode(craft::theme::ModeChoice::System).command() && item.command != ThemeChoice::NextMode.command())
-        {
-            assert_eq!(item.kind, ItemKind::Radio(false), "{}", item.label);
+        let slots = [
+            ThemeChoice::theme(ThemeId::parse(&interface.light_theme).unwrap(), false),
+            ThemeChoice::theme(ThemeId::parse(&interface.dark_theme).unwrap(), true),
+        ];
+        for item in rows.iter().filter(|item| matches!(ThemeChoice::from_command(&item.command), Some(ThemeChoice::Theme { .. }))) {
+            let want = slots.iter().any(|choice| choice.command() == item.command);
+            assert_eq!(item.kind, ItemKind::Radio(want), "{}", item.label);
         }
         assert_eq!(app.session.prefs().interface.appearance_mode, AppearanceMode::Auto);
         assert_eq!(app.session.prefs().interface, interface);
@@ -2572,8 +2584,8 @@ fn painted_texts(h: &egui_kittest::Harness<'static, Box<PhotocraftApp>>) -> Vec<
 fn the_appearance_mode_row_shows_its_label_once() {
     let (_, files) = app_with_store();
     let h = prefs_harness(&files, "interface", vec2(1280.0, 800.0), |_| {});
-    let shown = painted_texts(&h).into_iter().filter(|(text, _)| text == "Appearance Mode").count();
-    assert_eq!(shown, 1, "\"Appearance Mode\" is painted once");
+    let shown = painted_texts(&h).into_iter().filter(|(text, _)| text == "Mode").count();
+    assert_eq!(shown, 1, "\"Mode\" is painted once");
 }
 
 /// #15554: Preferences › Interface shows Appearance (the mode and the canvas), then Presentation (language, font size,
@@ -2584,10 +2596,10 @@ fn the_interface_page_lists_appearance_presentation_then_options_on_one_label_co
     let h = prefs_harness(&files, "interface", vec2(1280.0, 800.0), |_| {});
     let texts = painted_texts(&h);
     let at = |name: &str| texts.iter().find(|(text, _)| text == name).map(|(_, rect)| *rect).unwrap_or_else(|| panic!("{name:?} is painted"));
-    let order = ["Appearance", "Appearance Mode", "Canvas color", "Presentation", "Language", "UI font size", "UI scale", "Options"];
+    let order = ["Appearance", "Mode", "Canvas color", "Presentation", "Language", "UI font size", "UI scale", "Options"];
     let tops: Vec<f32> = order.iter().map(|name| at(name).top()).collect();
     assert!(tops.windows(2).all(|pair| pair[0] < pair[1]), "top to bottom {order:?}: {tops:?}");
-    let ends: Vec<f32> = ["Appearance Mode", "Language", "Notification Duration (seconds)"].iter().map(|name| at(name).right()).collect();
+    let ends: Vec<f32> = ["Mode", "Language", "Notification Duration (seconds)"].iter().map(|name| at(name).right()).collect();
     assert!(ends.iter().all(|end| (end - ends[0]).abs() < 0.5), "one right-aligned label column: {ends:?}");
 }
 
