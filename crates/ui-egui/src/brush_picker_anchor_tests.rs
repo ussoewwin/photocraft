@@ -48,5 +48,5 @@ fn the_chip_picker_opens_under_the_chip_fitting_its_content() {
     assert!((pop.min.x - chip.min.x).abs() < 2.0, "starts at the chip's start: {pop:?} under {chip:?}");
     assert!(pop.min.y >= chip.max.y - 1.0, "it hangs below the chip: {pop:?} under {chip:?}");
     assert!(pop.width() > 340.0, "wider than the 280 fixed default, fitting the head and preset names: {pop:?}");
-    assert!((300.0..=370.0).contains(&pop.height()), "about the dropdown's 40% share high: {pop:?}");
+    assert!(pop.height() > 361.0, "taller than the fixed 280 x 360 opening, fitting the presets: {pop:?}");
 }
