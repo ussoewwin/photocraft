@@ -14,7 +14,7 @@ Get the relationship between these three wrong and you end up in a state where "
 
 ## 1. Premise: both repositories track `main` (historical note: formerly `next`)
 
-> **Current status (`2026-12-19`, `photocraft v1.6.9` / `craft-libs v1.3.4`; verified `fd4eefc602` / `f59cd08e953a`):** Upstream retired `craft-libs`'s `next` branch on `2026-11-27`, so both `storytold/craft-libs` (`upstream/main`) and `ussoewwin/craft-libs` (`fork/main`) track `main` (`f59cd08e953a211bc5f2419f90d3d6b53157367a` / `v1.3.4` `52a2f16e84`), and `photocraft` pins `47` root + `2` subcrate (`crates/engine-core/Cargo.toml`, `crates/ipp/Cargo.toml`) manifest entries plus `111` `Cargo.lock` entries to it (`egui = 2bb73d8a200c75634e547460124e6ed1b280547f`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`). Automated pin syncing (`cargo xtask craftlibs off`), ledgered verification, and cleanup are driven by `photocraft_sync` MCP v2.8.1 (`photocraft_sync_pins`, `photocraft_job_start`, `photocraft_cleanup`). The original `2026-11-22` walkthrough sections below are preserved as command-mechanics reference for the retired `next`-branch era.
+> **Current status (`2026-12-21`, `photocraft v1.7.1` / `craft-libs v1.3.6`; verified `f31f78c968` / `de73d5ec5d` (verified `8aa943225e` / `87000f695df2`)):** Upstream retired `craft-libs`'s `next` branch on `2026-11-27`, so both `storytold/craft-libs` (`upstream/main`) and `ussoewwin/craft-libs` (`fork/main`) track `main` (`87000f695df20b3c2bbd04218efdfc40df2eeb66` / `v1.3.6` `de73d5ec5d`), and `photocraft` pins `47` root + `2` subcrate (`crates/engine-core/Cargo.toml`, `crates/ipp/Cargo.toml`) manifest entries plus `112` `Cargo.lock` entries to it (`egui = 600b52a40c0198f45567e3768eb359182aae7675`, `winit = 60d49bec0ab21a0f085dd0f89587771d42fdeda4`). Automated pin syncing (`cargo xtask craftlibs off`), ledgered verification, and cleanup are driven by `photocraft_sync` MCP v2.8.1 (`photocraft_sync_pins`, `photocraft_job_start`, `photocraft_cleanup`). The original `2026-11-22` walkthrough sections below are preserved as command-mechanics reference for the retired `next`-branch era.
 
 `docs/craft-framework.md` (on the craft-libs side) set the original `next` policy:
 
@@ -399,6 +399,6 @@ Automated tools (such as `photocraft_sync_mcp_server.py`) performing upstream sy
 5. **Pre-Push Quality Gates**:
    - Automated sync must verify all 6 pillars via the MSVC x64 test suite (`craft-ui-contract`, `craft-ui-canvas`, `craft-ui-widgets`, `craft-ui-panels`, `craft-font-manager`, `craft-print`, `craft-psd`, `craft-zip`) before pushing to `fork:next`.
 
-> Paths updated `2026-12-19`, against `photocraft v1.6.9` (`fd4eefc602`) / `craft-libs v1.3.4` (`f59cd08e953a`). Note the sections above reflect the `2026-11-22` `next`-branch layout (`main` is now the sole branch in both repositories; `push` targets `fork/main` for `craft-libs` and `origin/main` for `photocraft`):
+> Paths updated `2026-12-21`, against `photocraft v1.7.1` / `craft-libs v1.3.6` (`f31f78c968` / `de73d5ec5d`). Note the sections above reflect the `2026-11-22` `next`-branch layout (`main` is now the sole branch in both repositories; `push` targets `fork/main` for `craft-libs` and `origin/main` for `photocraft`):
 > - `crates/ui-patterns/src/action/button.rs` -> `crates/ui-widgets/src/buttons/button.rs` (`craft-libs`)
 

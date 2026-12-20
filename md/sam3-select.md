@@ -252,7 +252,7 @@ M4 record: the UI-wiring regression set `canvas:: hold_keys:: tool_feedback marq
 - **Timeout**: 180 seconds (`REPLY_TIMEOUT`). It includes the first pack load.
 - The ONNX + `ort` configuration (up to PLAN Revision 4) was retired: it eliminated the difficulty of dynamic control flow, the roughly 2.5 GB intermediate `.onnx`, and the version dependency on the external cuDNN / provider DLL (the Revision 5 decision).
 
-> Paths & integration status updated `2026-12-19` (`photocraft v1.6.9` / `fd4eefc602`):
+> Paths & integration status updated `2026-12-21` (`photocraft v1.7.1`; verified `8aa943225e`):
 > - `crates/engine/src/cmd/sam3_select_cmds.rs` -> `crates/engine-core/src/cmd/sam3_select_cmds.rs` (`select.sam3` specs at `L670`, `prompt_from` at `L256`, `mod resident` at `L294`, `run_helper` at `L490`)
 > - `crates/ui-egui/src/state/tool.rs`: `Tool` has `74` enum variants (`Tool::ALL` is `[Tool; 73]`) with `Tool::Sam3Select`, fork `Tool::LamaCleaner`, and upstream `Tool::SelectionBrush` (`Group 4` in `prefs.rs` and `panels/toolbar.rs`: `[Sam3Select, SelectionBrush, Lasso, PolygonLasso, MagneticLasso]`)
 > - `crates/ui-egui/src/sam3_toolbar_tests.rs` -> wired via `crates/ui-egui/src/lib.rs:1086` (`sam3_toolbar_tests`)

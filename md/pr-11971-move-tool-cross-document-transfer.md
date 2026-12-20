@@ -2870,7 +2870,7 @@ No behaviour is added by this line on its own; it is the half of the guard that 
 
 One thing this arm does not do is notify the transfer: if a release both ends a marquee and completes a transfer, the marquee's `Up` clears `move_viewport` *after* `layer_transfer::finish` has already read it, because `finish` runs at the end of the frame (canvas/tabs.rs) while the marquee's `Up` runs during input handling. The order is: input events, marquee `Up` (clears the fields), then the frame's `finish` - which sees no transfer to complete, because the transfer is stored in the context and is not cleared by the marquee. So the two states are independent, and each clears its own.
 
-> Paths & upstream interaction updated `2026-12-19` (`photocraft v1.6.9` / `fd4eefc602`):
+> Paths & upstream interaction updated `2026-12-21` (`photocraft v1.7.1`; verified `8aa943225e`):
 > - `crates/engine/src/cmd/edit_cmds.rs` -> `crates/engine-core/src/cmd/edit_cmds.rs`
 > - `crates/engine/src/cmd/float_cmds.rs` -> `crates/engine-core/src/cmd/float_cmds.rs`
 > - `crates/engine/src/cmd/layer_copy_cmds.rs` -> `crates/engine-core/src/cmd/layer_copy_cmds.rs` (integrated with upstream `crate::jobs::run` -> `land_copies` pipeline)

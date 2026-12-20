@@ -2,9 +2,9 @@
 
 This document specifies the fork-side enhancements added to PhotoCraft's engine commands, selection/fill algorithms, and `photocraft_sync` MCP automation pipeline to improve command discovery, clipping-group layer placement, line-art gap-closing fills, selection-result visibility, and Windows MCP deployment reliability.
 
-- **Key commits:** `9a7b90cf10` (`Add command_list opacity/blend keywords, aboveClipGroup layer placement, and closeGaps for Magic Wand and Paint Bucket`; aligned through `v1.6.9` `fd4eefc602`); `6cf5bfe25c` (`engine-core: report selection bounds, area and delta from selection commands`, 2026-12-16)
-- **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/algo`, `crates/engine-core`, `crates/engine-paint`, `crates/automation`); `craft-libs` (`v1.3.4` `f59cd08e953a`: `crates/automation`, `crates/control`) carries `0` diff for these features (its only fork delta in those crates is in `crates/automation/tests/it/{control,synthetic}.rs`, unrelated to them).
-- **Key files (`v1.6.9` verified line positions):**
+- **Key commits:** `9a7b90cf10` (`Add command_list opacity/blend keywords, aboveClipGroup layer placement, and closeGaps for Magic Wand and Paint Bucket`; aligned through `v1.7.1` `8aa943225e`); `6cf5bfe25c` (`engine-core: report selection bounds, area and delta from selection commands`, 2026-12-16)
+- **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/algo`, `crates/engine-core`, `crates/engine-paint`, `crates/automation`); `craft-libs` (`v1.3.6` `87000f695df2`: `crates/automation`, `crates/control`) carries `0` diff for these features (its only fork delta in those crates is in `crates/automation/tests/it/{control,synthetic}.rs`, unrelated to them).
+- **Key files (`v1.7.1` verified line positions at `8aa943225e`):**
   - `crates/engine-core/src/registry.rs:147-148` (`SEARCH_KEYWORDS` entries for `layer.setProps` and `layer.layerStyle.blendingOptions`)
   - `crates/automation/tests/it/mcp.rs:176-212` (`command_list_filters` opacity & blend-mode assertions)
   - `crates/engine-core/src/clip_group.rs:54,387-403` (`top_of`, `new_layer_above_clip_group_exits_the_group_unclipped`)
@@ -114,7 +114,9 @@ The full 26-marker inventory is in [md/README.md](README.md) (`Fork markers stil
 
 ---
 
-## 5. Measured Verification (`v1.6.9` / `fd4eefc602`; baseline `9a7b90cf10`)
+## 5. Measured Verification (`v1.7.1` / `8aa943225e`; baseline `9a7b90cf10`)
+
+> Current round (2026-12-20): `craftlibs_all` `20261220-021149-craftlibs_all-572193` exit 0 (113 / 7,753 + 174 / clippy 0 / 32,939); `photocraft_all` `20261220-070941-photocraft_all-04bb81` exit 0 (gates 353.53s, targeted 6,483 + 3 + 567, workspace 30,179, panic_hunt 8, corpus 3,696, build_release 5,136.41s, CLI `0.24.6 (dev build, 8aa943225)`). The rows below are the previous round's measurements and are kept as recorded.
 
 Latest integrated verification (`photocraft v1.6.9` + the 2026-12-18 font cleanup, `fd4eefc602`; `craft-libs v1.3.4` + font-name cleanup, `f59cd08e953a`; `photocraft_sync` MCP `v2.8.1` enforcing autonomous zero-`ask_question` execution; the rows are the jobs of the round ledger: `craftlibs_*` 20261218-202529-craftlibs_all-d1d548, `photocraft_*` the 2026-12-18/19 jobs, corpus re-run 20261219-041824-custom_cargo-d18ce9):
 
