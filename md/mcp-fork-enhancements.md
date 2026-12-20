@@ -93,7 +93,7 @@ passable mask (similar(i) && inside(i))
 
 ## 3. Guarding Tests & Fork Markers
 
-| Capability | Guarding Tests | Fork Markers (`photocraft_sync`, 12 of 24) |
+| Capability | Guarding Tests | Fork Markers (`photocraft_sync`, 12 of 26) |
 |---|---|---|
 | `command_list` keywords | `crates/engine-core/src/tests.rs` (`search_keywords_name_real_commands`), `crates/automation/tests/it/mcp.rs` (`command_list_filters`) | `mcp_search_keywords_opacity`, `mcp_search_keywords_setprops` |
 | `layer.new.layer` `aboveClipGroup` | `crates/engine-core/src/clip_group.rs` (`new_layer_above_clip_group_exits_the_group_unclipped`) | `clip_group_top_of`, `new_layer_above_clip_group`, `layer_menu_above_clip_group` |
@@ -102,6 +102,8 @@ passable mask (similar(i) && inside(i))
 | `paint.bucket` `closeGaps` | `crates/engine-paint/src/cmd/paint_cmds/tests.rs` (`bucket_close_gaps_fills_gapped_line_art_on_active_layer_and_all_layers`) | `bucket_close_gaps_cmd`, `bucket_close_gaps_atn_guard` |
 | Selection result observability | `crates/engine-core/src/cmd/selection_cmds/tests.rs` (`selection_commands_report_bounds_area_and_delta`) | `selection_result_summary` |
 | Fork spec document | `md/mcp-fork-enhancements.md` | `mcp_fork_spec_doc` |
+
+The full 26-marker inventory is in [md/README.md](README.md) (`Fork markers still required after a merge (26)`): beside these 12 MCP markers it lists the fork's other markers, among them `japanese_kana_sample` (2026-12-19) and `brush_picker_content_size` (2026-12-20, the brush-preset chip popup content fit).
 
 ---
 

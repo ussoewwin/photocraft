@@ -3,34 +3,34 @@
 This directory holds the round documents (one set per upstream sync), the fork's feature
 specifications, and the procedures that keep the two repositories in step.
 
-## Current state (2026-12-19, `v1.6.9` + the 2026-12-18 font cleanup; verified `fd4eefc602`)
+## Current state (2026-12-21, `v1.7.1`; verified `8aa943225e`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.6.9` (`7263a02ad0`: `CHANGELOG.md` + the five `2026-12-18` round documents); `main` adds `0764c16625` (pin `f59cd08e953a`) and `fd4eefc602` (font cleanup; next release `v1.7.0`), then docs-only commits |
-| Verified code | `fd4eefc602` (merges `e1b3598b94` = upstream `70bc214c87`, `4145cc0f1f` = upstream `1eff3e323a`, `b88b7a7ad5` = upstream `faff58fc1d`; `1,018` / `227` / `114` files changed; post-merge commits up to `6eec87cec4`) |
-| `craft-libs` merged | upstream `e4c775e77d..c761a3a993` (`43` files, `+3,239 / -336`) at `ae4ec10628` (repairs `b59b6ad4b4`, `d9671b1eb8`, `071b52331b`), `v1.3.4` (`52a2f16e84`), pinned at `f59cd08e953a` (post-`v1.3.4` font-name cleanup) |
-| `craft-libs` pins | `Cargo.lock` (`111` entries) + `47+2` manifest refs to `ussoewwin/craft-libs` `f59cd08e953a211bc5f2419f90d3d6b53157367a` |
-| `egui` | `2bb73d8a200c75634e547460124e6ed1b280547f` (`= craft::egui_fork::REV`; the 14 egui-family `[patch.crates-io]` entries, `egui_fork::PACKAGES`) |
+| Release | `v1.7.1` (`f31f78c968`: `CHANGELOG.md` + the five `2026-12-20` round documents); after the verified code commit `8aa943225e` (docs-only commit) |
+| Verified code | `8aa943225e` (merge `f2cc8be634` = upstream `358366205d`; `540` files changed, `+28,479 / -3,513`; post-merge commits `a98c027113`, `fdab421953`, `9ad6703162`, `49d313c239`, `8aa943225e`) |
+| `craft-libs` merged | upstream `299d1c0bc2..9445575783` (`314` files, `+25,354 / -1,182`) at `4ee84199ce` (3 conflicts, `14` dual-modified kept files; repairs `8669a5ffd9`, `87000f695d`), `v1.3.6` (`de73d5ec5d`), pinned at `87000f695df2` |
+| `craft-libs` pins | `Cargo.lock` (`112` entries) + `47+2` manifest refs to `ussoewwin/craft-libs` `87000f695df20b3c2bbd04218efdfc40df2eeb66` |
+| `egui` | `600b52a40c0198f45567e3768eb359182aae7675` (`= craft::egui_fork::REV`; the 14 egui-family `[patch.crates-io]` entries, `egui_fork::PACKAGES`) |
 | `winit` | `60d49bec0ab21a0f085dd0f89587771d42fdeda4` |
 | `craft-i18n` | `e56d26244b` |
-| Behind upstream at merge | 0 in both repositories (`craft-libs` `c761a3a993`, `photocraft` `faff58fc1d`) |
+| Behind upstream at merge | 0 in both repositories (`craft-libs` `9445575783`, `photocraft` `358366205d`) |
 
 ### Verified suites (all exit 0)
 
 | Stage | Commit | Result |
 |---|---|---|
-| `photocraft_gates` | `fd4eefc602` | exit 0, `2,114.47s` |
-| `photocraft_targeted_tests` | `fd4eefc602` | `6,179 (10 slow, 12 skipped)` + `3 (3,296 skipped)` + `489 (11,405 skipped)`, `1,480.25s` |
-| `photocraft_workspace_tests` | `fd4eefc602` | `28,805 passed (10 slow, 1 flaky), 101 skipped, 0 failed` (the flaky, `gpu_tests::full_res_preview::compositor_chunks_keep_their_columns`, passed on retry), `6,430.77s` |
-| `photocraft_panic_hunt` | `fd4eefc602` | `8 passed, 0 failed, 2 filtered out`, `153.27s` |
-| `photocraft_test_corpus` | `fd4eefc602` / `8e9495513d` | exit 0, `0` failed; 7 test binaries: `1 + 38 + 1,583 (9 ignored) + 2 (8 ignored) + 320 + 859 (2 ignored) + 795 (11 ignored)` = **3,598 passed, 0 failed, 30 ignored** (re-run at `8e9495513d` on 2026-12-19, job `20261219-041824-custom_cargo-d18ce9`, `1,372.64s`; the 2026-12-19 00:07 run at `fd4eefc602` took `1,714.49s` and its closing two lines were the same `859` / `795`) |
-| `photocraft_build_release` | `fd4eefc602` | 4/4 products match backup + MCP sync (`updated=True, tools=20, fork_e2e OK`, installed sha256 `047630f0a550b892`), `2,262.90s` |
-| `craftlibs_*` (4 suites) | `f59cd08e953a` | `103 / 7,257 (1 slow, 3 skipped) + 172 / exit 0 / 31,474 (11 slow, 83 skipped)` passed, `66.91s / 1711.3s / 344.04s / 3037.92s` (job `20261218-202529-craftlibs_all-d1d548`, `5,160.91s` in all) |
+| `photocraft_gates` | `8aa943225e` | exit 0, `353.53s` (9 steps) |
+| `photocraft_targeted_tests` | `8aa943225e` | `6,483 (10 slow, 12 skipped)` + `3` + `567` passed, `805.11s` |
+| `photocraft_workspace_tests` | `8aa943225e` | `30,179 passed (11 slow), 103 skipped, 0 failed`, `3,507.94s` |
+| `photocraft_panic_hunt` | `8aa943225e` | `8 passed, 0 failed`, `130.61s` |
+| `photocraft_test_corpus` | `8aa943225e` | exit 0, `0` failed; **3,696 passed, 31 ignored**, `1,918.18s` |
+| `photocraft_build_release` | `8aa943225e` | exit 0, `5,136.41s`; 4/4 products match backup + MCP sync (`updated=True`, `tools=20`, `fork_e2e` OK, installed sha256 `64fded04c9c1627f`) |
+| `craftlibs_*` (4 suites) | `87000f695df2` | `113 / 7,753 (3 skipped) + 174 / exit 0 / 32,939 (13 slow, 83 skipped)` passed, `74.22s / 535.41s / 8.75s / 2930.84s` (job `20261220-021149-craftlibs_all-572193`) |
 
-Products: `photocraft.exe` 382,364,160 B `06C86585E51A8D83`; `photocraft.pdb` 25,882,624 B
-`AE5F33941E7D26B2`; `photocraft-cli.exe` 162,031,104 B `047630F0A550B892`;
-`photocraft_cli.pdb` 13,070,336 B `D7AB369DEF3C5595`; `photocraft-cli 0.24.6 (dev build, fd4eefc60)`.
+Products: `photocraft.exe` 472,605,184 B `0FC6D01C57345200`; `photocraft.pdb` 34,304,000 B
+`C4208C2C49A9C96F`; `photocraft-cli.exe` 163,709,440 B `64FDED04C9C1627F`;
+`photocraft_cli.pdb` 13,103,104 B `75F6900890F794E1`; `photocraft-cli 0.24.6 (dev build, 8aa943225)`.
 
 Note on upstream convergence (`v1.5.7`–`v1.5.9` / `craft-libs v1.2.3`–`v1.2.5`): `craft-libs`
 retired its temporary `os_reported` filter in `crates/ui-contract/src/runtime/windows.rs`
@@ -81,6 +81,8 @@ fork contributes nothing there and nothing has to be released.
 Newest first. Each set is `-00-index`, `-01-craft-libs`, `-02-photocraft`,
 `-03-upstream-inventory`, `-04-upstream-code`.
 
+- 2026-12-20: `2026-12-20-merge-code-00-index.md` (`v1.7.1` / `craft-libs` `v1.3.6`)
+- 2026-12-19: `2026-12-19-merge-code-00-index.md` (`v1.7.0` / `craft-libs` `v1.3.5`)
 - 2026-12-18: `2026-12-18-merge-code-00-index.md` (`v1.6.9` / `craft-libs` `v1.3.4`)
 - 2026-12-15: `2026-12-15-merge-code-00-index.md` (`v1.6.8` / `craft-libs` `v1.3.3`)
 - 2026-12-14: `2026-12-14-merge-code-00-index.md` (`v1.6.6` / `craft-libs` `v1.3.1`)

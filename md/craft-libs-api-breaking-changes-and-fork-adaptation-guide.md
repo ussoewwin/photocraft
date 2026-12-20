@@ -399,7 +399,7 @@ The script that copied upstream files into the working tree no longer lists `cra
 > **Note (2026-12-16).** This subsection records the local sync script as it stood at the time of that
 > repair; that script lived outside this repository and its identifiers below (`upstream_only_prefixes`,
 > `FORK_PROTECTED_TOKENS`, `VERIFICATION_CRATES`) are not part of the current automation. Fork protection
-> today is the `photocraft_sync` MCP server (`photocraft_sync_core.py`, v2.8.1): 24 `PHOTOCRAFT_FORK_MARKERS` (25 until `localized_fonts_ui` was retired on 2026-12-18)
+> today is the `photocraft_sync` MCP server (`photocraft_sync_core.py`, v2.8.1): 26 `PHOTOCRAFT_FORK_MARKERS` (25 after `localized_fonts_ui` was retired on 2026-12-18; `japanese_kana_sample` added 2026-12-19, `brush_picker_content_size` added 2026-12-20)
 > (regular-expression conditions, some requiring a minimum match count) checked on `photocraft_preflight`,
 > `photocraft_merge`, `photocraft_job_start` and `photocraft_release_publish`, and the fork test packages
 > `CRAFTLIBS_FORK_CRATES` run by `craftlibs_fork_tests` (craft-font-manager, craft-font-store, craft-audio,
@@ -445,9 +445,9 @@ VERIFICATION_CRATES = [
 
 ---
 
-## 6. Status, 2026-12-19 (`photocraft v1.6.9` + font cleanup / `craft-libs v1.3.4` + font cleanup)
+## 6. Status, 2026-12-21 (`photocraft v1.7.1` / `craft-libs v1.3.6`)
 
-- Historical sync walkthroughs (`2026-11-26` / `2026-11-27`) remain archived in `md/2026-11-*`. For the current pin alignment (`craft-libs v1.3.4` + font cleanup `f59cd08e953a211bc5f2419f90d3d6b53157367a`, `egui` `2bb73d8a200c75634e547460124e6ed1b280547f`, `winit` `60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `craft-i18n` `e56d26244b`) and live conflict/convergence resolutions (`ArrangeSpace<ViewKey>` / `over_tab(ViewKey)`, `LINE_WEIGHT_RANGE = 0.0..=1000.0`, shared `Mods::to_egui` folding, font names following `TypePrefs.show_font_names_in_english` in every interface language via upstream `shown_name` — the fork's `english_font_names` / `shown_localized` override was retired on `2026-12-18` to follow upstream `#10321`, `new_layer` `enabled` / `mode_refusal` beside `AboveClipGroup`), see [md/README.md](README.md) and [2026-12-18-merge-code-00-index.md](2026-12-18-merge-code-00-index.md).
+- Historical sync walkthroughs (`2026-11-26` / `2026-11-27`) remain archived in `md/2026-11-*`. For the current pin alignment (`craft-libs v1.3.6` `87000f695df20b3c2bbd04218efdfc40df2eeb66`, `egui` `600b52a40c0198f45567e3768eb359182aae7675`, `winit` `60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `craft-i18n` `e56d26244b`) and live conflict/convergence resolutions (`ArrangeSpace<ViewKey>` / `over_tab(ViewKey)`, `LINE_WEIGHT_RANGE = 0.0..=1000.0`, shared `Mods::to_egui` folding, font names following `TypePrefs.show_font_names_in_english` in every interface language via upstream `shown_name` — the fork's `english_font_names` / `shown_localized` override was retired on `2026-12-18` to follow upstream `#10321`, `new_layer` `enabled` / `mode_refusal` beside `AboveClipGroup`), see [md/README.md](README.md) and [2026-12-20-merge-code-00-index.md](2026-12-20-merge-code-00-index.md).
 - Upstream retired `design/exceptions/craft-menu/mac.toml`, `design/exceptions/craft-draw/bezier.toml`, and `crates/menu/src/mac.rs` duplicates from earlier rounds.
 
-> Paths updated 2026-12-19 against `photocraft v1.6.9` (`fd4eefc602`) / `craft-libs v1.3.4` (`f59cd08e953a`). Note `craft-libs` tracks `main` (`upstream/main` / `fork/main`), and `photocraft_sync` MCP v2.8.1 automates `craftlibs_all` / `photocraft_all`, pin alignment, cleanup, and release gates.
+> Paths updated 2026-12-21 against `photocraft v1.7.1` (`f31f78c968`) / `craft-libs v1.3.6` (`de73d5ec5d`). Note `craft-libs` tracks `main` (`upstream/main` / `fork/main`), and `photocraft_sync` MCP v2.8.1 automates `craftlibs_all` / `photocraft_all`, pin alignment, cleanup, and release gates.
