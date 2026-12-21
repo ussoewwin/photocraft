@@ -24,6 +24,8 @@ macro_rules! tl {
         $crate::i18n::t($s)
     };
 }
+mod agent_panel;
+pub(crate) mod automation_preview;
 mod brush_mode_menu;
 pub mod canvas;
 mod channel_titles;
@@ -191,7 +193,6 @@ pub use dialogs::snapshot_dialog;
 pub(crate) use dialogs::solid_fill_ui;
 pub use dialogs::stack_dialog;
 pub use dialogs::stroke_ui;
-pub use dialogs::subject_model_prompt;
 pub use dialogs::targa_options_ui;
 pub use dialogs::tiff_options_ui;
 pub use dialogs::vp_ui;
@@ -253,6 +254,8 @@ pub use prefs::prefs_ui;
 use prefs::pressure_curve_ui;
 #[cfg(not(target_arch = "wasm32"))]
 pub use services::AgentAutomationFn;
+#[cfg(not(target_arch = "wasm32"))]
+pub use services::AgentToolsService;
 pub(crate) use services::SAVE_OPTIONS_OPEN;
 #[cfg(test)]
 pub(crate) use services::saved_revision_after_write;
@@ -469,6 +472,8 @@ pub struct PhotocraftApp {
     /// screenshots, and the screenshot queue (`app/control.rs`).
     #[cfg(not(target_arch = "wasm32"))]
     control: Option<craft::automation::ControlChannel>,
+    /// Window › Agent's conversation and agent thread (`agent_panel`).
+    agent: agent_panel::Agent,
     /// A waited automation request for View Full Screen, taken by its notice when that command opens it.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) full_screen_wait_reply: Option<std::sync::mpsc::Sender<ControlResponse>>,
@@ -611,6 +616,14 @@ pub struct PhotocraftApp {
     /// (`WindowHost::injected_pass`). It makes shortcut- and dialog-triggered commands pass the
     /// same policy as direct control calls.
     pub(crate) automation_input: bool,
+    /// Open dialogs a control request or synthetic input opened or edited: their live previews
+    /// pass the automation policy as confirming them would (`automation_preview`). Each is the
+    /// dialog's id with the host's open serial, so a later opening under the same id is not.
+    pub(crate) automation_dialogs: Vec<(craft::ui::dialog::DialogId, u64)>,
+    /// The open dialogs as they were when this UI pass's synthetic input began, so a preview
+    /// drawn during the pass is judged only for the dialogs that input opened or edited. None
+    /// outside such a pass, or when the input began mid-pass (then every open dialog is judged).
+    pub(crate) automation_pass_dialogs: Option<automation_preview::Snapshot>,
     /// The direct control-command route keeps Actions playback synchronous and dialog-free.
     pub(crate) programmatic_playback: bool,
     /// True while the control channel runs a command through `ui.menu.invoke`: the request came
@@ -904,6 +917,8 @@ mod brush_picker_double_click_tests;
 mod brush_picker_escape_preset_tests;
 #[cfg(test)]
 mod brush_picker_escape_tests;
+#[cfg(test)]
+mod brush_picker_fit_tests;
 #[cfg(test)]
 mod brush_picker_invalid_entry_tests;
 #[cfg(test)]
@@ -1487,6 +1502,8 @@ mod brush_shift_drag_axis_tests;
 #[cfg(test)]
 mod brush_shift_click_fast_stroke_tests;
 
+#[cfg(test)]
+mod brush_settings_eraser_modes_tests;
 #[cfg(test)]
 mod marquee_draw_snap_tests;
 #[cfg(test)]

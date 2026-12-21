@@ -1,7 +1,7 @@
 use super::{AppearanceMode, Color32, PhotocraftApp, json, prefs};
 use crate::theme::AppTheme;
-use craft::menu::ThemeMenu;
-use craft::theme::{Mode, ModeChoice, Selection, Size, ThemeId, ThemePair};
+use craft::menu::{Node, ThemeChoice, ThemeLabels, ThemeMenu};
+use craft::theme::{Mode, ModeChoice, Selection, ThemeDef, ThemeId, ThemePair, Variants};
 use craft::ui::runtime::env::system_appearance;
 use photocraft_engine::prefs::PasteboardSlot;
 
@@ -100,28 +100,92 @@ pub(crate) fn step_brightness(app: &mut PhotocraftApp, ctx: &egui::Context, ligh
     Ok(())
 }
 
-/// The Appearance menu's rows: the suite's themes, the current choice and the favourites.
-pub fn theme_menu(app: &PhotocraftApp) -> ThemeMenu {
+/// The Appearance menu over PhotoCraft's themes (its palettes, in its Light Theme and Dark Theme orders), the saved
+/// mode and slots, and the favourites.
+fn theme_menu(app: &PhotocraftApp) -> ThemeMenu {
     let interface = &app.session.prefs().interface;
-    let theme = |slot: &str| ThemeId::parse(slot).unwrap_or_else(|_| ThemeId::suite_default());
-    let mode = match interface.appearance_mode {
-        AppearanceMode::Auto => ModeChoice::System,
-        AppearanceMode::Light => ModeChoice::Light,
-        AppearanceMode::Dark => ModeChoice::Dark,
-    };
-    let size = if matches!(interface.density, prefs::UiDensity::Comfortable) { Size::Comfortable } else { Size::Compact };
+    let (light, dark) = (AppTheme::light_row(), AppTheme::dark_row());
+    let ids = |row: &[AppTheme]| row.iter().map(|theme| theme.id().clone()).collect::<Vec<_>>();
+    let themes: Vec<ThemeDef> = merged_rows(&ids(&light), &ids(&dark))
+        .into_iter()
+        .filter_map(|(id, variants)| {
+            // Each row's name is PhotoCraft's for the theme in that mode (`photocraft_rows`).
+            let mut def = app.framework.suite().theme(&id)?;
+            def.variants = variants;
+            Some(def)
+        })
+        .collect();
+    let slot = |value: &str| ThemeId::parse(value).unwrap_or_else(|_| ThemeId::suite_default());
     let shown = Selection {
-        theme: ThemePair { light: theme(&interface.light_theme), dark: theme(&interface.dark_theme) },
-        mode,
+        theme: ThemePair { light: slot(&interface.light_theme), dark: slot(&interface.dark_theme) },
+        mode: match interface.appearance_mode {
+            AppearanceMode::Auto => ModeChoice::System,
+            AppearanceMode::Light => ModeChoice::Light,
+            AppearanceMode::Dark => ModeChoice::Dark,
+        },
         contrast: Default::default(),
         motion: Default::default(),
-        size,
+        size: Default::default(),
         text_size: Default::default(),
         set: Default::default(),
     };
-    let themes = app.framework.suite().snapshot().app_themes();
     let favorites: Vec<ThemeId> = interface.favorite_themes.iter().filter_map(|f| ThemeId::parse(f).ok()).collect();
     ThemeMenu::of(&themes, &shown).favorites(&favorites)
+}
+
+/// The themes of the Light Theme row `light` and the Dark Theme row `dark` as one list, each once with the modes it is
+/// offered in, ordered so that its light themes keep `light`'s order and its dark themes `dark`'s where the two agree.
+fn merged_rows(light: &[ThemeId], dark: &[ThemeId]) -> Vec<(ThemeId, Variants)> {
+    let mut out: Vec<(ThemeId, Variants)> = Vec::new();
+    let mut push = |id: &ThemeId| {
+        let variants = match (light.contains(id), dark.contains(id)) {
+            (true, true) => Variants::Both,
+            (true, false) => Variants::LightOnly,
+            _ => Variants::DarkOnly,
+        };
+        if !out.iter().any(|(listed, _)| listed == id) {
+            out.push((id.clone(), variants));
+        }
+    };
+    let mut rest = light.iter();
+    for id in dark {
+        // The light themes before a theme both rows have come first.
+        if light.contains(id) {
+            for before in rest.by_ref() {
+                push(before);
+                if before == id {
+                    break;
+                }
+            }
+        }
+        push(id);
+    }
+    rest.for_each(&mut push);
+    out
+}
+
+/// PhotoCraft's Appearance menu rows: the shared menu's, with PhotoCraft's name for each theme in its mode, and
+/// Import Theme… greyed, as PhotoCraft has no theme import yet.
+fn photocraft_rows(nodes: &mut [Node], app: &PhotocraftApp) {
+    for node in nodes {
+        match node {
+            Node::Item(item) => match ThemeChoice::from_command(&item.command) {
+                Some(ThemeChoice::Theme { id, dark, .. }) => item.label = app.framework.theme_name(&id, dark),
+                Some(ThemeChoice::Import) => item.enabled = false,
+                _ => {}
+            },
+            Node::Submenu { children, .. } => photocraft_rows(children, app),
+            _ => {}
+        }
+    }
+}
+
+/// The "Appearance" submenu: the mode radios, the favourites, the Light Theme and Dark Theme submenus, Next Mode,
+/// Import Theme… (greyed) and Appearance Settings….
+pub fn theme_submenu(app: &PhotocraftApp, labels: &ThemeLabels) -> Node {
+    let mut submenu = theme_menu(app).submenu(labels);
+    photocraft_rows(std::slice::from_mut(&mut submenu), app);
+    submenu
 }
 
 /// The OS's light or dark mode, `None` where it gives no answer.

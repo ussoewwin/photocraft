@@ -60,14 +60,12 @@ fn new_framework_i18n() -> craft::i18n::I18n {
     let offered: Vec<&str> = LANGUAGES.iter().map(|l| l.code).collect();
     let (probe, _) = craft::i18n::I18n::new(CRAFT_I18N, &offered);
     let ja_has_sample = probe.from_code("ja").is_some_and(|ja| probe.get(ja, "@id", FONT_PICKER_SAMPLE).is_some());
+    if ja_has_sample {
+        return probe;
+    }
     let catalogs = CRAFT_I18N.iter().map(|&(code, shared, app)| {
-        // SettingsDocument looks up settingsPage.<id>. Reuse the existing menu translation under that key.
-        let lang = Lang::from_code(code).unwrap_or(Lang::EN);
-        let title = tr_id(lang, "edit.preferences.integrations", "AI Integrations…").trim_end_matches('…');
-        let alias = format!("@id\tsettingsPage.integrations\t{}", craft::i18n::catalog::escape(title));
-        let lines = app.trim_start_matches('\u{feff}').lines().filter(|line| !line.starts_with("@id\tsettingsPage.integrations\t"));
-        let mut app = std::iter::once(alias.as_str()).chain(lines).collect::<Vec<_>>().join("\n");
-        if !ja_has_sample && code.eq_ignore_ascii_case("ja") {
+        let mut app = app.trim_start_matches('\u{feff}').to_owned();
+        if code.eq_ignore_ascii_case("ja") {
             app = format!("{}\n{}", app.trim_end_matches(['\n', '\r']), JAPANESE_FONT_SAMPLE);
         }
         (code.to_owned(), shared.to_owned(), app)
