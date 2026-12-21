@@ -517,7 +517,9 @@ fn field_view(props: &mut FieldProps<'_>, ui: &mut egui::Ui) {
     let picker = input.picker(bind_tracked!(props.state)).enabled(props.enabled);
     let picker = if props.size_and_hardness { picker.compact(true) } else { picker };
     // Fork: the full picker fits its content up to the dropdown's share, as before #25074; the fixed 280 x 360
-    // opening clipped the Japanese head and preset list. The compact forms keep their own size.
+    // opening clipped the Japanese head and preset list, while start_size opens aligned to the chip and wide/tall
+    // enough for the content with room to resize before centering subsequent openings. The compact forms keep their own size.
+    let picker = if props.size_and_hardness || props.compact.is_some() { picker } else { picker.start_size(egui::vec2(384.0, 480.0)) };
     let out = with_rows(picker, compact.as_mut()).show(ui);
     // The closed chip's tooltip, for every tool that shows the chip (#25080).
     if !out.open {
