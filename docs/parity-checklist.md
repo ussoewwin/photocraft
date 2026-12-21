@@ -42,7 +42,7 @@ Live counts the desktop app's own panels, workspaces, tools and view handlers. H
 
 ### Edit (7)
 
-* Search… (`edit.search`): headless: unknown
+* Search (`edit.search`): headless: unknown
 * Free Transform (`edit.freeTransform`): headless: unknown
 * Transform › Scale (`edit.transform.scale`): headless: unknown
 * Transform › Rotate (`edit.transform.rotate`): headless: unknown
