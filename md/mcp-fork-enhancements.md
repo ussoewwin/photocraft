@@ -2,9 +2,9 @@
 
 This document specifies the fork-side enhancements added to PhotoCraft's engine commands, selection/fill algorithms, and `photocraft_sync` MCP automation pipeline to improve command discovery, clipping-group layer placement, line-art gap-closing fills, selection-result visibility, and Windows MCP deployment reliability.
 
-- **Key commits:** `9a7b90cf10` (`Add command_list opacity/blend keywords, aboveClipGroup layer placement, and closeGaps for Magic Wand and Paint Bucket`; aligned through `v1.7.1` `8aa943225e`); `6cf5bfe25c` (`engine-core: report selection bounds, area and delta from selection commands`, 2026-12-16)
-- **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/algo`, `crates/engine-core`, `crates/engine-paint`, `crates/automation`); `craft-libs` (`v1.3.6` `87000f695df2`: `crates/automation`, `crates/control`) carries `0` diff for these features (its only fork delta in those crates is in `crates/automation/tests/it/{control,synthetic}.rs`, unrelated to them).
-- **Key files (`v1.7.1` verified line positions at `8aa943225e`):**
+- **Key commits:** `9a7b90cf10` (`Add command_list opacity/blend keywords, aboveClipGroup layer placement, and closeGaps for Magic Wand and Paint Bucket`; aligned through `v1.7.2` `0655a83089`); `6cf5bfe25c` (`engine-core: report selection bounds, area and delta from selection commands`, 2026-12-16)
+- **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/algo`, `crates/engine-core`, `crates/engine-paint`, `crates/automation`); `craft-libs` (`v1.3.7` `2488e26438`: `crates/automation`, `crates/control`) carries `0` diff for these features (its only fork delta in those crates is in `crates/automation/tests/it/{control,synthetic}.rs`, unrelated to them).
+- **Key files (`v1.7.2` verified line positions at `0655a83089`):**
   - `crates/engine-core/src/registry.rs:147-148` (`SEARCH_KEYWORDS` entries for `layer.setProps` and `layer.layerStyle.blendingOptions`)
   - `crates/automation/tests/it/mcp.rs:176-212` (`command_list_filters` opacity & blend-mode assertions)
   - `crates/engine-core/src/clip_group.rs:54,387-403` (`top_of`, `new_layer_above_clip_group_exits_the_group_unclipped`)
@@ -15,7 +15,7 @@ This document specifies the fork-side enhancements added to PhotoCraft's engine 
   - `crates/algo/src/paint.rs:542-590` (`bucket_fill_inks_with_gap_closing`)
   - `crates/engine-core/src/cmd/selection_cmds.rs:232-249,319` (`MAX_CLOSE_GAPS`, `parse_close_gaps`, `select.magicWand`)
   - `crates/engine-core/src/cmd/selection_cmds/tests.rs:974-1003` (`magic_wand_close_gaps_bridges_open_line_art_and_validates_bounds`)
-  - `crates/engine-paint/src/cmd/paint_cmds.rs:88-248,1058-1067` (`paint.bucket` `closeGaps` handling and its spec)
+  - `crates/engine-paint/src/cmd/paint_cmds.rs:88-248,1430-1434` (`paint.bucket` `closeGaps` handling and its spec)
   - `crates/engine-paint/src/cmd/paint_cmds/tests.rs:461-505` (`bucket_close_gaps_fills_gapped_line_art_on_active_layer_and_all_layers`)
   - `crates/engine-core/src/cmd/atn_cmds/steps_layer.rs:604` (refuse `.atn` export when `closeGaps != 0`)
   - `crates/engine-core/src/inspect.rs` (`selection_area`, `selection_summary`, `selection_delta`, `active_selection_delta`; `"selectionArea"` in `document.inspect`)
@@ -38,7 +38,7 @@ Four practical bottlenecks surfaced during headless MCP image editing and integr
 4. **Selection result visibility (`selectionBounds` / `selectionArea` / `deltaArea`):**
    `select.magicWand` and the other selection-producing commands returned only `{"selected": true}` (or `null`), and `document.inspect` exposed only the bounding box `selectionBounds`; a no-op wand `add` could not be told from one that changed the selection without exporting a PNG and pixel-diffing it outside the MCP. The selection commands updated by `6cf5bfe25c` - `select.magicWand`, `select.colorRange`, `select.similar`, `select.grow`, the `select.modify.*` commands and the polygon selections (`select.lasso` etc.) - return `selectionBounds`, `selectionArea` (pixels with coverage >= 50 % inside the canvas) and `deltaArea` (area minus the area before the call: 0 for a no-op add, negative for a subtract) beside `selected`; `select.all`, `select.deselect`, `select.inverse` and `select.rect` return the same three fields without `selected`; `document.inspect` reports `selectionArea` beside `selectionBounds`. Other selection commands (`select.reselect`, the channel selections and the smart-selection commands) keep their previous result shape.
 5. **Paired `photocraft_sync` MCP automation updates:**
-   - Automatic `photocraft` MCP deployment (`sync_photocraft_mcp`): copies `target\release\photocraft-cli.exe` to `~/.cargo/bin/photocraft-cli.exe` (rotating any locked live Windows handle to `photocraft-cli.exe.old.<ts>.<pid>`) and executes a sequential stdio JSON-RPC `initialize` -> `tools/list` -> `fork_e2e` suite (`command_list(filter="opacity")`, `layer.new.layer` `position: "aboveClipGroup"`, `select.magicWand` `closeGaps=6`, selection observability: `select.magicWand` `selectionBounds` / `selectionArea` / `deltaArea` and `document.inspect` `selectionArea`, `paint.bucket` `closeGaps=6`) after `photocraft_build_release`, `photocraft_cleanup`, and before `photocraft_release_publish`. It never touches Antigravity's files (no `~/.gemini` config sync).
+   - Automatic `photocraft` MCP deployment (`sync_photocraft_mcp`): copies `target\release\photocraft-cli.exe` to `~/.cargo/bin/photocraft-cli.exe` (rotating any locked live Windows handle to `photocraft-cli.exe.old.<ts>.<pid>`) and executes a sequential stdio JSON-RPC `initialize` -> `tools/list` -> `fork_e2e` suite (`command_list(filter="opacity")`, `layer.new.layer` `position: "aboveClipGroup"`, `select.magicWand` `closeGaps=6`, selection observability: `select.magicWand` `selectionBounds` / `selectionArea` / `deltaArea` and `document.inspect` `selectionArea`, `paint.bucket` `closeGaps=6`) passing a temporary directory for `--automation-read-root` and `--automation-write-root` (per upstream AGENTS rule 18) after `photocraft_build_release`, `photocraft_cleanup`, and before `photocraft_release_publish`. It never touches Antigravity's files (no `~/.gemini` config sync). `photocraft_sync` MCP `v2.9.0` also pairs `photocraft_job_start` with the zero-polling reactive waiter `wait_job.py` and enforces the `state/poll-guard.json` circuit breaker.
    - Upstream-resolved conflict scaffold alignment (`_extract_release_facts`): falls back to `git diff <merge_sha>^1 <merge_sha> -- <path>` when `<merge_sha>^2..<merge_sha>` is empty for `--theirs`-resolved conflict files, keeping scaffold generation aligned with `validate_release_notes`.
    - `photocraft_targeted_tests` targeted gate pack: explicitly executes `test(gap_closing) or test(bucket_close_gaps) or test(command_list_filters)` across `photocraft-algo`, `photocraft-engine-paint`, and `photocraft-automation`, the `photocraft-ui-egui` filter pack (`test(prefs::prefs_ui) or test(quick_selection) or test(layer_transfer) or test(font_picker)`), alongside the full `photocraft-engine-core` suite.
    - `photocraft_sync` fork marker guard (`check_photocraft_fork_markers`, 26 markers total) enforced on `photocraft_preflight`, `photocraft_merge`, `photocraft_job_start`, and `photocraft_release_publish`.
@@ -59,7 +59,7 @@ Added two entries to `SEARCH_KEYWORDS` (both referencing commands installed by `
 - `clip_group::top_of(doc, id)` returns `group_of(doc, id).last().copied()`.
 - `crates/engine-core/src/new_layer.rs` parses `"position": "above" | "below" | "aboveClipGroup"` into `NewLayerPosition`.
 - When `NewLayerPosition::AboveClipGroup` is chosen and `top_of(doc, active)` yields the clip group's top layer, `insert_new` inserts `Place::Above` that top layer (`anchor = Some(group_top)`), so `neighbour(doc, id, 1)` is not clipped and `clip_group::settle` leaves the new layer unclipped (`clipped: false`) unless `clipToPrevious: true` is also set.
-- ATN action export (`crates/engine-core/src/cmd/atn_cmds/steps_make.rs:776`) skips exporting `position != "above"` because Photoshop descriptors cannot represent `aboveClipGroup`.
+- ATN action export (`crates/engine-core/src/cmd/atn_cmds/steps_make.rs:844`) skips exporting `position != "above"` because Photoshop descriptors cannot represent `aboveClipGroup`.
 
 ### 2.3 Morphological Gap Closing (`closeGaps: 0..=32`)
 
@@ -103,7 +103,7 @@ passable mask (similar(i) && inside(i))
 | Selection result observability | `crates/engine-core/src/cmd/selection_cmds/tests.rs` (`selection_commands_report_bounds_area_and_delta`) | `selection_result_summary` |
 | Fork spec document | `md/mcp-fork-enhancements.md` | `mcp_fork_spec_doc` |
 
-The full 26-marker inventory is in [md/README.md](README.md) (`Fork markers still required after a merge (26)`): beside these 12 MCP markers it lists the fork's other markers, among them `japanese_kana_sample` (2026-12-19) and `brush_picker_content_size` (2026-12-20, the brush-preset chip popup content fit).
+The full 26-marker inventory is in [md/README.md](README.md) (`Fork markers still required after a merge (26)`): beside these 12 MCP markers it lists the fork's other markers, among them `japanese_kana_sample` (2026-12-19) and `brush_picker_content_size` (2026-12-20; in `v1.7.2` `fca7c1d02a` uses `.start_size(egui::vec2(384.0, 480.0))` while keeping `CHIP_POPUP_SIZE` and `centered_size(` absent).
 
 ---
 
@@ -114,9 +114,9 @@ The full 26-marker inventory is in [md/README.md](README.md) (`Fork markers stil
 
 ---
 
-## 5. Measured Verification (`v1.7.1` / `8aa943225e`; baseline `9a7b90cf10`)
+## 5. Measured Verification (`v1.7.2` / `0655a83089`; baseline `9a7b90cf10`)
 
-> Current round (2026-12-20): `craftlibs_all` `20261220-021149-craftlibs_all-572193` exit 0 (113 / 7,753 + 174 / clippy 0 / 32,939); `photocraft_all` `20261220-070941-photocraft_all-04bb81` exit 0 (gates 353.53s, targeted 6,483 + 3 + 567, workspace 30,179, panic_hunt 8, corpus 3,696, build_release 5,136.41s, CLI `0.24.6 (dev build, 8aa943225)`). The rows below are the previous round's measurements and are kept as recorded.
+> Current round (2026-12-22): `craftlibs_all` `20261222-053023-craftlibs_all-813e19` exit 0 (`114` / `7,936 + 178` / clippy `0` / `33,373`; `61.08s / 910.77s / 168.59s / 3013.12s`); `photocraft_all` `20261222-064147-photocraft_all-c65edd` exit 0 (gates `2279.66s`, targeted `6,656 + 3 + 595` in `2455.37s`, workspace `30,783` in `5713.92s`, panic_hunt `8` in `350.73s`, corpus `3,712` in `2103.81s`, build_release `2497.44s`, CLI `0.24.6 (dev build, 0655a8308)`, `photocraft_cleanup` 4/4 products match backup, `photocraft_sync_mcp` sha256 `73068561934b6fc4`, `tools=20`, `fork_e2e` 5/5 OK with `--automation-read-root`/`--automation-write-root`). Previous round (`2026-12-20`, `v1.7.1` / `8aa943225e`): `craftlibs_all` `20261220-021149-craftlibs_all-572193` exit 0 (`113` / `7,753 + 174` / clippy `0` / `32,939`); `photocraft_all` `20261220-070941-photocraft_all-04bb81` exit 0 (gates `353.53s`, targeted `6,483 + 3 + 567`, workspace `30,179`, panic_hunt `8`, corpus `3,696`, build_release `5,136.41s`, CLI `0.24.6 (dev build, 8aa943225)`). The rows below are the earlier round's measurements and are kept as recorded.
 
 Latest integrated verification (`photocraft v1.6.9` + the 2026-12-18 font cleanup, `fd4eefc602`; `craft-libs v1.3.4` + font-name cleanup, `f59cd08e953a`; `photocraft_sync` MCP `v2.8.1` enforcing autonomous zero-`ask_question` execution; the rows are the jobs of the round ledger: `craftlibs_*` 20261218-202529-craftlibs_all-d1d548, `photocraft_*` the 2026-12-18/19 jobs, corpus re-run 20261219-041824-custom_cargo-d18ce9):
 

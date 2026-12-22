@@ -399,7 +399,7 @@ The script that copied upstream files into the working tree no longer lists `cra
 > **Note (2026-12-16).** This subsection records the local sync script as it stood at the time of that
 > repair; that script lived outside this repository and its identifiers below (`upstream_only_prefixes`,
 > `FORK_PROTECTED_TOKENS`, `VERIFICATION_CRATES`) are not part of the current automation. Fork protection
-> today is the `photocraft_sync` MCP server (`photocraft_sync_core.py`, v2.8.1): 26 `PHOTOCRAFT_FORK_MARKERS` (25 after `localized_fonts_ui` was retired on 2026-12-18; `japanese_kana_sample` added 2026-12-19, `brush_picker_content_size` added 2026-12-20)
+> today is the `photocraft_sync` MCP server (`photocraft_sync_core.py`, v2.9.0): 26 `PHOTOCRAFT_FORK_MARKERS` (24 after `localized_fonts_ui` was retired on 2026-12-18; + `japanese_kana_sample` 2026-12-19 + `brush_picker_content_size` 2026-12-20 = 26)
 > (regular-expression conditions, some requiring a minimum match count) checked on `photocraft_preflight`,
 > `photocraft_merge`, `photocraft_job_start` and `photocraft_release_publish`, and the fork test packages
 > `CRAFTLIBS_FORK_CRATES` run by `craftlibs_fork_tests` (craft-font-manager, craft-font-store, craft-audio,
@@ -445,9 +445,9 @@ VERIFICATION_CRATES = [
 
 ---
 
-## 6. Status, 2026-12-21 (`photocraft v1.7.1` / `craft-libs v1.3.6`)
+## 6. Status, 2026-12-22 (`photocraft v1.7.2` / `craft-libs v1.3.7`)
 
-- Historical sync walkthroughs (`2026-11-26` / `2026-11-27`) remain archived in `md/2026-11-*`. For the current pin alignment (`craft-libs v1.3.6` `87000f695df20b3c2bbd04218efdfc40df2eeb66`, `egui` `600b52a40c0198f45567e3768eb359182aae7675`, `winit` `60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `craft-i18n` `e56d26244b`) and live conflict/convergence resolutions (`ArrangeSpace<ViewKey>` / `over_tab(ViewKey)`, `LINE_WEIGHT_RANGE = 0.0..=1000.0`, shared `Mods::to_egui` folding, font names following `TypePrefs.show_font_names_in_english` in every interface language via upstream `shown_name` — the fork's `english_font_names` / `shown_localized` override was retired on `2026-12-18` to follow upstream `#10321`, `new_layer` `enabled` / `mode_refusal` beside `AboveClipGroup`), see [md/README.md](README.md) and [2026-12-20-merge-code-00-index.md](2026-12-20-merge-code-00-index.md).
+- Historical sync walkthroughs (`2026-11-26` / `2026-11-27`) remain archived in `md/2026-11-*`. For the current pin alignment (`craft-libs v1.3.7` `2488e26438c9433940fc52546c9b0c4827d2ec7f`, `egui` `600b52a40c0198f45567e3768eb359182aae7675`, `winit` `60d49bec0ab21a0f085dd0f89587771d42fdeda4`, `craft-i18n` `e56d26244b`) and live conflict/convergence resolutions (`has_saved_placement_size`, `PresetPicker::start_size`, `BrushPresetPicker::start_size` in `craft-libs v1.3.7`, `Scope::Suite` / `appearance_view()` adoption, `ArrangeSpace<ViewKey>` / `over_tab(ViewKey)`, `LINE_WEIGHT_RANGE = 0.0..=1000.0`, shared `Mods::to_egui` folding, font names following `TypePrefs.show_font_names_in_english` in every interface language via upstream `shown_name` — the fork's `english_font_names` / `shown_localized` override was retired on `2026-12-18` to follow upstream `#10321`, `new_layer` `enabled` / `mode_refusal` beside `AboveClipGroup`), see [md/README.md](README.md) and [2026-12-22-merge-code-00-index.md](2026-12-22-merge-code-00-index.md).
 - Upstream retired `design/exceptions/craft-menu/mac.toml`, `design/exceptions/craft-draw/bezier.toml`, and `crates/menu/src/mac.rs` duplicates from earlier rounds.
 
-> Paths updated 2026-12-21 against `photocraft v1.7.1` (`f31f78c968`) / `craft-libs v1.3.6` (`de73d5ec5d`). Note `craft-libs` tracks `main` (`upstream/main` / `fork/main`), and `photocraft_sync` MCP v2.8.1 automates `craftlibs_all` / `photocraft_all`, pin alignment, cleanup, and release gates.
+> Paths updated 2026-12-22 against `photocraft v1.7.2` (`1ff6f9a690`, verified `0655a83089`) / `craft-libs v1.3.7` (`fd50d57643`, pinned `2488e26438`). Note `craft-libs` tracks `main` (`upstream/main` / `fork/main`), and `photocraft_sync` MCP `v2.9.0` automates `craftlibs_all` / `photocraft_all` (zero-polling `wait_job.py`, `state/poll-guard.json` circuit breaker), pin alignment, cleanup, and release gates.
