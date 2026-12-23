@@ -25,3 +25,4 @@ plugins/**/models/*
 /.nightly-tools
 /.nightly-input
 /craft-i18n
+/反省文/
