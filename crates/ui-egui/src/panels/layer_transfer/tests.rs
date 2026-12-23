@@ -1019,11 +1019,18 @@ fn a_tiled_drop_target_is_the_view_under_the_pointer() {
     }
 }
 
+/// Float All in Windows with document 1 in front (the active document's window comes last), then document 0 active.
+fn float_all_with_dest_in_front(h: &mut Harness<'static, Box<PhotocraftApp>>) {
+    let ctx = h.ctx.clone();
+    h.state_mut().session.set_active(1);
+    crate::menus::invoke(h.state_mut(), &ctx, "window.arrange.floatAllInWindows", json!({})).unwrap();
+    h.state_mut().session.set_active(0);
+}
+
 #[test]
 fn a_layers_panel_drag_with_floating_windows() {
     let (mut h, _) = harness();
-    let ctx = h.ctx.clone();
-    crate::menus::invoke(h.state_mut(), &ctx, "window.arrange.floatAllInWindows", json!({})).unwrap();
+    float_all_with_dest_in_front(&mut h);
     h.run_steps(4);
     assert_eq!(h.state().ui.document_windows.floating.len(), 2, "2 floating windows before drag");
     let row = crate::layers_panel_nodes::row(&h, "paint").center();
@@ -1231,8 +1238,7 @@ fn a_move_drag_from_docked_to_floating_viewport_transfers_layer() {
 #[test]
 fn drop_target_at_uses_maximized_bounds_for_maximized_floating_window() {
     let (mut h, _) = harness();
-    let ctx = h.ctx.clone();
-    crate::menus::invoke(h.state_mut(), &ctx, "window.arrange.floatAllInWindows", json!({})).unwrap();
+    float_all_with_dest_in_front(&mut h);
     h.run_steps(4);
     assert_eq!(h.state().ui.document_windows.floating.len(), 2);
 
@@ -1280,8 +1286,7 @@ fn drop_target_at_uses_maximized_bounds_for_maximized_floating_window() {
 #[test]
 fn drop_target_at_skips_minimized_floating_windows() {
     let (mut h, _) = harness();
-    let ctx = h.ctx.clone();
-    crate::menus::invoke(h.state_mut(), &ctx, "window.arrange.floatAllInWindows", json!({})).unwrap();
+    float_all_with_dest_in_front(&mut h);
     h.run_steps(4);
     assert_eq!(h.state().ui.document_windows.floating.len(), 2);
 
@@ -1325,8 +1330,7 @@ fn drop_target_at_skips_minimized_floating_windows() {
 #[test]
 fn drop_target_at_translates_root_pointer_to_desktop_coordinates() {
     let (mut h, _) = harness();
-    let ctx = h.ctx.clone();
-    crate::menus::invoke(h.state_mut(), &ctx, "window.arrange.floatAllInWindows", json!({})).unwrap();
+    float_all_with_dest_in_front(&mut h);
     h.run_steps(4);
     assert_eq!(h.state().ui.document_windows.floating.len(), 2);
 
@@ -1413,8 +1417,7 @@ fn drop_clears_jobs_focus_when_destination_already_active() {
 #[test]
 fn drop_target_at_ignores_floating_canvas_when_outside_window_bounds() {
     let (mut h, _) = harness();
-    let ctx = h.ctx.clone();
-    crate::menus::invoke(h.state_mut(), &ctx, "window.arrange.floatAllInWindows", json!({})).unwrap();
+    float_all_with_dest_in_front(&mut h);
     h.run_steps(4);
     assert_eq!(h.state().ui.document_windows.floating.len(), 2);
 
@@ -1455,8 +1458,7 @@ fn drop_target_at_ignores_floating_canvas_when_outside_window_bounds() {
 #[test]
 fn drop_target_at_uses_root_pointer_for_embedded_floating_windows() {
     let (mut h, _) = harness();
-    let ctx = h.ctx.clone();
-    crate::menus::invoke(h.state_mut(), &ctx, "window.arrange.floatAllInWindows", json!({})).unwrap();
+    float_all_with_dest_in_front(&mut h);
     h.run_steps(4);
     assert_eq!(h.state().ui.document_windows.floating.len(), 2);
 
@@ -1574,8 +1576,7 @@ fn shift_canvas_drop_preserves_position_on_same_size_documents() {
 #[test]
 fn floating_window_frame_drop_centres_on_same_size_document() {
     let (mut h, _) = same_size_harness();
-    let ctx = h.ctx.clone();
-    crate::menus::invoke(h.state_mut(), &ctx, "window.arrange.floatAllInWindows", json!({})).unwrap();
+    float_all_with_dest_in_front(&mut h);
     h.run_steps(4);
     assert_eq!(h.state().ui.document_windows.floating.len(), 2);
 
