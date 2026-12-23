@@ -67,7 +67,7 @@ pub(crate) enum ToolCommand {
     MixerBrush,
     #[command(label = "Color Replacement Tool", icon = "brush_replace", kind = "tool", group = "tools", default = "B", alias = "tools.select.colorReplacement")]
     ColorReplacement,
-    #[command(label = "LaMa Cleaner Tool", icon = "sparkles", kind = "tool", group = "tools", default = "B", alias = "tools.select.lamaCleaner")]
+    #[command(label = "LaMa Cleaner Tool", icon = "sparkles", kind = "tool", group = "tools", alias = "tools.select.lamaCleaner")]
     LamaCleaner,
     #[command(label = "Eraser Tool", icon = "eraser", kind = "tool", group = "tools", default = "E", alias = "tools.select.eraser")]
     Eraser,

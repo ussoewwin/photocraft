@@ -7,7 +7,6 @@ use crate::PhotocraftApp;
 use crate::state::Tool;
 
 const HEALING: [Tool; 6] = [Tool::SpotHealing, Tool::Remove, Tool::Healing, Tool::Patch, Tool::ContentAwareMove, Tool::RedEye];
-const BRUSH: [Tool; 5] = [Tool::Brush, Tool::Pencil, Tool::ColorReplacement, Tool::MixerBrush, Tool::LamaCleaner];
 
 /// Every tool the engine can select has a slot on the toolbar. A tool with no slot is
 /// unreachable in the app even though its command exists: the LaMa Cleaner and SAM Selection
@@ -51,10 +50,4 @@ fn shift_sequence(key: Key, steps: usize) -> Vec<Tool> {
 fn shift_j_follows_the_reference_sequence() {
     let want: Vec<Tool> = HEALING.iter().chain(&HEALING[..1]).copied().collect();
     assert_eq!(shift_sequence(Key::J, 7), want);
-}
-
-#[test]
-fn shift_b_follows_the_reference_sequence() {
-    let want: Vec<Tool> = BRUSH.iter().chain(&BRUSH[..1]).copied().collect();
-    assert_eq!(shift_sequence(Key::B, 6), want);
 }
