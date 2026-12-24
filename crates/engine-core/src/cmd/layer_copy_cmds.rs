@@ -752,6 +752,61 @@ fn parse_cut_flag(p: &Value, selection: bool, other_floating: bool) -> Result<bo
     Ok(cut)
 }
 
+fn lift_selection_copy(
+    sdoc: &Document,
+    src_layer: &Layer,
+    floating: Option<&crate::float_cmds::Floating>,
+    mask_target: bool,
+    cut: bool,
+) -> Result<(Layer, Option<CutPartsOf>)> {
+    // A floating selection travels as its piece; otherwise the selection is lifted from
+    // the layer's pixels, or from its mask when the mask is the target.
+    let floating_parts = floating.map(|f| {
+        let (piece, bounds) = f.parts.piece();
+        (piece.clone(), bounds, f.offset, f.parts.clone())
+    });
+    let (clip_surface, clip_bounds, float_off, float_parts) = match floating_parts {
+        Some((piece, bounds, off, parts)) => {
+            // The floating piece must carry what the caller asked for: a pixel selection
+            // for a pixels copy, a floating layer mask for a mask copy. The other one would
+            // copy (and cut) the wrong content. The drag passes `target: "mask"` when it
+            // floats a mask (`layer_transfer`), so a mismatch is a caller error rather than
+            // something to guess.
+            if parts.is_mask() != mask_target {
+                return Err(bad(if mask_target {
+                    "a floating pixel selection cannot be copied as mask content"
+                } else {
+                    "a floating layer mask cannot be copied as pixels"
+                }));
+            }
+            (piece, bounds, off, Some(parts))
+        }
+        None => {
+            let surf = if mask_target {
+                &src_layer.mask.as_ref().ok_or_else(|| EngineError::Other("the active layer has no layer mask".into()))?.surface
+            } else {
+                src_layer.surface().ok_or_else(|| EngineError::Other("the active layer has no pixels to copy".into()))?
+            };
+            let clip = crate::cmd::edit_cmds::lift(surf, sdoc.selection.as_ref(), sdoc.bounds())?;
+            (clip.surface, clip.bounds, (0, 0), None)
+        }
+    };
+    if clip_bounds.is_empty() {
+        return Err(bad("the selected pixels are empty"));
+    }
+    let cut_parts = cut.then_some((clip_bounds, float_off, float_parts, mask_target));
+    // A mask's surface is grayscale; the copy is a colour layer, so it is converted
+    // to the source document's colour with alpha before it becomes a layer.
+    let target_fmt = photocraft_color::PixelFormat::new(sdoc.mode, sdoc.depth, true);
+    let clip_surface = if clip_surface.format() == target_fmt { clip_surface } else { clip_surface.convert(target_fmt) };
+    let mut layer = Layer::new(src_layer.name.clone(), LayerContent::Raster(clip_surface));
+    layer.opacity = src_layer.opacity;
+    if float_off != (0, 0) {
+        crate::commands::translate_layer(sdoc, &mut layer, float_off.0, float_off.1);
+    }
+    Ok((layer, cut_parts))
+}
+
 fn copy_to_document(s: &mut Session, p: &Value) -> Result<Value> {
     let dest = doc_index(s, p, "document")?.ok_or_else(|| bad("missing `document` (the destination's index)"))?;
     let src = match doc_index(s, p, "source")? {
@@ -827,9 +882,6 @@ fn copy_to_document(s: &mut Session, p: &Value) -> Result<Value> {
     copies.resolution_dpi = sdoc.resolution_dpi;
     copies.text_styles.clone_from(&sdoc.text_styles);
     // A cut's parts outlive the loop: the source is changed from them after the copy.
-    /// What a cut leaves behind in the source: the cut bounds, the floating piece's offset, the
-    /// floating piece's parts (when the selection was floating) and whether the mask travelled.
-    type CutPartsOf = (photocraft_geom::Rect, (i32, i32), Option<std::sync::Arc<crate::float_cmds::CutParts>>, bool);
     let mut cut_parts: Option<CutPartsOf> = None;
     // The copies' shapes render for the destination with the patterns they bring ([`landing_canvas`]).
     copies.patterns.clone_from(&sdoc.patterns);
@@ -851,52 +903,9 @@ fn copy_to_document(s: &mut Session, p: &Value) -> Result<Value> {
             }
             layer
         } else if selection {
-            // A floating selection travels as its piece; otherwise the selection is lifted from
-            // the layer's pixels, or from its mask when the mask is the target.
-            let floating_parts = floating.as_ref().filter(|f| f.layer == *id).map(|f| {
-                let (piece, bounds) = f.parts.piece();
-                (piece.clone(), bounds, f.offset, f.parts.clone())
-            });
-            let (clip_surface, clip_bounds, float_off, float_parts) = match floating_parts {
-                Some((piece, bounds, off, parts)) => {
-                    // The floating piece must carry what the caller asked for: a pixel selection
-                    // for a pixels copy, a floating layer mask for a mask copy. The other one would
-                    // copy (and cut) the wrong content. The drag passes `target: "mask"` when it
-                    // floats a mask (`layer_transfer`), so a mismatch is a caller error rather than
-                    // something to guess.
-                    if parts.is_mask() != mask_target {
-                        return Err(bad(if mask_target {
-                            "a floating pixel selection cannot be copied as mask content"
-                        } else {
-                            "a floating layer mask cannot be copied as pixels"
-                        }));
-                    }
-                    (piece, bounds, off, Some(parts))
-                }
-                None => {
-                    let surf = if mask_target {
-                        &src_layer.mask.as_ref().ok_or_else(|| EngineError::Other("the active layer has no layer mask".into()))?.surface
-                    } else {
-                        src_layer.surface().ok_or_else(|| EngineError::Other("the active layer has no pixels to copy".into()))?
-                    };
-                    let clip = crate::cmd::edit_cmds::lift(surf, sdoc.selection.as_ref(), sdoc.bounds())?;
-                    (clip.surface, clip.bounds, (0, 0), None)
-                }
-            };
-            if clip_bounds.is_empty() {
-                return Err(bad("the selected pixels are empty"));
-            }
-            if cut {
-                cut_parts = Some((clip_bounds, float_off, float_parts, mask_target));
-            }
-            // A mask's surface is grayscale; the copy is a colour layer, so it is converted
-            // to the source document's colour with alpha before it becomes a layer.
-            let target_fmt = photocraft_color::PixelFormat::new(sdoc.mode, sdoc.depth, true);
-            let clip_surface = if clip_surface.format() == target_fmt { clip_surface } else { clip_surface.convert(target_fmt) };
-            let mut layer = Layer::new(src_layer.name.clone(), LayerContent::Raster(clip_surface));
-            layer.opacity = src_layer.opacity;
-            if float_off != (0, 0) {
-                crate::commands::translate_layer(&sdoc, &mut layer, float_off.0, float_off.1);
+            let (layer, parts) = lift_selection_copy(&sdoc, src_layer, floating.as_ref().filter(|f| f.layer == *id), mask_target, cut)?;
+            if parts.is_some() {
+                cut_parts = parts;
             }
             layer
         } else {
