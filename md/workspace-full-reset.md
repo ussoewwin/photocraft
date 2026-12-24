@@ -47,7 +47,7 @@ All changes live in `crates/ui-egui/src/menus/workspace_ui.rs`:
 
 ## 3. Merge Policy
 
-- Enforced as fork marker #27 of 27 (`workspace_full_reset`) in `photocraft_sync` MCP `v2.16.0` (checking `crates/ui-egui/src/menus/workspace_ui.rs` for `Fork feature (\`workspace_full_reset\`)`, always-enabled `WorkspaceCommands::Reset`, `ChromeToggle::ShowPanels`, `set_options_place(app, OptionsBarPlace::default())`, `crate::dock::persist_task_bar(app)`, and `md/workspace-full-reset.md`); `photocraft_targeted_tests` includes `test(workspace_ui) or test(workspace_dock)`.
+- Enforced as fork marker #27 of 27 (`workspace_full_reset`) in `photocraft_sync` MCP `v2.16.1` (with mechanical `fork_marker_registry_sync` README/MCP 1:1 drift guard; checking `crates/ui-egui/src/menus/workspace_ui.rs` for `Fork feature (\`workspace_full_reset\`)`, always-enabled `WorkspaceCommands::Reset`, `ChromeToggle::ShowPanels`, `set_options_place(app, OptionsBarPlace::default())`, `crate::dock::persist_task_bar(app)`, and `md/workspace-full-reset.md`); `photocraft_targeted_tests` includes `test(workspace_ui) or test(workspace_dock)`.
 - During `upstream/main` merges, keep both the `WorkspaceCommands::Reset` override in `states()` and the full UI reset block in `run()` in `crates/ui-egui/src/menus/workspace_ui.rs` until upstream resolves `#29811`.
 - If upstream changes workspace state or chrome-toggle APIs, adapt the reset calls to the new upstream APIs while preserving full UI reset semantics and persistence.
 

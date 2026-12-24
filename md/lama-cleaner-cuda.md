@@ -241,6 +241,6 @@ Measured: the plugin tests pass (5 lib + 6 bin), all of them (2026-11-16).
 > Paths & integration status updated `2026-12-24` (`photocraft v1.7.4`; code `05845a4149`):
 > - `crates/engine/src/cmd/retouch_cmds/lama_cleaner.rs` -> `crates/engine-paint/src/cmd/retouch_cmds/lama_cleaner.rs` (`mod resident` at `L361`, `run_helper_once` at `L579`, `execute_lama` at `L607`)
 > - `crates/engine/src/cmd/retouch_cmds.rs:336` -> `crates/engine-paint/src/cmd/retouch_cmds.rs:499-510` (`paint.lamaCleaner` spec at `L500`)
-> - `crates/ui-egui/src/state/tool.rs`: `Tool::LamaCleaner` remains active alongside `Tool::Sam3Select` and upstream `Tool::SelectionBrush` (`Tool::ALL` length `73`, `74` enum variants, dispatched at `crates/ui-egui/src/tools/retouch_ui.rs:397`).
+> - `crates/ui-egui/src/state/tool.rs`: `Tool::LamaCleaner` remains active alongside `Tool::Sam3Select` and upstream `Tool::SelectionBrush` (`Tool::ALL` length `74`, `75` enum variants, dispatched at `crates/ui-egui/src/tools/retouch_ui.rs:397`).
 > - Default shortcut (`3c82814ef2`): set to `None` / `'\0'` (`crates/engine-core/src/shell_commands.rs:128`, `crates/ui-egui/src/state/tool.rs:406`) to match upstream PR `#21295`'s 4-tool `B` group.
 

@@ -142,7 +142,7 @@ Windows system fallback chains provide seamless rendering across:
 
 1. **Unit Testing**:
    - `craft-font-manager`: `tests/it/picker.rs` (`classifies_japanese_and_cjk_families`, `picker.rs:581`) validates the classification of `MS Mincho`, `游明朝`, `MS Gothic`, `游ゴシック`, `Meiryo`, `メイリオ`, `HGGyoshotai`, `HG行書体`, `HG正楷書体-PRO`, and `UD デジタル 教科書体`; the file declares 79 `#[trial]` functions. The suite total measured at `f59cd08e953a` is `craftlibs_fork_tests` **7,257 passed (1 slow), 3 skipped**.
-   - `photocraft-text`: `cjk::tests::type_tool_fallback_follows_locale` (`crates/text/src/cjk.rs:733`) validates locale-driven candidate ordering; `tests::works_without_craft_fonts` (`crates/text/src/tests.rs:2652`) validates fallback stability. The suite total measured at `fd4eefc602` is `photocraft_workspace_tests` **28,805 passed (10 slow, 1 flaky), 101 skipped**.
+   - `photocraft-text`: `cjk::tests::type_tool_fallback_follows_locale` (`crates/text/src/cjk.rs:733`) validates locale-driven candidate ordering; `tests::works_without_craft_fonts` (`crates/text/src/tests.rs:2829`) validates fallback stability. The suite total measured at `fd4eefc602` is `photocraft_workspace_tests` **28,805 passed (10 slow, 1 flaky), 101 skipped**.
 2. **Binary Verification**:
    - `photocraft_build_release` at `fd4eefc602`: `photocraft.exe` 382,364,160 B (`06C86585E51A8D83`), smoke `EXITED: 0`.
    - The font picker display with Windows native Japanese fonts was not re-validated by hand in this round.

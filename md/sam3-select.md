@@ -254,7 +254,7 @@ M4 record: the UI-wiring regression set `canvas:: hold_keys:: tool_feedback marq
 
 > Paths & integration status updated `2026-12-24` (`photocraft v1.7.4`; code `05845a4149`):
 > - `crates/engine/src/cmd/sam3_select_cmds.rs` -> `crates/engine-core/src/cmd/sam3_select_cmds.rs` (`select.sam3` specs at `L668`, `prompt_from` at `L256`, `mod resident` at `L294`, `run_helper` at `L490`)
-> - `crates/ui-egui/src/state/tool.rs`: `Tool` has `74` enum variants (`Tool::ALL` is `[Tool; 73]`) with `Tool::Sam3Select`, fork `Tool::LamaCleaner`, and upstream `Tool::SelectionBrush` (`Group 4` in `prefs.rs` and `panels/toolbar.rs`: `[Sam3Select, SelectionBrush, Lasso, PolygonLasso, MagneticLasso]`)
+> - `crates/ui-egui/src/state/tool.rs`: `Tool` has `75` enum variants (`Tool::ALL` is `[Tool; 74]`) with `Tool::Sam3Select`, fork `Tool::LamaCleaner`, and upstream `Tool::SelectionBrush` (`Group 4` in `prefs.rs` and `panels/toolbar.rs`: `[Sam3Select, SelectionBrush, Lasso, PolygonLasso, MagneticLasso]`)
 > - `crates/ui-egui/src/sam3_toolbar_tests.rs` -> wired via `crates/ui-egui/src/lib.rs:1247` (`sam3_toolbar_tests`)
 > - `crates/ui-egui/src/tools/retouch_ui/tests.rs:1178` (`sam_selection_strings_are_translated_in_japanese`): looks up translations via the embedded `craft-i18n` checkout (`CRAFT_I18N_DIR`) via `crate::i18n::tr`; `JA_TEXT_OVERRIDES` in `i18n.rs` was retired.
 

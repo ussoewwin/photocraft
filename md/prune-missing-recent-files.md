@@ -39,7 +39,7 @@ Home screen Grid/List click (home_recent_ui::act -> open_recent_gate -> app.open
 
 1. Checks `self.ui.recent_files.iter().any(|p| p == path)` first so non-recent opens never perform extra filesystem calls or touch preferences.
 2. Checks `std::fs::metadata(path).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)` (gated with `#[cfg(not(target_arch = "wasm32"))]`).
-3. Only when `NotFound` is confirmed, calls `self.remove_recent(path)` (`crates/ui-egui/src/app/files.rs:53-62`), which:
+3. Only when `NotFound` is confirmed, calls `self.remove_recent(path)` (`crates/ui-egui/src/app/files.rs:55-62`), which:
    - removes `path` from `self.ui.recent_files` (immediately updating the Home screen Grid/List and **File › Open Recent** menu),
    - removes `path` from `self.session.prefs` (`file_handling.recent_files`, persisting across restarts), and
    - invalidates `path` in `self.thumbnail_cache`.
@@ -56,7 +56,7 @@ Home screen Grid/List click (home_recent_ui::act -> open_recent_gate -> app.open
 
 ## 3. Guarding Tests
 
-1. `menus::open_recent_tests::opening_a_missing_recent_file_removes_it_from_recent_list` (`crates/ui-egui/src/menus.rs:338-365`):
+1. `menus::open_recent_tests::opening_a_missing_recent_file_removes_it_from_recent_list` (`crates/ui-egui/src/menus.rs:355-382`):
    - Pushes a real corrupt file and a non-existent file into `recent_files`.
    - Invokes `file.openRecent.0` on the missing file: asserts error return, verifies both `ui.recent_files` and `session.prefs().file_handling.recent_files` drop the missing entry.
    - Invokes `file.openRecent.0` on the remaining existing corrupt file: asserts error return and verifies the existing unreadable file stays listed.
