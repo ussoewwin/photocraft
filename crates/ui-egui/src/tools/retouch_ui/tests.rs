@@ -954,17 +954,16 @@ fn the_quick_selection_cursor_shows_its_mode_badge() {
         _ => None,
     };
 
-    // With nothing selected: New and Subtract act as New (no badge), Alt stays New (nothing to
-    // subtract from), and Add or Shift adds (+ badge).
+    // With nothing selected (#28278): keys change nothing, so the cursor shows the options bar's mode.
     app.ui.tool_options.quick_selection_mode = QuickSelectionMode::New;
     assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::NONE)), None);
-    assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::ALT)), None, "nothing selected to subtract from");
-    assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::SHIFT)), Some(CursorBadge::Add));
+    assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::ALT)), None, "nothing selected: keys change nothing");
+    assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::SHIFT)), None, "nothing selected: keys change nothing");
     app.ui.tool_options.quick_selection_mode = QuickSelectionMode::Add;
     assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::NONE)), Some(CursorBadge::Add));
-    assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::ALT)), None, "nothing selected to subtract from");
+    assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::ALT)), Some(CursorBadge::Add), "nothing selected: keeps Add mode");
     app.ui.tool_options.quick_selection_mode = QuickSelectionMode::Subtract;
-    assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::NONE)), None, "Subtract without selection selects like New");
+    assert_eq!(badge_of(cursor_at(&mut app, 70.0, 30.0, Modifiers::NONE)), Some(CursorBadge::Subtract), "Subtract shows its mode badge");
 
     // With a selection: Add shows + (− with Alt), and Subtract shows − (+ with Shift).
     app.run("select.rect", json!({"x": 10, "y": 10, "width": 30, "height": 30})).unwrap();
