@@ -12,6 +12,7 @@ Anything not named here is not deleted, not one byte.
 - There is no exception: not an explicit instruction, not a build's convenience, not a shortage of space, not tidying, and not a line in this or any other document.
 - No other section of this document, no other document, and no precedent changes this section.
 - These two files (together with `target\release\photocraft-cli.exe` and `target\release\photocraft_cli.pdb`, enforced 4/4 via `product_guard.ps1`) sit outside both lists: not among "what may be deleted", and not among "what an exception may delete".
+- `product_guard.ps1` (`Invoke-ProductCleanup`) restores a product from backup (`REPAIRED`) only when a file is missing or truncated below 50% of the backup size, so a valid freshly built release binary that is slightly smaller than the previous backup is never overwritten.
 - **Having followed a procedure is never a reason to delete.** A deletion that breaks this section is a breach even when every step was carried out correctly.
 
 ---
@@ -28,9 +29,10 @@ Before a deletion command runs, all four must hold. If any one fails, nothing is
 ## Section 2 (checks that come after any deletion)
 
 1. Measure the SHA-256 of `target\release\photocraft.exe` again and compare it with the value recorded in Section 1.4. **If they differ, report it at once and stop all further work.**
-2. Measure the bytes freed and the free space on `D:`.
-3. Measure `git status --short` and confirm the working tree was not touched.
-4. Report the files that remain, and name every file that was left alone with the reason it was left.
+2. After any release build cleanup, confirm the cleanup output contains no `REPAIRED` entry and that all 4 products carry the fresh build timestamp and SHA-256.
+3. Measure the bytes freed and the free space on `D:`.
+4. Measure `git status --short` and confirm the working tree was not touched.
+5. Report the files that remain, and name every file that was left alone with the reason it was left.
 
 ## Section 3 (what may be deleted — nothing else is)
 

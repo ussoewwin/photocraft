@@ -4,11 +4,11 @@ This document describes the fork enhancement that automatically removes non-exis
 
 - **Key commit:** `8eff91c6b9` (`fix(ui-egui): prune missing files from recent list on NotFound open failure`)
 - **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/ui-egui`); `craft-libs` (`craft-ui-shell` `StartAction::OpenRecent` / `RecentFile`) remains `0` diff against `upstream/main`.
-- **Key files (`v1.7.2` verified line positions at `0655a83089`):**
+- **Key files (`v1.7.4` verified line positions at `05845a4149`):**
   - `crates/ui-egui/src/app/files.rs:68-75` (`PhotocraftApp::prune_missing_recent`)
   - `crates/ui-egui/src/file_open.rs:391` (`PhotocraftApp::open_path_placed`)
-  - `crates/ui-egui/src/jobs_ui.rs:866` (`JobOutcome::Failed` handler)
-  - `crates/ui-egui/src/menus.rs:338-365` (`opening_a_missing_recent_file_removes_it_from_recent_list`)
+  - `crates/ui-egui/src/jobs_ui.rs:920` (`JobOutcome::Failed` handler)
+  - `crates/ui-egui/src/menus.rs:355-382` (`opening_a_missing_recent_file_removes_it_from_recent_list`)
   - `crates/ui-egui/src/file_open/unreadable_alert_tests.rs:314-334` (`recent_grid_and_list_read_failures_keep_the_reason_without_repeating_the_path`)
 
 ---

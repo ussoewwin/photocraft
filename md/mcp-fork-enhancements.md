@@ -2,26 +2,26 @@
 
 This document specifies the fork-side enhancements added to PhotoCraft's engine commands, selection/fill algorithms, and `photocraft_sync` MCP automation pipeline to improve command discovery, clipping-group layer placement, line-art gap-closing fills, selection-result visibility, and Windows MCP deployment reliability.
 
-- **Key commits:** `9a7b90cf10` (`Add command_list opacity/blend keywords, aboveClipGroup layer placement, and closeGaps for Magic Wand and Paint Bucket`; aligned through `v1.7.2` `0655a83089`); `6cf5bfe25c` (`engine-core: report selection bounds, area and delta from selection commands`, 2026-12-16)
-- **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/algo`, `crates/engine-core`, `crates/engine-paint`, `crates/automation`); `craft-libs` (`v1.3.7` `2488e26438`: `crates/automation`, `crates/control`) carries `0` diff for these features (its only fork delta in those crates is in `crates/automation/tests/it/{control,synthetic}.rs`, unrelated to them).
-- **Key files (`v1.7.2` verified line positions at `0655a83089`):**
+- **Key commits:** `9a7b90cf10` (`Add command_list opacity/blend keywords, aboveClipGroup layer placement, and closeGaps for Magic Wand and Paint Bucket`; aligned through `v1.7.4` `05845a4149`); `6cf5bfe25c` (`engine-core: report selection bounds, area and delta from selection commands`, 2026-12-16)
+- **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/algo`, `crates/engine-core`, `crates/engine-paint`, `crates/automation`); `craft-libs` (`v1.3.8` `620122c825`: `crates/automation`, `crates/control`) carries `0` diff for these features (its only fork delta in those crates is in `crates/automation/tests/it/{control,synthetic}.rs`, unrelated to them).
+- **Key files (`v1.7.4` verified line positions at `05845a4149`):**
   - `crates/engine-core/src/registry.rs:147-148` (`SEARCH_KEYWORDS` entries for `layer.setProps` and `layer.layerStyle.blendingOptions`)
-  - `crates/automation/tests/it/mcp.rs:176-212` (`command_list_filters` opacity & blend-mode assertions)
-  - `crates/engine-core/src/clip_group.rs:54,387-403` (`top_of`, `new_layer_above_clip_group_exits_the_group_unclipped`)
-  - `crates/engine-core/src/new_layer.rs:71-75,122,233` (`NewLayerPosition::AboveClipGroup`, its use in `insert_new` and the `"aboveClipGroup"` parse)
-  - `crates/engine-core/src/cmd/table/model/layer_menu.rs:30` (`layer.new.layer` `params` doc)
-  - `crates/algo/src/selection.rs:724-744,801-816,1054-1069,1280-1296` (`bucket_region_rgba8_with_gap_closing`, `wand_region_bucket_with_gap_closing`, `flood_fill_with_gap_closing`, `WandMatch` with `close_gaps`)
-  - `crates/algo/src/selection/tests.rs:845-922` (`gap_closing_bridges_small_line_art_gaps_without_corner_loss_or_diagonal_leaks`)
-  - `crates/algo/src/paint.rs:542-590` (`bucket_fill_inks_with_gap_closing`)
-  - `crates/engine-core/src/cmd/selection_cmds.rs:232-249,319` (`MAX_CLOSE_GAPS`, `parse_close_gaps`, `select.magicWand`)
-  - `crates/engine-core/src/cmd/selection_cmds/tests.rs:974-1003` (`magic_wand_close_gaps_bridges_open_line_art_and_validates_bounds`)
-  - `crates/engine-paint/src/cmd/paint_cmds.rs:88-248,1430-1434` (`paint.bucket` `closeGaps` handling and its spec)
-  - `crates/engine-paint/src/cmd/paint_cmds/tests.rs:461-505` (`bucket_close_gaps_fills_gapped_line_art_on_active_layer_and_all_layers`)
+  - `crates/automation/tests/it/mcp.rs:181` (`command_list_filters` opacity & blend-mode assertions)
+  - `crates/engine-core/src/clip_group.rs:54,387` (`top_of`, `new_layer_above_clip_group_exits_the_group_unclipped`)
+  - `crates/engine-core/src/new_layer.rs:74,122,233` (`NewLayerPosition::AboveClipGroup`, its use in `insert_new` and the `"aboveClipGroup"` parse)
+  - `crates/engine-core/src/cmd/table/model/layer_menu.rs:26-30` (`layer.new.layer` `params` doc)
+  - `crates/algo/src/selection.rs:724,801,1054,1280` (`bucket_region_rgba8_with_gap_closing`, `wand_region_bucket_with_gap_closing`, `flood_fill_with_gap_closing`, `WandMatch` with `close_gaps`)
+  - `crates/algo/src/selection/tests.rs:863` (`gap_closing_bridges_small_line_art_gaps_without_corner_loss_or_diagonal_leaks`)
+  - `crates/algo/src/paint.rs:542` (`bucket_fill_inks_with_gap_closing`)
+  - `crates/engine-core/src/cmd/selection_cmds.rs:232,235,319` (`MAX_CLOSE_GAPS`, `parse_close_gaps`, `select.magicWand`)
+  - `crates/engine-core/src/cmd/selection_cmds/tests.rs:974` (`magic_wand_close_gaps_bridges_open_line_art_and_validates_bounds`)
+  - `crates/engine-paint/src/cmd/paint_cmds.rs:106-248,1391` (`paint.bucket` `closeGaps` handling and its spec)
+  - `crates/engine-paint/src/cmd/paint_cmds/tests.rs:461` (`bucket_close_gaps_fills_gapped_line_art_on_active_layer_and_all_layers`)
   - `crates/engine-core/src/cmd/atn_cmds/steps_layer.rs:604` (refuse `.atn` export when `closeGaps != 0`)
   - `crates/engine-core/src/inspect.rs` (`selection_area`, `selection_summary`, `selection_delta`, `active_selection_delta`; `"selectionArea"` in `document.inspect`)
   - `crates/engine-core/src/cmd/selection_cmds.rs` (`selection_result`; the `set_selection`, `select.magicWand` and `polygon_selection` results)
   - `crates/engine-core/src/cmd/table/core/select_menu.rs` (`select.all` / `select.deselect` / `select.inverse` / `select.rect` results)
-  - `crates/engine-core/src/cmd/selection_cmds/tests.rs` (`selection_commands_report_bounds_area_and_delta`)
+  - `crates/engine-core/src/cmd/selection_cmds/tests.rs:1006` (`selection_commands_report_bounds_area_and_delta`)
 
 ---
 
@@ -114,9 +114,9 @@ The full 26-marker inventory is in [md/README.md](README.md) (`Fork markers stil
 
 ---
 
-## 5. Measured Verification (`v1.7.2` / `0655a83089`; baseline `9a7b90cf10`)
+## 5. Measured Verification (`v1.7.4` / `05845a4149`; full merge `v1.7.3` / `24eb6281be`; baseline `9a7b90cf10`)
 
-> Current round (2026-12-22): `craftlibs_all` `20261222-053023-craftlibs_all-813e19` exit 0 (`114` / `7,936 + 178` / clippy `0` / `33,373`; `61.08s / 910.77s / 168.59s / 3013.12s`); `photocraft_all` `20261222-064147-photocraft_all-c65edd` exit 0 (gates `2279.66s`, targeted `6,656 + 3 + 595` in `2455.37s`, workspace `30,783` in `5713.92s`, panic_hunt `8` in `350.73s`, corpus `3,712` in `2103.81s`, build_release `2497.44s`, CLI `0.24.6 (dev build, 0655a8308)`, `photocraft_cleanup` 4/4 products match backup, `photocraft_sync_mcp` sha256 `73068561934b6fc4`, `tools=20`, `fork_e2e` 5/5 OK with `--automation-read-root`/`--automation-write-root`). Previous round (`2026-12-20`, `v1.7.1` / `8aa943225e`): `craftlibs_all` `20261220-021149-craftlibs_all-572193` exit 0 (`113` / `7,753 + 174` / clippy `0` / `32,939`); `photocraft_all` `20261220-070941-photocraft_all-04bb81` exit 0 (gates `353.53s`, targeted `6,483 + 3 + 567`, workspace `30,179`, panic_hunt `8`, corpus `3,696`, build_release `5,136.41s`, CLI `0.24.6 (dev build, 8aa943225)`). The rows below are the earlier round's measurements and are kept as recorded.
+> Current round (`2026-12-24`, `v1.7.4` / `05845a4149` built on full merge `v1.7.3` / `24eb6281be` and `craft-libs v1.3.8` / `620122c825`): `craftlibs_all` `20261223-203806-craftlibs_all-79557a` exit 0 (`115 (1 slow)` / `8,388 (3 skipped) + 179` / clippy `0` / `34,384 (16 slow, 84 skipped)`; `134.70s / 1,854.05s / 401.98s / 6,219.74s`); `photocraft_all` `20261224-063535-photocraft_all-a38ca5` at `24eb6281be` exit 0 (gates `466.26s`, targeted `6,815 + 3 + 635` in `630.69s`, workspace `31,741` in `2,812.80s`, panic_hunt `8` in `115.01s`, corpus `3,788` in `1,751.50s`, build_release `2,529.18s`); `v1.7.4` (`05845a4149`): `photocraft_gates` exit 0 (9 steps), `cargo fmt --check` exit 0, `clippy -p photocraft-ui-egui --all-targets -- -D warnings` exit 0, targeted `ui-egui` suite `117 passed, 0 failed` (`20261224-092929-custom_cargo-acff21`), CLI `0.24.6 (dev build, 05845a414)`, `photocraft_cleanup` 4/4 products match backup (`0` leftovers, `D: free 313.92 GB`), `photocraft_sync_mcp` (`v2.15.0`) sha256 `71D88EDDB54CB820`, `tools=20`, `fork_e2e` 5/5 OK. Previous round (`2026-12-22`, `v1.7.2` / `0655a83089`): `craftlibs_all` `20261222-053023-craftlibs_all-813e19` exit 0 (`114` / `7,936 + 178` / clippy `0` / `33,373`; `61.08s / 910.77s / 168.59s / 3013.12s`); `photocraft_all` `20261222-064147-photocraft_all-c65edd` exit 0 (gates `2279.66s`, targeted `6,656 + 3 + 595` in `2455.37s`, workspace `30,783` in `5713.92s`, panic_hunt `8` in `350.73s`, corpus `3,712` in `2103.81s`, build_release `2497.44s`, CLI `0.24.6 (dev build, 0655a8308)`, `photocraft_cleanup` 4/4 products match backup, `photocraft_sync_mcp` sha256 `73068561934b6fc4`, `tools=20`, `fork_e2e` 5/5 OK with `--automation-read-root`/`--automation-write-root`). Previous round (`2026-12-20`, `v1.7.1` / `8aa943225e`): `craftlibs_all` `20261220-021149-craftlibs_all-572193` exit 0 (`113` / `7,753 + 174` / clippy `0` / `32,939`); `photocraft_all` `20261220-070941-photocraft_all-04bb81` exit 0 (gates `353.53s`, targeted `6,483 + 3 + 567`, workspace `30,179`, panic_hunt `8`, corpus `3,696`, build_release `5,136.41s`, CLI `0.24.6 (dev build, 8aa943225)`). The rows below are the earlier round's measurements and are kept as recorded.
 
 Latest integrated verification (`photocraft v1.6.9` + the 2026-12-18 font cleanup, `fd4eefc602`; `craft-libs v1.3.4` + font-name cleanup, `f59cd08e953a`; `photocraft_sync` MCP `v2.8.1` enforcing autonomous zero-`ask_question` execution; the rows are the jobs of the round ledger: `craftlibs_*` 20261218-202529-craftlibs_all-d1d548, `photocraft_*` the 2026-12-18/19 jobs, corpus re-run 20261219-041824-custom_cargo-d18ce9):
 
