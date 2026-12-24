@@ -409,7 +409,7 @@ fn delete_id(app: &mut PhotocraftApp, id: &str) -> Result<(), String> {
 }
 
 /// Runs a workspace command. New and Delete without a name open their hosted dialog and return its id.
-pub fn run(app: &mut PhotocraftApp, _ctx: &egui::Context, command: WorkspaceCommands) -> Result<Value, String> {
+pub fn run(app: &mut PhotocraftApp, ctx: &egui::Context, command: WorkspaceCommands) -> Result<Value, String> {
     let ask = run_workspace(&mut app.workspaces.set, std::sync::Arc::make_mut(&mut app.ui.docking), command);
     match ask {
         Some(WorkspaceAsk::Name) => {
@@ -426,15 +426,21 @@ pub fn run(app: &mut PhotocraftApp, _ctx: &egui::Context, command: WorkspaceComm
     if command == WorkspaceCommands::Reset {
         let current = app.workspaces.set.current.clone();
         restore_extras(app, &current);
-        // The options bar is host chrome rather than a dock panel, so the workspace reset does not
-        // restore it with the saved docking layout.
+        // Fork feature (`workspace_full_reset`): reset the full UI environment like Photoshop
+        // (dock/panels already restored by `run_workspace`; preserve `menu_bar` which the embedding host owns).
+        app.ui.flyout = None;
+        app.ui.palette.open = false;
         app.ui.panels.options_bar = true;
-        // Reset docks a floating options bar under the menu bar again.
-        let held = app.workspaces.options_place;
-        if held.floating {
-            set_options_place(app, OptionsBarPlace::new(false, false, held.at))?;
-        }
+        app.ui.panels.status_bar = true;
+        app.ui.panels.context_task_bar = true;
+        app.ui.panels.task_bar = crate::state::TaskBarPlace::default();
+        app.ui.task_bar_track = crate::state::TaskBarTrack::default();
+        app.ui.view.screen_mode = craft::ui::shell::ScreenMode::Standard;
+        craft::ui::runtime::frame::request_chrome_toggle(ctx, egui::ViewportId::ROOT, craft::ui::runtime::frame::ChromeToggle::ShowPanels);
+        // Reset docks a floating options bar under the menu bar and clears its remembered floating place.
+        set_options_place(app, OptionsBarPlace::default())?;
         crate::dock::persist(app);
+        crate::dock::persist_task_bar(app);
     }
     store(app);
     Ok(if command == WorkspaceCommands::Lock { json!({"locked": app.workspaces.set.locked}) } else { json!({"workspace": app.workspaces.set.current}) })
@@ -529,7 +535,13 @@ pub(crate) fn switcher_entries(set: &WorkspaceSet<String>) -> Vec<Entry<Switcher
 
 /// The state of each workspace command, for the command source.
 pub fn states(app: &PhotocraftApp) -> Vec<(CommandRef, CommandState)> {
-    workspace_states(&app.workspaces.set).into_iter().map(|(command, state)| (CommandRef::from(command), state)).collect()
+    workspace_states(&app.workspaces.set)
+        .into_iter()
+        .map(|(command, state)| {
+            let state = if command == WorkspaceCommands::Reset { CommandState::new().enabled(true) } else { state };
+            (CommandRef::from(command), state)
+        })
+        .collect()
 }
 
 /// [`states`], derived from the workspaces.
