@@ -428,8 +428,10 @@ pub(crate) fn outline_weight(pref: BrushTipOutlineWeight) -> OutlineWeight {
 }
 
 /// The cursor of the active painting tool over the canvas. Reads the tip [`sync_tip`] built; with no view or no
-/// tip it is the system arrow. The ring takes the [`ring_tone`] of the backdrop, held while `painting`.
-pub(crate) fn cursor(app: &mut PhotocraftApp, cx: &ToolContext<'_>, painting: bool) -> Cursor {
+/// tip it is the system arrow. `stroke` is the running stroke's modifiers, whose sign Quick Selection's ring keeps until the
+/// release; the ring takes the [`ring_tone`] of the backdrop, held during a stroke.
+pub(crate) fn cursor(app: &mut PhotocraftApp, cx: &ToolContext<'_>, stroke: Option<Mods>) -> Cursor {
+    let painting = stroke.is_some();
     let arrow = Cursor::System(CursorIcon::Default);
     let Some(space) = cx.space() else { return arrow };
     let tool = app.ui.tool;
@@ -452,7 +454,7 @@ pub(crate) fn cursor(app: &mut PhotocraftApp, cx: &ToolContext<'_>, painting: bo
         return Cursor::Painted(PaintedCursor::Hidden);
     }
     let centre = crate::canvas::cursor_policy::brush_tip_centre(tool, option, prefs.show_crosshair_in_brush_tip);
-    let held = crate::canvas::paint_tool::stroking(app).map_or(cx.mods, |s| s.live);
+    let held = stroke.filter(|_| tool == Tool::QuickSelection).unwrap_or(Mods { alt: option, shift: cx.mods.shift || app.ui.shell.latched.shift, ..cx.mods });
     let badge = crate::canvas::cursor_policy::quick_selection_badge(app, held);
     let bar_badge = (tool == Tool::QuickSelection).then_some(badge).flatten();
     // The framework's Standard cursor is the tool's icon.
@@ -491,9 +493,6 @@ pub(crate) fn cursor(app: &mut PhotocraftApp, cx: &ToolContext<'_>, painting: bo
     let tone = ring_tone(app, cx, painting);
     let Some((_, tip)) = &app.brush_tip else { return arrow };
     let brush = &app.session.tools.brush;
-    // Quick Selection carries the fork's selection read (`tool_feedback::selection_op`) on whichever pointer the
-    // Painting Cursors setting gives (`BrushCursor::badge`); Selection Brush puts its + / − only on its ring so
-    // Caps Lock keeps the plain precise crosshair.
     let cursor = BrushCursor::new(tip)
         .pose(pose(brush, cx.pointer.as_ref().map(|p| p.sample)))
         .centre(centre)
@@ -502,8 +501,8 @@ pub(crate) fn cursor(app: &mut PhotocraftApp, cx: &ToolContext<'_>, painting: bo
         .tone(tone)
         .badge(bar_badge)
         .cursor(cx, &options, &space.view);
-    match (cursor, (tool == Tool::SelectionBrush).then_some(badge).flatten()) {
-        (Cursor::Painted(ring), Some(badge)) => Cursor::Painted(ring.marked(centre, Some(badge))),
+    match (cursor, badge) {
+        (Cursor::Painted(ring), Some(badge)) => Cursor::Painted(ring.marked(false, Some(badge))),
         (cursor, _) => cursor,
     }
 }
