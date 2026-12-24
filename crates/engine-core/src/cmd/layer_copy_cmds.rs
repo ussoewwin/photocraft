@@ -737,6 +737,21 @@ fn cut_source(
     })
 }
 
+fn parse_cut_flag(p: &Value, selection: bool, other_floating: bool) -> Result<bool> {
+    let cut = match p.get("cut") {
+        None => false,
+        Some(Value::Bool(on)) => *on,
+        Some(_) => return Err(bad("`cut` must be a boolean")),
+    };
+    if cut && !selection {
+        return Err(bad("`cut` requires `selection: true`"));
+    }
+    if cut && other_floating {
+        return Err(bad("cannot cut a selection while another layer has a floating selection"));
+    }
+    Ok(cut)
+}
+
 fn copy_to_document(s: &mut Session, p: &Value) -> Result<Value> {
     let dest = doc_index(s, p, "document")?.ok_or_else(|| bad("missing `document` (the destination's index)"))?;
     let src = match doc_index(s, p, "source")? {
@@ -787,17 +802,7 @@ fn copy_to_document(s: &mut Session, p: &Value) -> Result<Value> {
     if selection && (ids.len() != 1 || sdoc.selection.is_none()) {
         return Err(bad("copying a selection requires a selection and one pixel layer"));
     }
-    let cut = match p.get("cut") {
-        None => false,
-        Some(Value::Bool(on)) => *on,
-        Some(_) => return Err(bad("`cut` must be a boolean")),
-    };
-    if cut && !selection {
-        return Err(bad("`cut` requires `selection: true`"));
-    }
-    if cut && floating.as_ref().is_some_and(|f| !ids.contains(&f.layer)) {
-        return Err(bad("cannot cut a selection while another layer has a floating selection"));
-    }
+    let cut = parse_cut_flag(p, selection, floating.as_ref().is_some_and(|f| !ids.contains(&f.layer)))?;
     let mask_target = selection && crate::channel_cmds::target_of(p) == crate::channel_cmds::Target::Mask;
 
     check_layered(s, &sdoc, &ddoc)?;
