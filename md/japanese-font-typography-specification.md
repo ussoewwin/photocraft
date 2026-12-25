@@ -147,10 +147,10 @@ Windows system fallback chains provide seamless rendering across:
    - `photocraft_build_release` at `fd4eefc602`: `photocraft.exe` 382,364,160 B (`06C86585E51A8D83`), smoke `EXITED: 0`.
    - The font picker display with Windows native Japanese fonts was not re-validated by hand in this round.
 
-> Paths & convergence status updated `2026-12-24` (`photocraft v1.7.4` / `craft-libs v1.3.8`; `0b6eb6ab5c` / `dff93f2f40`, code `05845a4149` / `620122c825`):
+> Paths & convergence status updated `2026-12-25` (`photocraft v1.7.5` / `craft-libs v1.3.9`; `ec8cfae586` / `0988f74209`, verified code `669271e9cf` / `4a1ac23d32`):
 > - `crates/ui-egui/src/text/font_preview.rs` -> removed in `#15449`; Kana sample injection for `craft::font_manager` (`JAPANESE_FONT_SAMPLE`) now lives in `crates/ui-egui/src/i18n.rs:100` (`new_framework_i18n` at `L59`).
 > - `crates/text/src/fonts.rs` (`localized_fonts_text`) -> converged 100% with upstream (`0` diff as of `2026-12-05`); fork marker `localized_fonts_text` was retired.
-> - `sync_font_names` (the v1.3.6-era coupling that checked `i18n::current()`) -> no longer exists; the preference is applied in `font_state` (`crates/ui-egui/src/tools/type_tool/fonts.rs:178`, `names_in_english` at `L193`) and the language rule is `craft-font-manager`'s `shown_name` (`rank.rs:727`).
-> - Non-craft scripts (e.g. Tamil) -> `crates/ui-egui/src/theme.rs:993` extends `craft_faces` with `crate::cjk_fonts::uncovered_script_faces()` (restored in `fca7c1d02a`) so the first pass that draws each offered language finds a face.
+> - `sync_font_names` (the v1.3.6-era coupling that checked `i18n::current()`) -> no longer exists; the preference is applied in `font_state` (`crates/ui-egui/src/tools/type_tool/fonts.rs:178`, `names_in_english` at `L193`) and the language rule is `craft-font-manager`'s `shown_name` (`rank.rs:728`).
+> - Non-craft scripts (e.g. Tamil) -> `crates/ui-egui/src/theme.rs:994` extends `craft_faces` with `crate::cjk_fonts::uncovered_script_faces()` (restored in `fca7c1d02a`) so the first pass that draws each offered language finds a face.
 > - Fork UI localization rule (`localized_fonts_ui`) -> retired 2026-12-18: the fork font-name default (`show_font_names_in_english = true`) and the Japanese override (`english_font_names`) were removed to follow upstream `#10321`; `craft-font-manager/src/picker/rank.rs` now uses upstream `shown_name` and font names follow the preference in every interface language (`localized_font_order_tests.rs` restored to upstream).
 
