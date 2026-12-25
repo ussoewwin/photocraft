@@ -62,6 +62,7 @@ Automated MCP sync scripts must strictly respect all entries in this table:
 1. `crates/zip/` must NEVER be included in `upstream_only_prefixes` or resolved via `--theirs`.
 2. Associated constants such as `const KEYS: KeyUse = KeyUse::of(Input::Pointer).with_space_activation();` on `FlyoutButton` and `Button` must NEVER be stripped during refactoring.
 3. Automated sync must verify conflict hunks against known markers (`with_space_activation`, `space_activates`, `Layr`, `Mt16`, `scan_offsets`, `is_cjk_song`, `!self.printers.is_empty()`, `drop_dangling_relations`, `prune_missing_recent`, `aboveClipGroup`, `flood_fill_with_gap_closing`, `closeGaps`, `layer.layerStyle.blendingOptions` keywords, `selectionArea`) and preserve fork modifications (`ours`).
+4. In `craft-libs`, `crates/ui-contract/src/runtime/windows.rs` only retains a 1-line accidental deletion of upstream's doc comment above `synthesized_releases` (`8f00aad601`); on the next `craft-libs` upstream merge, restore upstream's comment line to return `runtime/windows.rs` to `0` diff.
 
 Note on scope: some fork work still lives only on an open pull-request branch (for example the
 `pickAt` `includeLocked` probe support is **not** in `main` — `git grep includeLocked -- crates`
