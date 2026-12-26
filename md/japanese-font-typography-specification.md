@@ -96,7 +96,7 @@ OpenType name table records are resolved with language precedence:
 4. If no language tag strictly matches but a name record contains non-ASCII multi-byte characters (`!b.is_ascii()`), it is extracted as the localized representation.
 5. Populates `FaceInfo.localized_family` alongside the standard ASCII `family`.
 
-### 3.2 Kana Sample Previews (`craft-font-manager/src/picker/rank.rs`, `crates/ui-egui/src/i18n.rs`)
+### 3.2 Kana Sample Previews (`craft-font-manager/src/picker/rank.rs`, `crates/ui-base/src/i18n.rs`)
 `crates/ui-egui/src/text/font_preview.rs` (the `JAPANESE_CORE` / `JAPANESE_SAMPLE` offscreen renderer) was removed in `#15449`; neither constant exists in the tree any more. The sample text is resolved by `craft-font-manager` now:
 ```rust
 const KANA_SAMPLE: &str = "\u{3042}\u{3044}\u{3046}\u{3048}\u{304A}"; // "あいうえお"   (rank.rs:259)
@@ -106,7 +106,7 @@ fn has_kana_sample(drawn: &dyn Fn(&str) -> bool) -> bool { drawn(KANA_SAMPLE) } 
 - `KANA_SAMPLE` when the sample is the automatic one and the face draws (inked) every Kana (`rank.rs:617-622`),
 - else the picker's sample word (`fontPicker.sample`, `picker.rs:78`) when the face draws it, else the shown family name, else the first of the script samples it draws, else the first glyphs the face has (`rank.rs:623-626`).
 
-PhotoCraft supplies the Japanese sample word itself: `JAPANESE_FONT_SAMPLE` (`crates/ui-egui/src/i18n.rs:97`) adds the catalog row `@id\tfontPicker.sample\tあいうえお` to the Japanese catalog while no catalog translates it (`framework_catalogs`, `i18n.rs:73`).
+PhotoCraft supplies the Japanese sample word itself: `JAPANESE_FONT_SAMPLE` (`crates/ui-base/src/i18n.rs:102`, moved from `crates/ui-egui/src/i18n.rs` in `v1.7.6`) adds the catalog row `@id\tfontPicker.sample\tあいうえお` to the Japanese catalog while no catalog translates it (`new_framework_i18n`, `crates/ui-base/src/i18n.rs:61`, appended at `:71`).
 
 The same text is drawn in each row and in the banner (`rank.rs:557-559`), and the preview size is `TypePrefs.font_preview` (`FontPreviewSize::None` .. `Huge`, set in `font_state`, `crates/ui-egui/src/tools/type_tool/fonts.rs:185-192`), so Mincho, Gothic, Gyosho and Kaisho faces are told apart at a glance.
 
@@ -148,7 +148,7 @@ Windows system fallback chains provide seamless rendering across:
    - The font picker display with Windows native Japanese fonts was not re-validated by hand in this round.
 
 > Paths & convergence status updated `2026-12-26` (`photocraft v1.7.6` / `craft-libs v1.4.0`; `cc29d43194` / `cb4caf5c82`, verified code `f66bbdc85a` / `d9ca93445f`; note `JAPANESE_FONT_SAMPLE` and `i18n/fork/ja/*.tsv` embedding moved to `crates/ui-base/`):
-> - `crates/ui-egui/src/text/font_preview.rs` -> removed in `#15449`; Kana sample injection for `craft::font_manager` (`JAPANESE_FONT_SAMPLE`) now lives in `crates/ui-egui/src/i18n.rs:100` (`new_framework_i18n` at `L59`).
+> - `crates/ui-egui/src/text/font_preview.rs` -> removed in `#15449`; Kana sample injection for `craft::font_manager` (`JAPANESE_FONT_SAMPLE`) now lives in `crates/ui-base/src/i18n.rs:102` (`new_framework_i18n` at `L61`, appended at `L71`).
 > - `crates/text/src/fonts.rs` (`localized_fonts_text`) -> converged 100% with upstream (`0` diff as of `2026-12-05`); fork marker `localized_fonts_text` was retired.
 > - `sync_font_names` (the v1.3.6-era coupling that checked `i18n::current()`) -> no longer exists; the preference is applied in `font_state` (`crates/ui-egui/src/tools/type_tool/fonts.rs:178`, `names_in_english` at `L193`) and the language rule is `craft-font-manager`'s `shown_name` (`rank.rs:728`).
 > - Non-craft scripts (e.g. Tamil) -> `crates/ui-egui/src/theme.rs:994` extends `craft_faces` with `crate::cjk_fonts::uncovered_script_faces()` (restored in `fca7c1d02a`) so the first pass that draws each offered language finds a face.

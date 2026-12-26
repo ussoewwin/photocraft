@@ -6,9 +6,9 @@ This document describes the fork enhancement that automatically removes non-exis
 - **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/ui-egui`); `craft-libs` (`craft-ui-shell` `StartAction::OpenRecent` / `RecentFile`) remains `0` diff against `upstream/main`.
 - **Key files (`v1.7.6` verified line positions at `f66bbdc85a`):**
   - `crates/ui-egui/src/app/files.rs:68-75` (`PhotocraftApp::prune_missing_recent`)
-  - `crates/ui-egui/src/file_open.rs:393` (`PhotocraftApp::open_path_placed`)
-  - `crates/ui-egui/src/jobs_ui.rs:973` (`JobOutcome::Failed` handler)
-  - `crates/ui-egui/src/menus.rs:355-382` (`opening_a_missing_recent_file_removes_it_from_recent_list`)
+  - `crates/ui-egui/src/file_open.rs:369,398` (`PhotocraftApp::open_path_placed`)
+  - `crates/ui-egui/src/jobs_ui.rs:1113` (`JobOutcome::Failed` handler)
+  - `crates/ui-egui/src/menus.rs:368` (`opening_a_missing_recent_file_removes_it_from_recent_list`)
   - `crates/ui-egui/src/file_open/unreadable_alert_tests.rs:314-334` (`recent_grid_and_list_read_failures_keep_the_reason_without_repeating_the_path`)
 
 ---

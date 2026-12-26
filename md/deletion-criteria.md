@@ -12,7 +12,7 @@ Anything not named here is not deleted, not one byte.
 - There is no exception: not an explicit instruction, not a build's convenience, not a shortage of space, not tidying, and not a line in this or any other document.
 - No other section of this document, no other document, and no precedent changes this section.
 - These two files (together with `target\release\photocraft-cli.exe` and `target\release\photocraft_cli.pdb`, enforced 4/4 via `product_guard.ps1`) sit outside both lists: not among "what may be deleted", and not among "what an exception may delete".
-- `product_guard.ps1` (`Invoke-ProductCleanup`) restores a product from backup (`REPAIRED`) only when a file is missing or truncated below 50% of the backup size, so a valid freshly built release binary that is slightly smaller than the previous backup is never overwritten.
+- `product_guard.ps1` (`Invoke-ProductCleanup` / `Update-ProductBackup`, pure-.NET `Get-FileSha256` with `$ErrorActionPreference = 'Stop'` — immune to PowerShell 5.1 `Get-FileHash` lookup failures) restores a product from backup (`REPAIRED`) only when a file is missing or truncated below 50% of the backup size, so a valid freshly built release binary that is slightly smaller than the previous backup is never overwritten.
 - **Having followed a procedure is never a reason to delete.** A deletion that breaks this section is a breach even when every step was carried out correctly.
 
 ---

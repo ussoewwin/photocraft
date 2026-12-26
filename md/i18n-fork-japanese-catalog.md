@@ -2,6 +2,8 @@
 
 **Date:** 2026-11-20 · **Version:** 0.23.1 · **Commits:** `68e7d33e92` (catalog and build script), `8b15cb1087` (guard comments), `e3617e51b3` (this document), `08ee4c178a` and `870ab35a6b` (its corrections) · **Branch:** `main`, pushed to `origin` (`ussoewwin/photocraft`)
 
+> **Current status (`2026-12-26`, `photocraft v1.7.6` / `f66bbdc85a`, merge `af2e68bfda`):** Upstream moved the build script and i18n runtime from `crates/ui-egui/` into `crates/ui-base/build.rs` (`FORK_CATALOGS = "../ui-egui/i18n/fork"`, `:25`) and `crates/ui-base/src/i18n.rs` (`new_framework_i18n` at `:61`, `JAPANESE_FONT_SAMPLE` appended at `:71`, constant at `:102`). The fork catalog files remain at `crates/ui-egui/i18n/fork/ja/{photocraft,common}.tsv`, and `craft-i18n.rev` is `3cce58e1cf01573ef18ab2d80680fa1678045cbb`. The sections below remain as the original `2026-11-20` record.
+
 This is the full account of one defect and its fix: the Japanese interface labelled `Skew` as 斜体 and
 `Distort` as ゆがみ, edits made to fix it disappeared with the next build, and the fix ended up moving
 the fork's Japanese catalog into the repository itself.

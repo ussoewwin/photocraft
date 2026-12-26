@@ -6,8 +6,8 @@ This document specifies the `workspace_full_reset` fork feature that keeps **Win
 - **Upstream issue:** https://github.com/storytold/photocraft/issues/29811 (referencing `#28309`, `#29238`, and PR `#29495`)
 - **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/ui-egui`); `craft-libs` (`v1.4.0` `d9ca93445f`) carries `0` diff for this feature.
 - **Key file (`v1.7.6` verified line positions at `f66bbdc85a`):**
-  - `crates/ui-egui/src/menus/workspace_ui.rs:413-453` (`run`, `WorkspaceCommands::Reset` branch at `L433-451`, `ChromeToggle::ShowPanels` at `L446`)
-  - `crates/ui-egui/src/menus/workspace_ui.rs:544-555` (`states`, `WorkspaceCommands::Reset` always enabled at `L549` alongside upstream `Delete` at `L550`)
+  - `crates/ui-egui/src/menus/workspace_ui.rs:469-489` (`run`, `WorkspaceCommands::Reset` branch at `L469`, `ChromeToggle::ShowPanels` at `L482`)
+  - `crates/ui-egui/src/menus/workspace_ui.rs:604-605` (`states`, `WorkspaceCommands::Reset` always enabled at `L604` alongside upstream `Delete` at `L605`)
 
 ---
 
@@ -24,10 +24,10 @@ In upstream PhotoCraft, two defects prevented **Window > Workspace > Reset Works
 
 All changes live in `crates/ui-egui/src/menus/workspace_ui.rs`:
 
-1. **Always-enabled `Reset` state (`states`, `L544-555`):**
-   - Calls `workspace_states(&app.workspaces.set)` and overrides `WorkspaceCommands::Reset` to `CommandState::new().enabled(true)` (`L549`) so the menu item and options-bar workspace switcher row remain selectable regardless of `set.edited` / `set.overrides`.
-   - Other workspace commands retain the upstream `workspace_states` flags (including modal and perspective-crop gates, and upstream's always-enabled `WorkspaceCommands::Delete` at `L550`).
-2. **Full UI environment reset (`run`, `L433-451`):**
+1. **Always-enabled `Reset` state (`states`, `L604-605`):**
+   - Calls `workspace_states(&app.workspaces.set)` and overrides `WorkspaceCommands::Reset` to `CommandState::new().enabled(true)` (`L604`) so the menu item and options-bar workspace switcher row remain selectable regardless of `set.edited` / `set.overrides`.
+   - Other workspace commands retain the upstream `workspace_states` flags (including modal and perspective-crop gates, and upstream's always-enabled `WorkspaceCommands::Delete` at `L605`).
+2. **Full UI environment reset (`run`, `L469-489`):**
    - Restores docking and floating panels via `run_workspace` and workspace extras via `restore_extras(app, &current)`.
    - Resets:
      - `app.ui.flyout = None`
@@ -47,7 +47,7 @@ All changes live in `crates/ui-egui/src/menus/workspace_ui.rs`:
 
 ## 3. Merge Policy
 
-- Enforced as fork marker #27 of 27 (`workspace_full_reset`) in `photocraft_sync` MCP `v2.17.0` (with mechanical `fork_marker_registry_sync` README/MCP 1:1 drift guard; checking `crates/ui-egui/src/menus/workspace_ui.rs` for `Fork feature (\`workspace_full_reset\`)`, always-enabled `WorkspaceCommands::Reset`, `ChromeToggle::ShowPanels`, `set_options_place(app, OptionsBarPlace::default())`, `crate::dock::persist_task_bar(app)`, and `md/workspace-full-reset.md`); `photocraft_targeted_tests` includes `test(workspace_ui) or test(workspace_dock)`.
+- Enforced as fork marker #27 of 27 (`workspace_full_reset`) in `photocraft_sync` MCP `v2.22.1` (with mechanical `fork_marker_registry_sync` README/MCP 1:1 drift guard; checking `crates/ui-egui/src/menus/workspace_ui.rs` for `Fork feature (\`workspace_full_reset\`)`, always-enabled `WorkspaceCommands::Reset`, `ChromeToggle::ShowPanels`, `set_options_place(app, OptionsBarPlace::default())`, `crate::dock::persist_task_bar(app)`, and `md/workspace-full-reset.md`); `photocraft_targeted_tests` includes `test(workspace_ui) or test(workspace_dock)`.
 - During `upstream/main` merges, keep both the `WorkspaceCommands::Reset` override in `states()` and the full UI reset block in `run()` in `crates/ui-egui/src/menus/workspace_ui.rs` until upstream resolves `#29811`.
 - If upstream changes workspace state or chrome-toggle APIs, adapt the reset calls to the new upstream APIs while preserving full UI reset semantics and persistence.
 
@@ -70,6 +70,12 @@ All changes live in `crates/ui-egui/src/menus/workspace_ui.rs`:
 ### `v1.7.6` Full-Suite Verification (`f66bbdc85a`, `2026-12-26`)
 
 - Carried intact across merge `af2e68bfda` (`upstream/main` `3f0f2be1e4`) with `craft-libs v1.4.0` (`d9ca93445f`, `0` diff for this feature).
+- `photocraft_gates`: exit `0` (`168.61s`, 9 steps).
+- `photocraft_targeted_tests`: exit `0` (`470.96s`; `7,699 (1 slow, 12 skipped) + 3 (3,915 skipped) + 788 (14,879 skipped)`).
+- `photocraft_workspace_tests`: exit `0` (`3,722.70s`; `35,571 passed (1 slow, 2 flaky), 102 skipped`).
+- `photocraft_panic_hunt`: exit `0` (`195.11s`; `8 passed`).
+- `photocraft_test_corpus`: exit `0` (`2,123.63s`; `4,076 passed, 31 ignored`).
+- `photocraft_build_release`: exit `0` (`29.94s` inc / `3,097.93s` clean; `photocraft.exe` `436,152,832 B` `7208E2E5CE554A67`, `photocraft.pdb` `28,831,744 B` `84ACB62C1580515A`, `photocraft-cli.exe` `173,972,992 B` `31E6D32DB1A553D2`, `photocraft_cli.pdb` `13,627,392 B` `B747D3B73B66265A`), `photocraft_cleanup` 4/4 match backup (`0` leftovers, `D: free 300.38 GB`), `photocraft_sync_mcp` (`v2.22.1`) `tools=20`, `fork_e2e` 5/5 OK.
 
 ### `v1.7.5` Full-Suite Verification (`669271e9cf`, `2026-12-25`)
 

@@ -256,5 +256,5 @@ M4 record: the UI-wiring regression set `canvas:: hold_keys:: tool_feedback marq
 > - `crates/engine/src/cmd/sam3_select_cmds.rs` -> `crates/engine-core/src/cmd/sam3_select_cmds.rs` (`select.sam3` specs at `L668`, `prompt_from` at `L256`, `mod resident` at `L294`, `run_helper` at `L490`)
 > - `crates/ui-egui/src/state/tool.rs`: `Tool` has `75` enum variants (`Tool::ALL` is `[Tool; 74]`) with `Tool::Sam3Select`, fork `Tool::LamaCleaner`, and upstream `Tool::SelectionBrush` (`Group 4` in `prefs.rs` and `panels/toolbar.rs`: `[Sam3Select, SelectionBrush, Lasso, PolygonLasso, MagneticLasso]`)
 > - `crates/ui-egui/src/sam3_toolbar_tests.rs` -> wired via `crates/ui-egui/src/lib.rs:1247` (`sam3_toolbar_tests`)
-> - `crates/ui-egui/src/tools/retouch_ui/tests.rs:1177` (`sam_selection_strings_are_translated_in_japanese`): looks up translations via the embedded `craft-i18n` checkout (`CRAFT_I18N_DIR`) via `crate::i18n::tr`; `JA_TEXT_OVERRIDES` in `i18n.rs` was retired.
+> - `crates/ui-egui/src/tools/retouch_ui/tests.rs:1177` (`sam_selection_strings_are_translated_in_japanese`): looks up translations via `crates/ui-base/src/i18n.rs` / `crates/ui-base/build.rs` embedding `craft-i18n` (`3cce58e1cf`) and `crates/ui-egui/i18n/fork/ja/*.tsv`; `JA_TEXT_OVERRIDES` was retired.
 
