@@ -404,12 +404,12 @@ mod tests {
 
         // Events from another viewport are guarded:
         app.current_viewport = Some(egui::ViewportId::from_hash_of("other-window"));
-        assert!(!super::drag_to(&mut app, [20.0, 20.0]), "other viewport drag is guarded");
-        assert!(!super::release(&mut app, [20.0, 20.0]), "other viewport release is guarded");
+        assert!(!super::drag_to(&mut app, [20.0, 20.0], false), "other viewport drag is guarded");
+        assert!(!super::release(&mut app, [20.0, 20.0], false), "other viewport release is guarded");
 
         // Ending the marquee via release clears both layer_box and move_viewport:
         app.current_viewport = Some(vid);
-        assert!(super::release(&mut app, [20.0, 20.0]));
+        assert!(super::release(&mut app, [20.0, 20.0], false));
         assert!(app.layer_box.is_none());
         assert_eq!(app.move_viewport, None, "marquee end clears move_viewport");
     }

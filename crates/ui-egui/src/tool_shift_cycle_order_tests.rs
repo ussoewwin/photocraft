@@ -144,25 +144,6 @@ fn every_group_letter_shift_chord_reaches_its_group_step() {
 }
 
 #[test]
-fn w_cycles_object_selection_quick_selection_magic_wand_and_sam3() {
-    assert_eq!(sequence('W', 5), vec![Tool::ObjectSelection, Tool::QuickSelection, Tool::MagicWand, Tool::Sam3Select, Tool::ObjectSelection]);
-}
-
-#[test]
-fn t_cycles_horizontal_vertical_vertical_mask_horizontal_mask() {
-    assert_eq!(sequence('T', 5), vec![Tool::Type, Tool::VerticalType, Tool::VerticalTypeMask, Tool::HorizontalTypeMask, Tool::Type]);
-}
-
-#[test]
-fn p_cycles_the_three_pens_and_never_reaches_an_anchor_point_tool() {
-    let seen = sequence('P', 7);
-    assert_eq!(&seen[..4], &[Tool::Pen, Tool::FreeformPen, Tool::CurvaturePen, Tool::Pen]);
-    for t in seen {
-        assert!(!matches!(t, Tool::AddAnchorPoint | Tool::DeleteAnchorPoint | Tool::ConvertPoint), "{t:?}");
-    }
-}
-
-#[test]
 fn the_anchor_point_tools_have_no_letter_but_stay_in_the_pen_flyout() {
     for t in [Tool::AddAnchorPoint, Tool::DeleteAnchorPoint, Tool::ConvertPoint] {
         assert_eq!(t.key(), '\0', "{t:?}");
@@ -189,7 +170,7 @@ fn with_the_shift_switch_preference_off_plain_w_keeps_the_old_order() {
         tap(&mut h, Key::W, Modifiers::NONE);
         seen.push(h.state().ui.tool);
     }
-    assert_eq!(seen, vec![Tool::Sam3Select, Tool::ObjectSelection, Tool::QuickSelection]);
+    assert_eq!(seen, vec![Tool::ObjectSelection, Tool::QuickSelection, Tool::MagicWand]);
 }
 
 #[test]

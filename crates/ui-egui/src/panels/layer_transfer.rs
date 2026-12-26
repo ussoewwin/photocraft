@@ -158,7 +158,7 @@ fn move_drag(app: &PhotocraftApp, ctx: &egui::Context) -> Option<[f64; 2]> {
         if app.session.active().is_some_and(|st| st.doc.selection.is_some() || st.floating.is_some()) {
             return None;
         }
-        return app.layer_box.filter(|b| b.grabbed_layer.is_some()).map(|b| b.start);
+        return app.layer_box.as_ref().filter(|b| b.grabbed_layer.is_some()).map(|b| b.start);
     }
     let d = layer_drag(app)?;
     let st = app.session.active()?;
@@ -326,7 +326,7 @@ fn arm_move_transfer(app: &mut PhotocraftApp, ctx: &egui::Context, index: usize)
                 }
                 app.layer_box = None;
                 app.move_viewport = None;
-                return begin(app, ctx, vec![g], grab);
+                return begin(app, ctx, vec![g], grab, None, false);
             }
             if app.move_blocked_doc != app.session.active().map(|st| st.doc.id) {
                 return false;
@@ -340,7 +340,7 @@ fn arm_move_transfer(app: &mut PhotocraftApp, ctx: &egui::Context, index: usize)
                 Some(st) if st.is_layer_selected(hit) => st.selected_layers().to_vec(),
                 _ => vec![hit],
             };
-            return begin(app, ctx, layers, grab);
+            return begin(app, ctx, layers, grab, None, false);
         };
         // Auto-Select's marquee may have cleared the selection of a lone Background: the drag still holds it (#27054).
         let Some(active) = drag.background.map(|(_, layer)| layer).or_else(|| app.session.active()?.active_layer) else { return false };
@@ -758,7 +758,7 @@ mod tests;
 /// under way.
 #[cfg(test)]
 pub(crate) fn begin_from_panel(app: &PhotocraftApp, ctx: &egui::Context, layer: LayerId) -> bool {
-    begin(app, ctx, vec![layer], [0.0, 0.0])
+    begin(app, ctx, vec![layer], [0.0, 0.0], None, false)
 }
 
 /// Whether a transfer is under way.

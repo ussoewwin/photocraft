@@ -959,7 +959,7 @@ fn a_grabbed_marquee_layer_never_transfers_from_another_document() {
     use crate::canvas::{ToolEvent, tool_event};
     tool_event(h.state_mut(), ToolEvent::Down { x: 8.0, y: 10.0, pressure: 1.0 }, Modifiers::NONE);
     let source = h.state().session.documents()[0].doc.id;
-    let b = *h.state().layer_box.as_ref().expect("the marquee grabbed the locked layer");
+    let b = h.state().layer_box.as_ref().expect("the marquee grabbed the locked layer");
     assert_eq!(b.grabbed_layer, Some(cover), "the locked layer under the pointer is grabbed");
     assert_eq!(b.doc, Some(source), "the press records its document");
 
