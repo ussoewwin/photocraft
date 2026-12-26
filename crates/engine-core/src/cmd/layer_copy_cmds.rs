@@ -1141,7 +1141,9 @@ fn copy_to_document(s: &mut Session, p: &Value) -> Result<Value> {
             }
             Ok(copies)
         },
-        move |s, copies| land_copies(s, src, &sdoc, &ddoc, copies, typed, label, (dx, dy), cut, cut_id, cut_parts, board, by_place, activate, center_outside, beside),
+        move |s, copies| {
+            land_copies(s, src, &sdoc, &ddoc, copies, typed, label, (dx, dy), cut, cut_id, cut_parts, board, by_place, activate, center_outside, beside)
+        },
     )
 }
 
