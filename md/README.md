@@ -3,35 +3,35 @@
 This directory holds the round documents (one set per upstream sync), the fork's feature
 specifications, and the procedures that keep the two repositories in step.
 
-## Current state (2026-12-25, `v1.7.5`; verified code `669271e9cf` on merge `2a9fc533f6`)
+## Current state (2026-12-26, `v1.7.6`; verified code `f66bbdc85a` on merge `af2e68bfda`)
 
 | Item | Value |
 |---|---|
-| Release | `v1.7.5` (after verified code `669271e9cf`, merge `2a9fc533f6` = upstream `8514f6e448`) |
-| Verified code | `669271e9cff04b69fe57da67f47ce7810b5d5f46` (`2a9fc533f6` = upstream `8514f6e448`; `587` commits / `386` non-merge, `366` files changed, `+20,001 / -1,565`, `10` conflicts, `45` dual-modified kept files; post-merge commits `6e7a8443e4`, `496d627fbd`, `6887049a81`, `4c59906f8c`, `669271e9cf`) |
-| `craft-libs` merged | upstream `5f3ebfa92b..22f3fe41fb` (`494` commits, `305` non-merge; `488` files, `+77,509 / -3,168`) at `cbf55b9b32` (`1` conflict resolved; post-merge repairs `383764f362`, `1a016d4fe7`, `323e5e619a`, `403032a594`, `4a1ac23d32`), `v1.3.9`, pinned at `4a1ac23d32` |
-| `craft-libs` pins | `Cargo.lock` (`119` entries) + `48+2` manifest refs to `ussoewwin/craft-libs` `4a1ac23d323c102e9efe81c232b4e8bbc35f3ff9` |
+| Release | `v1.7.6` (tag `3078025693` -> `cc29d43194`, after verified code `f66bbdc85a`, merge `af2e68bfda` = upstream `3f0f2be1e4`) |
+| Verified code | `f66bbdc85a09b487cef707b5148a171c250442b7` (`af2e68bfda` = upstream `3f0f2be1e4`; `3,680` commits / `2,441` non-merge, `1,873` files changed, `+144,334 / -11,037`, `23` conflicts, `84` dual-modified kept files; post-merge commits `47698f5fa1`, `e40d26eb24`, `2859a59f48`, `7a2071e733`, `7a2a72dd40`, `1f77b3126c`, `dd350002b8`, `f66bbdc85a`) |
+| `craft-libs` merged | upstream `22f3fe41fb..b4436502e0` (`1,226` commits, `769` non-merge; `1,023` files, `+100,089 / -8,255`) at `416eaa1bcd` (`6` conflicts resolved, `34` kept files; 12 repairs `b0322cdc3b`..`d9ca93445f`), `v1.4.0`, pinned at `d9ca93445f` |
+| `craft-libs` pins | `Cargo.lock` (`121` entries) + `48+2` manifest refs to `ussoewwin/craft-libs` `d9ca93445ff6844c719db43a7ac32793132c30aa` (`craft-i18n` `3cce58e1cf`) |
 | `egui` | `3825167ffcd80f99c1c72993f084d7cd86c50ba9` (`= craft::egui_fork::REV`; the 14 egui-family `[patch.crates-io]` entries, `egui_fork::PACKAGES`) |
 | `winit` | `60d49bec0ab21a0f085dd0f89587771d42fdeda4` |
 | `craft-i18n` | `e56d26244b` |
 | Menu parity | `712 of 716 menu items live (99.4%)` |
-| Behind upstream at merge | 0 in both repositories (`craft-libs` `22f3fe41fb`, `photocraft` `8514f6e448`) |
+| Behind upstream at merge | 0 in both repositories (`craft-libs` `b4436502e0`, `photocraft` `3f0f2be1e4`) |
 
 ### Verified suites (all exit 0)
 
 | Stage | Commit | Result |
 |---|---|---|
-| `photocraft_gates` | `669271e9cf` | exit 0 (`422.92s`, 9 steps) |
-| `photocraft_targeted_tests` | `669271e9cf` | `6,959 (1 slow, 12 skipped)` + `3 (3,558 skipped)` + `679 (13,060 skipped)` passed, `490.23s` |
-| `photocraft_workspace_tests` | `669271e9cf` | `32,238 passed (1 slow, 1 flaky), 102 skipped, 0 failed`, `3,933.03s` |
-| `photocraft_panic_hunt` | `669271e9cf` | `8 passed, 0 failed`, `216.36s` |
-| `photocraft_test_corpus` | `669271e9cf` | exit 0, `0` failed; **3,838 passed, 31 ignored**, `1,042.36s` |
-| `photocraft_build_release` + cleanup + MCP sync | `669271e9cf` | exit 0 (`2,470.63s`); 4/4 products match backup (`0` leftovers, `D: free 272.36 GB`) + MCP sync (`tools=20`, `fork_e2e` 5/5 OK, installed sha256 `0BAF9CA773798395`) |
-| `craftlibs_*` (4 suites) | `4a1ac23d32` | `115 (1 slow) / 8,611 (4 skipped) + 179 / exit 0 / 34,919 (9 slow, 85 skipped)` passed, `86.18s / 1,025.78s / 55.75s / 3,826.40s` |
+| `photocraft_gates` | `f66bbdc85a` | exit 0 (`168.61s`, 9 steps) |
+| `photocraft_targeted_tests` | `f66bbdc85a` | `7,699 (1 slow, 12 skipped)` + `3 (3,915 skipped)` + `788 (14,879 skipped)` passed, `470.96s` |
+| `photocraft_workspace_tests` | `f66bbdc85a` | `35,571 passed (1 slow, 2 flaky), 102 skipped, 0 failed`, `3,722.70s` |
+| `photocraft_panic_hunt` | `f66bbdc85a` | `8 passed, 0 failed`, `195.11s` |
+| `photocraft_test_corpus` | `f66bbdc85a` | exit 0, `0` failed; **4,076 passed, 31 ignored**, `2,123.63s` |
+| `photocraft_build_release` + cleanup + MCP sync | `f66bbdc85a` | exit 0 (`29.94s` inc / `3,097.93s` clean); 4/4 products match backup (`0` leftovers, `D: free 300.38 GB`) + MCP sync (`tools=20`, `fork_e2e` 5/5 OK, installed sha256 `31E6D32DB1A553D2`) |
+| `craftlibs_*` (4 suites) | `d9ca93445f` | `157 / 9,131 (4 skipped) + 179 / exit 0 / 36,555 (8 slow, 85 skipped)` passed, `59.09s / 409.33s / 12.92s / 2,330.37s` |
 
-Products (`669271e9cf`, `v1.7.5`): `photocraft.exe` 419,122,688 B `F52C3DFD4254ACED`; `photocraft.pdb` 27,938,816 B
-`FFD0211AEF7BC6B3`; `photocraft-cli.exe` 169,526,272 B `0BAF9CA773798395`;
-`photocraft_cli.pdb` 13,381,632 B `13AB6217A0BC3432`; `photocraft-cli 0.24.6 (dev build, 669271e9c)`.
+Products (`f66bbdc85a`, `v1.7.6`): `photocraft.exe` 436,152,832 B `7208E2E5CE554A67`; `photocraft.pdb` 28,831,744 B
+`84ACB62C1580515A`; `photocraft-cli.exe` 173,972,992 B `31E6D32DB1A553D2`;
+`photocraft_cli.pdb` 13,627,392 B `B747D3B73B66265A`; `photocraft-cli 0.24.6 (dev build, f66bbdc85)`.
 
 Note on upstream convergence (`v1.5.7`–`v1.5.9` / `craft-libs v1.2.3`–`v1.2.5`): `craft-libs`
 retired its temporary `os_reported` filter in `crates/ui-contract/src/runtime/windows.rs`
@@ -65,7 +65,7 @@ Note on the post-`v1.6.9` fork cleanup (`0764c16625`, `fd4eefc602`, 2026-12-18):
 
 `japanese_kana_sample` (2026-12-19) guards PhotoCraft's Japanese font-picker sample row (`crates/ui-egui/src/i18n.rs:100`: `JAPANESE_FONT_SAMPLE` = `@id	fontPicker.sample	あいうえお`, appended for `ja` when the catalogs lack it) and its trial `a_japanese_interface_samples_the_font_picker_in_kana`; it also checks the craft-libs side (conditions prefixed `craft-libs/` are read from the craft-libs clone): `crates/font-manager/src/picker/rank.rs` `KANA_SAMPLE` / `has_kana_sample` / `sample_choice_auto` / `gets_kana_sample` / `a_kana_sample_needs_every_canonical_vowel`, `crates/font-manager/src/picker/rows.rs` `sample_choice_auto(text.text, shown, text.auto)`, and `crates/font-manager/tests/it/picker.rs` `the_kana_sample_needs_every_canonical_vowel`.
 
-`brush_picker_content_size` (2026-12-20) guards the fork's brush-preset chip popup sizing: the full picker fits its content up to the dropdown's share again (as before upstream #25074), so the Japanese head and preset list are not clipped. In `v1.7.2`–`v1.7.5` (`fca7c1d02a` + `craft-libs` `2488e26438`, aligned through `4a1ac23d32`), `crates/ui-egui/src/tools/brush_picker.rs:566` carries `.start_size(egui::vec2(384.0, 480.0))` beside the fork note in `field_view` while keeping `CHIP_POPUP_SIZE` and `centered_size(` absent, so initial unsaved openings stay `Align::Start` fitting content with vertical resize headroom (`brush_picker_anchor_tests::the_chip_picker_opens_under_the_chip_fitting_its_content`, `brush_picker_fit_tests`) and subsequent openings after user resize centre on the chip (`brush_picker_resize_tests` `#26308`/`#26408`).
+`brush_picker_content_size` (2026-12-20) guards the fork's brush-preset chip popup sizing: the full picker fits its content up to the dropdown's share again (as before upstream #25074), so the Japanese head and preset list are not clipped. In `v1.7.2`–`v1.7.6` (`fca7c1d02a` + `craft-libs` `2488e26438`, aligned through `d9ca93445f`), `crates/ui-egui/src/tools/brush_picker.rs:566` carries `.start_size(egui::vec2(384.0, 480.0))` beside the fork note in `field_view` while keeping `CHIP_POPUP_SIZE` and `centered_size(` absent, so initial unsaved openings stay `Align::Start` fitting content with vertical resize headroom (`brush_picker_anchor_tests::the_chip_picker_opens_under_the_chip_fitting_its_content`, `brush_picker_fit_tests`) and subsequent openings after user resize centre on the chip (`brush_picker_resize_tests` `#26308`/`#26408`).
 
 `workspace_full_reset` (2026-12-24, `05845a4149`, upstream issue `#29811`) is a fork feature matching Photoshop's full UI environment reset: `workspace.reset` (`Window > Workspace > Reset Workspace`) is always enabled in `crates/ui-egui/src/menus/workspace_ui.rs::states` (`L544-555`, `Reset` at `L549`, alongside upstream always-enabled `Delete` at `L550`, instead of requiring a prior workspace switch to populate `WorkspaceSet::edited`, while still respecting modal/perspective-crop gates), and `workspace_ui::run(..., WorkspaceCommands::Reset)` (`L413-453`, `ChromeToggle::ShowPanels` at `L446`) resets the full UI environment — docking layout and floating panels, open flyout (`app.ui.flyout`), command palette (`app.ui.palette.open`), `options_bar`, `status_bar`, `context_task_bar`, `task_bar` placement/tracking (`TaskBarPlace::default()` / `TaskBarTrack::default()`), `options_place` (`OptionsBarPlace::default()`), `screen_mode` (`ScreenMode::Standard`), Tab/Shift+Tab hidden chrome (`ChromeToggle::ShowPanels`), and captured workspace extras — and persists both dock and task bar state to preferences while preserving host-owned `menu_bar`. See [Workspace full reset](workspace-full-reset.md).
 
@@ -84,6 +84,7 @@ fork contributes nothing there and nothing has to be released.
 Newest first. Each set is `-00-index`, `-01-craft-libs`, `-02-photocraft`,
 `-03-upstream-inventory`, `-04-upstream-code`.
 
+- 2026-12-26: `2026-12-26-merge-code-00-index.md` (`v1.7.6` / `craft-libs` `v1.4.0`)
 - 2026-12-25: `2026-12-25-merge-code-00-index.md` (`v1.7.5` / `craft-libs` `v1.3.9`)
 - 2026-12-24: `2026-12-24-merge-code-00-index.md` (`v1.7.3` / `craft-libs` `v1.3.8`; followed by `v1.7.4` `workspace_full_reset`)
 - 2026-12-22: `2026-12-22-merge-code-00-index.md` (`v1.7.2` / `craft-libs` `v1.3.7`)

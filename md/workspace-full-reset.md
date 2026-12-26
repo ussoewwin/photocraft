@@ -2,10 +2,10 @@
 
 This document specifies the `workspace_full_reset` fork feature that keeps **Window > Workspace > Reset Workspace** (`workspace.reset`) enabled and restores the full UI environment in line with Photoshop.
 
-- **Key commit:** `05845a4149` (`feat(ui-egui): always enable Reset Workspace and reset full UI environment`, released in `v1.7.4`; carried in `v1.7.5` `669271e9cf`)
+- **Key commit:** `05845a4149` (`feat(ui-egui): always enable Reset Workspace and reset full UI environment`, released in `v1.7.4`; carried in `v1.7.6` `f66bbdc85a`)
 - **Upstream issue:** https://github.com/storytold/photocraft/issues/29811 (referencing `#28309`, `#29238`, and PR `#29495`)
-- **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/ui-egui`); `craft-libs` (`v1.3.9` `4a1ac23d32`) carries `0` diff for this feature.
-- **Key file (`v1.7.5` verified line positions at `669271e9cf`):**
+- **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/ui-egui`); `craft-libs` (`v1.4.0` `d9ca93445f`) carries `0` diff for this feature.
+- **Key file (`v1.7.6` verified line positions at `f66bbdc85a`):**
   - `crates/ui-egui/src/menus/workspace_ui.rs:413-453` (`run`, `WorkspaceCommands::Reset` branch at `L433-451`, `ChromeToggle::ShowPanels` at `L446`)
   - `crates/ui-egui/src/menus/workspace_ui.rs:544-555` (`states`, `WorkspaceCommands::Reset` always enabled at `L549` alongside upstream `Delete` at `L550`)
 
@@ -66,6 +66,10 @@ All changes live in `crates/ui-egui/src/menus/workspace_ui.rs`:
   - `photocraft_cli.pdb` `13,258,752 B` (`C99F12F5F42CC802`)
 - `photocraft_sync_mcp`: installed `~/.cargo/bin/photocraft-cli.exe` (`71D88EDDB54CB820`), `20 tools`, `fork_e2e` 5/5 OK.
 - Full workspace suite, panic hunt, and corpus measurements remain from the immediately preceding full merge `v1.7.3` (`24eb6281be`, job `20261224-063535-photocraft_all-a38ca5`).
+
+### `v1.7.6` Full-Suite Verification (`f66bbdc85a`, `2026-12-26`)
+
+- Carried intact across merge `af2e68bfda` (`upstream/main` `3f0f2be1e4`) with `craft-libs v1.4.0` (`d9ca93445f`, `0` diff for this feature).
 
 ### `v1.7.5` Full-Suite Verification (`669271e9cf`, `2026-12-25`)
 
