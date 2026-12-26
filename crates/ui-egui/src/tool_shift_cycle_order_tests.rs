@@ -170,7 +170,7 @@ fn with_the_shift_switch_preference_off_plain_w_keeps_the_old_order() {
         tap(&mut h, Key::W, Modifiers::NONE);
         seen.push(h.state().ui.tool);
     }
-    assert_eq!(seen, vec![Tool::ObjectSelection, Tool::QuickSelection, Tool::MagicWand]);
+    assert_eq!(seen, vec![Tool::Sam3Select, Tool::ObjectSelection, Tool::QuickSelection]);
 }
 
 #[test]
