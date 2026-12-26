@@ -19,7 +19,7 @@ photocraft-geom = { workspace = true }
 photocraft-color = { workspace = true }
 craft-cms = { workspace = true }
 # PCTIP codec from craft-libs#1564; kept at the same shared revision as the workspace.
-craft-pcraft-tip = { package = "craft-pcraft-format", git = "https://github.com/ussoewwin/craft-libs", rev = "4a1ac23d323c102e9efe81c232b4e8bbc35f3ff9" }
+craft-pcraft-tip = { package = "craft-pcraft-format", git = "https://github.com/ussoewwin/craft-libs", rev = "d9ca93445ff6844c719db43a7ac32793132c30aa" }
 photocraft-raster = { workspace = true }
 photocraft-doc = { workspace = true }
 photocraft-ops = { workspace = true }

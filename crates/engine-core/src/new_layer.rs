@@ -109,7 +109,8 @@ pub(crate) struct NewLayer {
 }
 
 /// `layer.new.layer`: a pixel layer above the topmost selected layer (or inside it
-/// when it is an open group), joining the clip group it lands in, from the menu and the Layers
+/// when it is an open group; with no layer selected the topmost row counts as selected when it is an
+/// open group), joining the clip group it lands in, from the menu and the Layers
 /// panel's Alt+click dialog alike (#20886). Explicit below keeps its active-layer placement, and so
 /// do the dialog's cases #20886 did not measure: Ctrl+Alt-click and Fill with neutral color.
 pub fn run(s: &mut Session, p: &Value) -> Result<Value> {
@@ -127,6 +128,9 @@ pub fn run(s: &mut Session, p: &Value) -> Result<Value> {
         // The edit has saved the original selection for Undo. Use the chosen
         // anchor for placement until the new layer becomes active.
         *active = top.or(*active);
+        if active.is_none() && !below && !earlier_footer {
+            *active = crate::layer_place::open_top_group(doc);
+        }
         let (anchor, place) = if above_clip_group && let Some(group_top) = active.and_then(|a| crate::clip_group::top_of(doc, a)) {
             (Some(group_top), crate::layer_place::Place::Above)
         } else {
