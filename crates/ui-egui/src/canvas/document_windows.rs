@@ -884,6 +884,33 @@ fn show_active_tab(app: &mut PhotocraftApp, id: u64) {
     }
 }
 
+fn handle_floating_close(
+    app: &mut PhotocraftApp,
+    ctx: &egui::Context,
+    id: u64,
+    doc: usize,
+    key: ViewKey,
+    window_vid: Option<egui::ViewportId>,
+    focused: bool,
+) -> Option<Result<(u64, bool, DocId), ClosedView>> {
+    if window_vid.is_some_and(|vid| app.move_viewport == Some(vid)) {
+        app.layer_box = None;
+        app.clear_move_blocked();
+    }
+    if views_of(app, key.doc).len() > 1 {
+        // One of two views of a document (New Window for Document): closing it leaves the document open.
+        return Some(Err(ClosedView { key, window: id, focused, tab: false }));
+    }
+    // Closing a floating document closes the document, as in the reference application, through the
+    // guarded close the tab's × takes: a document with unsaved changes asks first, and the window stays
+    // until it is answered (#16415). The window goes with the document.
+    let doc_id = app.session.documents()[doc].doc.id;
+    super::tabs::close_document(app, ctx, doc_id);
+    // A window of tabs that outlives the close shows another view, which becomes the active one after
+    // this pass's closes ([`activate_shown`]), as after the tab's × (#21700 review).
+    super::tabs::document_index(app, doc_id).is_none().then_some(Ok((id, focused, doc_id)))
+}
+
 fn take_raise_request(app: &mut PhotocraftApp, ctx: &egui::Context) -> Option<(u64, bool)> {
     let request = ctx.data_mut(|data| {
         let key = raise_request_key();
@@ -910,7 +937,7 @@ pub fn extra_windows(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     let hidden = full_screen_shows_active(app);
     let mut returning = screen_mode_return(app, ui.ctx(), hidden);
     if hidden {
-        let _ = ui.ctx().data_mut(|data| data.remove::<RaiseRequest>(raise_request_key()));
+        ui.ctx().data_mut(|data| data.remove::<RaiseRequest>(raise_request_key()));
         settle_embedded_mark(app, ui.ctx(), None);
         note_hidden_zooms(app, ui.ctx());
         return;
@@ -1204,24 +1231,10 @@ pub fn extra_windows(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         sync_inline_floating_rect(app, ui.ctx(), id, output.response.id, output.response.rect);
         fit_tab_row(app, ui.ctx(), id, row_height);
         if output.close_requested.is_some() {
-            if window_vid.is_some_and(|vid| app.move_viewport == Some(vid)) {
-                app.layer_box = None;
-                app.clear_move_blocked();
-            }
-            if views_of(app, key.doc).len() > 1 {
-                // One of two views of a document (New Window for Document): closing it leaves the document open.
-                closed.push(ClosedView { key, window: id, focused: output.focused, tab: false });
-            } else {
-                // Closing a floating document closes the document, as in the reference application, through the
-                // guarded close the tab's × takes: a document with unsaved changes asks first, and the window stays
-                // until it is answered (#16415). The window goes with the document.
-                let doc_id = app.session.documents()[doc].doc.id;
-                super::tabs::close_document(app, ui.ctx(), doc_id);
-                // A window of tabs that outlives the close shows another view, which becomes the active one after
-                // this pass's closes ([`activate_shown`]), as after the tab's × (#21700 review).
-                if super::tabs::document_index(app, doc_id).is_none() {
-                    closed_documents.push((id, output.focused, doc_id));
-                }
+            match handle_floating_close(app, ui.ctx(), id, doc, key, window_vid, output.focused) {
+                Some(Ok(doc_closed)) => closed_documents.push(doc_closed),
+                Some(Err(view_closed)) => closed.push(view_closed),
+                None => {}
             }
         }
         note_floating_focus(ui.ctx(), id, output.focus_gained);
