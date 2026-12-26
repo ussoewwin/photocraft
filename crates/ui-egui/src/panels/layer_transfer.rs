@@ -316,6 +316,9 @@ fn arm_move_transfer(app: &mut PhotocraftApp, ctx: &egui::Context, index: usize)
         // A refused press or a marquee's grabbed layer: no drag object to take back, so the
         // grabbed or hit layer is what travels (#11971).
         let Some(drag) = layer_drag(app) else {
+            if app.session.active().is_none_or(|st| !photocraft_engine::layer_copy_cmds::layered(st.doc.mode)) {
+                return false;
+            }
             if app.move_viewport.is_some_and(|v| v != ctx.viewport_id()) {
                 return false;
             }

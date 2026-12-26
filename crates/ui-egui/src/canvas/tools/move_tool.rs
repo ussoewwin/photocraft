@@ -294,6 +294,7 @@ fn locked_hit_at(app: &mut PhotocraftApp, p: [f64; 2]) -> Option<photocraft_doc:
 fn may_transfer(app: &PhotocraftApp) -> bool {
     app.session.documents().len() > 1
         && app.ui.transform.is_none()
+        && app.session.active().is_some_and(|st| photocraft_engine::layer_copy_cmds::layered(st.doc.mode))
         && (app.move_blocked_layer.is_some() || app.session.active().is_some_and(|st| st.doc.selection.is_some()))
 }
 
