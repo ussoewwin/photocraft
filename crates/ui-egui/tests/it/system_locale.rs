@@ -2,8 +2,7 @@
 //! platform) and check that the first-launch Auto path resolves them as the app does.
 #![cfg(not(target_arch = "wasm32"))]
 
-use egui_kittest::Harness;
-
+use egui_kittest::{Harness, kittest::Queryable};
 use photocraft_ui_egui::{PhotocraftApp, i18n};
 
 #[test]
