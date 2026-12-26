@@ -884,35 +884,38 @@ fn show_active_tab(app: &mut PhotocraftApp, id: u64) {
     }
 }
 
-/// The floating document windows, each in its own OS window (or on the fallback layer where there is
-/// none). `ui` is the frame's root `Ui`: `DocumentWindow` is a container shown in a parent. None shows while the
-/// document area shows the active document full screen ([`full_screen_shows_active`]).
-pub fn extra_windows(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-    let raise = ui.ctx().data_mut(|data| {
+fn take_raise_request(app: &mut PhotocraftApp, ctx: &egui::Context) -> Option<(u64, bool)> {
+    let request = ctx.data_mut(|data| {
         let key = raise_request_key();
         let request = data.get_temp::<RaiseRequest>(key)?;
         data.remove::<RaiseRequest>(key);
         Some(request)
-    });
+    })?;
+    if active_key(app) != Some(request.view) {
+        return None;
+    }
+    let windows = &mut app.ui.document_windows;
+    if windows.docked.iter().any(|group| group.documents.contains(&request.view)) {
+        return None;
+    }
+    let (group, _) = windows.floating.iter_mut().find(|(group, _)| group.documents.contains(&request.view))?;
+    group.shown = Some(request.view);
+    Some((group.id, request.restore_minimized))
+}
+
+/// The floating document windows, each in its own OS window (or on the fallback layer where there is
+/// none). `ui` is the frame's root `Ui`: `DocumentWindow` is a container shown in a parent. None shows while the
+/// document area shows the active document full screen ([`full_screen_shows_active`]).
+pub fn extra_windows(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     let hidden = full_screen_shows_active(app);
     let mut returning = screen_mode_return(app, ui.ctx(), hidden);
     if hidden {
+        let _ = ui.ctx().data_mut(|data| data.remove::<RaiseRequest>(raise_request_key()));
         settle_embedded_mark(app, ui.ctx(), None);
         note_hidden_zooms(app, ui.ctx());
         return;
     }
-    let raise = raise.and_then(|request| {
-        if active_key(app) != Some(request.view) {
-            return None;
-        }
-        let windows = &mut app.ui.document_windows;
-        if windows.docked.iter().any(|group| group.documents.contains(&request.view)) {
-            return None;
-        }
-        let (group, _) = windows.floating.iter_mut().find(|(group, _)| group.documents.contains(&request.view))?;
-        group.shown = Some(request.view);
-        Some((group.id, request.restore_minimized))
-    });
+    let raise = take_raise_request(app, ui.ctx());
     let return_key = return_key();
     let mut return_facts = ReturnWindowFacts { windows_ready: true, ..Default::default() };
     let windows: Vec<(u64, Rect)> = app.ui.document_windows.floating.iter().map(|(g, rect)| (g.id, *rect)).collect();
