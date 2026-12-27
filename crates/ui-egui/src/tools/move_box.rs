@@ -407,7 +407,7 @@ mod tests {
         let vid = egui::ViewportId::from_hash_of("secondary-window");
         app.current_viewport = Some(vid);
         app.move_viewport = None;
-        super::begin(&mut app, [10.0, 10.0], false, true, false);
+        super::begin(&mut app, [10.0, 10.0], 1.0, false, true, false);
         assert_eq!(app.move_viewport, Some(vid));
     }
 
@@ -416,7 +416,7 @@ mod tests {
         let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
         let vid = egui::ViewportId::from_hash_of("secondary-window");
         app.current_viewport = Some(vid);
-        super::begin(&mut app, [10.0, 10.0], false, true, false);
+        super::begin(&mut app, [10.0, 10.0], 1.0, false, true, false);
         assert_eq!(app.move_viewport, Some(vid));
         assert!(app.layer_box.as_ref().is_some_and(|b| b.grabbed_layer.is_none()));
 
@@ -451,7 +451,7 @@ mod tests {
         let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
         let vid = egui::ViewportId::from_hash_of("secondary-window");
         app.current_viewport = Some(vid);
-        super::begin(&mut app, [10.0, 10.0], false, true, false);
+        super::begin(&mut app, [10.0, 10.0], 1.0, false, true, false);
         assert_eq!(app.move_viewport, Some(vid));
 
         let close = true;
