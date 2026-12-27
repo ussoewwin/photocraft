@@ -741,15 +741,11 @@ pub(crate) fn cursor(app: &mut PhotocraftApp, cx: &ToolContext<'_>, stroke: Opti
     // The brush the tip was built from: only a plain round one shows small under 5 points across (#28576). A ring standing
     // in for a shaped tip, or one a tilted pen flattens or lengthens, keeps the framework's limit of 3.
     let plain = is_plain(painted_brush(app, tool)) && !reshapes(&pose);
-    let cursor = BrushCursor::new(tip)
-        .round_brush(plain)
-        .pose(pose)
-        .centre(centre)
-        .painting(painting)
-        .icon(icon)
-        .tone(tone)
-        .badge(bar_badge)
-        .cursor(cx, &options, &space.view);
+    let cursor = BrushCursor::new(tip).round_brush(plain).pose(pose).centre(centre).painting(painting).icon(icon).tone(tone).badge(bar_badge).cursor(
+        cx,
+        &options,
+        &space.view,
+    );
     // Quick Selection's sign takes the place of the ring's centre mark, and stands beside the arms of a small tip. The icon and
     // crosshair the other Painting Cursors settings or Caps Lock give were not measured and stay as they are.
     match (cursor, badge) {

@@ -1318,7 +1318,17 @@ pub struct WandMatch<'a> {
 impl WandMatch<'_> {
     /// A plain match: no selection limit, the largest channel difference, opacity within Tolerance.
     pub fn new(tolerance: f32, contiguous: bool, anti_alias: bool, bound: WandBound) -> Self {
-        Self { tolerance, contiguous, anti_alias, bound, within: None, distance: ColorDistance::LargestChannel, reference: None, close_gaps: 0, any_opacity: false }
+        Self {
+            tolerance,
+            contiguous,
+            anti_alias,
+            bound,
+            within: None,
+            distance: ColorDistance::LargestChannel,
+            reference: None,
+            close_gaps: 0,
+            any_opacity: false,
+        }
     }
 }
 
@@ -1346,19 +1356,7 @@ pub fn wand_region_on(px: &WandPixels, seed: (i32, i32), how: &WandMatch) -> Opt
         let (img, _) = px.data.as_chunks::<4>();
         let reference = how.reference.map(|r| [r[0], r[1], r[2], r[3]]);
         let rule = if how.any_opacity { MatchRule::WandAnyOpacity } else { MatchRule::Wand };
-        return region_by_rule(
-            img,
-            px.area,
-            seed,
-            reference,
-            how.tolerance,
-            how.contiguous,
-            how.anti_alias,
-            how.within,
-            how.distance,
-            rule,
-            how.close_gaps,
-        );
+        return region_by_rule(img, px.area, seed, reference, how.tolerance, how.contiguous, how.anti_alias, how.within, how.distance, rule, how.close_gaps);
     }
     if !px.area.contains(seed.0, seed.1) || px.channels == 0 || px.channels > MAX_WAND_CHANNELS {
         return None;

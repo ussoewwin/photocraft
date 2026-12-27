@@ -273,7 +273,9 @@ fn bucket(s: &mut Session, p: &Value) -> Result<Value> {
                             bucket_fill_found(surf, f, opacity, sel.as_ref(), src, None, mode);
                             true
                         }),
-                        None => bucket_fill_inks_with_gap_closing(surf, area, (x, y), tol, contiguous, aa, close_gaps, opacity, sel.as_ref(), lock, src, None, mode),
+                        None => {
+                            bucket_fill_inks_with_gap_closing(surf, area, (x, y), tol, contiguous, aa, close_gaps, opacity, sel.as_ref(), lock, src, None, mode)
+                        }
                     }
                 }
             } else if let Some(region) = &region {
@@ -285,7 +287,21 @@ fn bucket(s: &mut Session, p: &Value) -> Result<Value> {
                         bucket_fill_found(surf, f, opacity, sel.as_ref(), foreground, inks, mode);
                         true
                     }),
-                    None => bucket_fill_inks_with_gap_closing(surf, area, (x, y), tol, contiguous, aa, close_gaps, opacity, sel.as_ref(), lock, foreground, inks, mode),
+                    None => bucket_fill_inks_with_gap_closing(
+                        surf,
+                        area,
+                        (x, y),
+                        tol,
+                        contiguous,
+                        aa,
+                        close_gaps,
+                        opacity,
+                        sel.as_ref(),
+                        lock,
+                        foreground,
+                        inks,
+                        mode,
+                    ),
                 }
             };
             if let (Some(t), Some(pre)) = (&table, &pre) {
