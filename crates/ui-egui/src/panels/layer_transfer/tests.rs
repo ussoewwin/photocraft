@@ -624,6 +624,7 @@ fn an_all_locked_layer_above_the_pick_is_the_transfer_candidate() {
     let cover = LayerId(h.state().session.active().unwrap().doc.layers.last().unwrap().id.0);
     h.state_mut().session.execute("select.rect", json!({"x": 4, "y": 6, "width": 10, "height": 10})).unwrap();
     h.state_mut().session.execute("edit.fill", json!({"color": "#00ff00"})).unwrap();
+    h.state_mut().session.execute("select.deselect", json!({})).unwrap();
     h.state_mut().session.execute("layer.lockLayers", json!({"all": true})).unwrap();
     h.state_mut().ui.tool = Tool::Move;
     h.state_mut().ui.tool_options.move_auto_select = true;
@@ -977,6 +978,7 @@ fn a_grabbed_marquee_layer_never_transfers_from_another_document() {
     let cover = LayerId(h.state().session.active().unwrap().doc.layers.last().unwrap().id.0);
     h.state_mut().session.execute("select.rect", json!({"x": 4, "y": 6, "width": 10, "height": 10})).unwrap();
     h.state_mut().session.execute("edit.fill", json!({"color": "#00ff00"})).unwrap();
+    h.state_mut().session.execute("select.deselect", json!({})).unwrap();
     h.state_mut().session.execute("layer.lockLayers", json!({"all": true})).unwrap();
     h.state_mut().ui.tool = Tool::Move;
     h.state_mut().ui.tool_options.move_auto_select = true;
