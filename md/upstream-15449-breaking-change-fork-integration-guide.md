@@ -64,7 +64,7 @@ This section details how the four core fork feature areas were re-architected to
 
 ### 2.2 Feature 2: Quick Selection Mode Buttons Independence (PR #11837)
 
-> **Status (`photocraft v1.5.9`, 2026-12-09)**: Retired in `photocraft v1.5.9` (`512975e9a1` / `79a38feffa` / `5eea8c9192`) after upstream landed PR `#12925` (`QuickSelectionMode`, `retouch_ui::bar::select::quick_mode`, and `retouch_ui::finish_stroke_with`). Only `cursor_policy::quick_selection_badge` / `brush_cursor::BrushCursor::badge` remains as a minimal bar-linked badge delta.
+> **Status (`photocraft v1.5.9`, 2026-12-09)**: Retired in `photocraft v1.5.9` (`512975e9a1` / `79a38feffa` / `5eea8c9192`) after upstream landed PR `#12925` (`QuickSelectionMode`, `retouch_ui::bar::select::quick_mode`, and `retouch_ui::finish_stroke_with`). Only `cursor_policy::quick_selection_badge` / `brush_cursor::BrushCursor::badge` remains as a minimal bar-linked badge delta. (As of `2026-12-28`, `v1.7.7`, `cursor_policy::quick_selection_badge` also converged with upstream `#28278` at 0 functional diff and its standalone fork marker was retired, leaving only `brush_cursor::BrushCursor::badge` / `quick_selection_brush_badge`.)
 
 #### Specification
 - Quick Selection tool provides dedicated `New`, `Add`, and `Subtract` mode buttons on its options bar.
