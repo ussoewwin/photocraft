@@ -4,11 +4,11 @@ This document describes the fork enhancement that automatically removes non-exis
 
 - **Key commit:** `8eff91c6b9` (`fix(ui-egui): prune missing files from recent list on NotFound open failure`)
 - **Cross-repo boundary:** Implemented entirely in PhotoCraft (`crates/ui-egui`); `craft-libs` (`craft-ui-shell` `StartAction::OpenRecent` / `RecentFile`) remains `0` diff against `upstream/main`.
-- **Key files (`v1.7.6` verified line positions at `f66bbdc85a`):**
-  - `crates/ui-egui/src/app/files.rs:68-75` (`PhotocraftApp::prune_missing_recent`)
-  - `crates/ui-egui/src/file_open.rs:369,398` (`PhotocraftApp::open_path_placed`)
-  - `crates/ui-egui/src/jobs_ui.rs:1113` (`JobOutcome::Failed` handler)
-  - `crates/ui-egui/src/menus.rs:368` (`opening_a_missing_recent_file_removes_it_from_recent_list`)
+- **Key files (`v1.7.7` verified line positions at `0fd398f87f`):**
+  - `crates/ui-egui/src/app/files.rs:77` (`PhotocraftApp::prune_missing_recent`)
+  - `crates/ui-egui/src/file_open.rs:415,444` (`PhotocraftApp::open_path_placed`)
+  - `crates/ui-egui/src/jobs_ui.rs:1123` (`JobOutcome::Failed` handler)
+  - `crates/ui-egui/src/menus.rs:410` (`opening_a_missing_recent_file_removes_it_from_recent_list`)
   - `crates/ui-egui/src/file_open/unreadable_alert_tests.rs:314-334` (`recent_grid_and_list_read_failures_keep_the_reason_without_repeating_the_path`)
 
 ---
@@ -35,7 +35,7 @@ Home screen Grid/List click (home_recent_ui::act -> open_recent_gate -> app.open
                  └─ app.open_failed(source, reason) shows error dialog
 ```
 
-### `PhotocraftApp::prune_missing_recent` (`crates/ui-egui/src/app/files.rs:68-75`)
+### `PhotocraftApp::prune_missing_recent` (`crates/ui-egui/src/app/files.rs:77`)
 
 1. Checks `self.ui.recent_files.iter().any(|p| p == path)` first so non-recent opens never perform extra filesystem calls or touch preferences.
 2. Checks `std::fs::metadata(path).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)` (gated with `#[cfg(not(target_arch = "wasm32"))]`).
