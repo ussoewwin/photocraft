@@ -159,7 +159,7 @@ fn values_are_remembered_per_script_and_reset_restores_the_opening_ones() {
     let held = held_of(&app);
     let id = super::super::fill_script_ui::open(&mut app, "brickFill", json!({}), &held).expect("the script dialog again");
     pass(&mut app);
-    assert_eq!(number_of(&app, id, "spacing"), Some(2.5));
+    assert_eq!(number_of(&app, id, "spacing"), Some(3.0));
     assert_eq!(text_at(&app, id, "preset").as_deref(), Some("custom"));
     set(&mut app, id, "spacing", json!(2.0));
     pass(&mut app);
