@@ -148,27 +148,28 @@ pub fn panel(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         let shown_linked = slot.linked && keepable;
         let mut linked = shown_linked;
         let out = LinkedFields::new(tl!("Size"), Bind::bound(&mut size), Bind::bound(&mut linked)).captions(["W", "H"]).range(1.0..=400.0).decimals(1).show(ui);
-        let unkeepable = slot.linked && !keepable;
-        let landed = if unkeepable {
-            out.edit.events.iter().rev().find_map(|event| match event {
-                EditEvent::Commit { after, .. } | EditEvent::Set { after, .. } => Some(after),
-                _ => None,
-            })
-        } else {
-            out.edit.events.landed()
-        };
-        if let Some(new) = landed {
+        if let Some(new) = out.edit.events.landed() {
             let gesture = out.edit.events.last().and_then(EditEvent::id);
-            if let Some(w) = new[0].same().copied().flatten().filter(|w| (w - slot.scale[0]).abs() > 1e-9) {
+            let new_w = new[0].same().copied().flatten().filter(|w| (w - slot.scale[0]).abs() > 1e-9);
+            let new_h = new[1].same().copied().flatten().filter(|h| (h - slot.scale[1]).abs() > 1e-9);
+            if slot.linked && !keepable {
+                // With an unkeepable saved ratio (e.g. 800:1), LinkedFields clamps the untouched axis into 1..=400;
+                // send both axes with `linked: false` so the host matches what LinkedFields emitted without canceling typing.
+                if new_w.is_some() || new_h.is_some() {
+                    let mut params = serde_json::Map::new();
+                    if let Some(w) = new_w {
+                        params.insert("width".into(), json!(w));
+                    }
+                    if let Some(h) = new_h {
+                        params.insert("height".into(), json!(h));
+                    }
+                    params.insert("linked".into(), json!(false));
+                    set = Some((Value::Object(params), gesture));
+                }
+            } else if let Some(w) = new_w {
                 set = Some((json!({"width": w}), gesture));
-            } else if let Some(h) = new[1].same().copied().flatten().filter(|h| (h - slot.scale[1]).abs() > 1e-9) {
+            } else if let Some(h) = new_h {
                 set = Some((json!({"height": h}), gesture));
-            }
-            if slot.linked
-                && !keepable
-                && let Some((params, _)) = &mut set
-            {
-                params["linked"] = json!(false);
             }
         }
         if let Some(&now) = out.link.landed().filter(|&&now| now != shown_linked) {
