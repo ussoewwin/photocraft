@@ -1135,6 +1135,23 @@ fn job_warnings(app: &mut PhotocraftApp, command: &str, result: &Value) {
     }
 }
 
+/// Sends the control reply waiting on `e`; a cancelled batch reports the files it finished.
+#[cfg(not(target_arch = "wasm32"))]
+fn reply_control_job(app: &mut PhotocraftApp, e: &JobEvent, cancelled_batch: bool) {
+    use craft::automation::control::result_reply;
+    use photocraft_engine::error::AutomationErrorCode;
+    let mut reply = match &e.outcome {
+        JobOutcome::Done(v) if cancelled_batch => json!({"ok": false, "error": "cancelled", "errorCode": AutomationErrorCode::Cancelled, "result": v}),
+        JobOutcome::Done(v) => result_reply(Ok(v.clone())),
+        JobOutcome::Failed(err) => json!({"ok": false, "error": err, "errorCode": AutomationErrorCode::InternalError}),
+        JobOutcome::Cancelled => json!({"ok": false, "error": "cancelled", "errorCode": AutomationErrorCode::Cancelled}),
+    };
+    if let Some(error) = &e.error {
+        error.insert_automation_fields(&mut reply);
+    }
+    app.reply_job(e.id, &reply);
+}
+
 /// Handles one finished job: optional completion beep, waiting control replies, and the
 /// command-specific open, save, transform and recovery paths.
 fn on_event(app: &mut PhotocraftApp, ctx: &egui::Context, e: JobEvent) {
@@ -1153,20 +1170,7 @@ fn on_event(app: &mut PhotocraftApp, ctx: &egui::Context, e: JobEvent) {
     beep_when_done(app, &e, cancelled_batch);
     // Control requests waiting on this job; a cancelled batch reports the files it finished.
     #[cfg(not(target_arch = "wasm32"))]
-    {
-        use craft::automation::control::result_reply;
-        use photocraft_engine::error::AutomationErrorCode;
-        let mut reply = match &e.outcome {
-            JobOutcome::Done(v) if cancelled_batch => json!({"ok": false, "error": "cancelled", "errorCode": AutomationErrorCode::Cancelled, "result": v}),
-            JobOutcome::Done(v) => result_reply(Ok(v.clone())),
-            JobOutcome::Failed(err) => json!({"ok": false, "error": err, "errorCode": AutomationErrorCode::InternalError}),
-            JobOutcome::Cancelled => json!({"ok": false, "error": "cancelled", "errorCode": AutomationErrorCode::Cancelled}),
-        };
-        if let Some(error) = &e.error {
-            error.insert_automation_fields(&mut reply);
-        }
-        app.reply_job(e.id, &reply);
-    }
+    reply_control_job(app, &e, cancelled_batch);
     if let JobOutcome::Done(reply) = &e.outcome
         && e.document == app.session.active().map(|st| st.doc.id)
     {

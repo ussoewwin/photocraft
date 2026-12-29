@@ -720,7 +720,7 @@ impl PhotocraftApp {
         let processor_params = (id == crate::dialogs::image_processor_ui::COMMAND).then(|| params.clone());
         let journal_before = self.session.journal.len();
         let before_activation = (id == "document.activate").then(|| crate::view_cmds::BeforeActivation::capture(self));
-        let mut r = if id == "actions.play" {
+        let r = if id == "actions.play" {
             actions::play(self, &params)
         } else if photocraft_engine::actions_cmds::shell_view_command(id) {
             actions::runner::run_view(self, id, params).map_err(EngineError::Other)
