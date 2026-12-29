@@ -2457,7 +2457,7 @@ fn apply_whole_radial_blur_amount(command: &str, fields: &DialogFields, params: 
     if command == rows::RADIAL_BLUR
         && let Some(amount) = fields.number("amount")
     {
-        params.insert("amount".into(), json!(amount.round()));
+        params.insert("amount".into(), json!(amount.round_ties_even()));
     }
 }
 
@@ -2466,7 +2466,7 @@ fn apply_whole_crystallize_size(command: &str, fields: &DialogFields, params: &m
     if command == "filter.pixelate.crystallize"
         && let Some(size) = fields.number("cellSize")
     {
-        params.insert("cellSize".into(), json!(size.round()));
+        params.insert("cellSize".into(), json!(size.round_ties_even()));
     }
 }
 
@@ -2734,7 +2734,7 @@ fn apply_whole_expand_radius(command: &str, fields: &DialogFields, params: &mut 
     if command == "select.modify.expand"
         && let Some(radius) = fields.number("radius")
     {
-        params.insert("radius".into(), json!(radius.round()));
+        params.insert("radius".into(), json!(radius.round_ties_even()));
     }
 }
 

@@ -999,12 +999,14 @@ pub(crate) fn apply_paragraph_events(app: &mut PhotocraftApp, events: &[EditEven
     begin_gestures(app, events);
     // Runs every frame: only a change names the edit's state.
     let mut changes = false;
+    let canceled_key = egui::Id::unique("photocraft.paragraph-canceled-gesture-target");
     for event in events {
         let key = event.id().map(|id| egui::Id::unique("photocraft.paragraph-gesture-target").with(id));
         let document = app.session.active_tracked().map(|st| st.source());
         if let (EditEvent::Begin { .. }, Some(key)) = (event, key) {
-            let params = paragraph_formatting_params(app);
-            app.ctx().data_mut(|data| data.insert_temp(key, ParagraphTarget { document, params }));
+            let fallback = app.ctx().data_mut(|data| data.remove_temp::<ParagraphTarget>(canceled_key)).filter(|saved| saved.document == document && app.ui.text_edit.is_none());
+            let target = fallback.unwrap_or_else(|| ParagraphTarget { document, params: paragraph_formatting_params(app) });
+            app.ctx().data_mut(|data| data.insert_temp(key, target));
         }
         let begun = key.and_then(|key| app.ctx().data(|data| data.get_temp::<ParagraphTarget>(key)));
         if let Some(props) = applied(event).as_ref().and_then(paragraph_props)
@@ -1017,8 +1019,24 @@ pub(crate) fn apply_paragraph_events(app: &mut PhotocraftApp, events: &[EditEven
                 apply_to_paragraphs(app, target, props, crate::history_keys::coalesce("type", event));
             }
         }
-        if let (EditEvent::Commit { .. } | EditEvent::Cancel { .. }, Some(key)) = (event, key) {
-            app.ctx().data_mut(|data| data.remove_temp::<ParagraphTarget>(key));
+        match event {
+            EditEvent::Commit { .. } => {
+                if let Some(key) = key {
+                    app.ctx().data_mut(|data| data.remove_temp::<ParagraphTarget>(key));
+                }
+                app.ctx().data_mut(|data| data.remove_temp::<ParagraphTarget>(canceled_key));
+            }
+            EditEvent::Cancel { reason, .. } => {
+                let removed = key.and_then(|key| app.ctx().data_mut(|data| data.remove_temp::<ParagraphTarget>(key)));
+                // craft-libs cancels a running gesture when `text_edit` ends and the binding flips to Mixed;
+                // preserve that paragraph's target for the immediately following commit of the same edit.
+                if *reason == craft::behavior::CancelReason::HostChanged
+                    && let Some(saved) = removed.filter(|saved| saved.document == document && app.ui.text_edit.is_none())
+                {
+                    app.ctx().data_mut(|data| data.insert_temp(canceled_key, saved));
+                }
+            }
+            _ => {}
         }
     }
     if changes {

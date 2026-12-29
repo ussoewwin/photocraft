@@ -897,8 +897,11 @@ fn shared_editor(
         let setup = {
             let mut shared = setup.lock().ok()?;
             let pass = shared.clone();
-            // Supply a reset tone for one pass, then let the editor remember later radio picks.
-            shared.tone = None;
+            // Supply a reset tone for one real pass (skipping sizing/measure passes such as
+            // Row::wrap layout), then let the editor remember later radio picks.
+            if !ui.is_sizing_pass() && !craft::ui::runtime::measure::active(ui.ctx()) {
+                shared.tone = None;
+            }
             pass
         };
         if setup.stale {

@@ -526,9 +526,10 @@ mod selection_tests {
         let pl = plan(&s, &p).unwrap();
         s.execute("select.all", json!({})).unwrap();
         s.execute("select.inverse", json!({})).unwrap();
-        let sel = s.active().unwrap().doc.selection.clone();
-        assert!(sel.as_ref().is_some_and(|m| m.content_bounds().is_empty()), "the selection selects nothing and shows no ants");
-        assert!(hole(&pl, sel.as_ref()).unwrap().iter().any(|v| *v), "the stroke still covers its own pixels");
+        assert!(s.active().unwrap().doc.selection.is_none(), "select.inverse of whole canvas leaves no selection (#31842)");
+        let empty = Surface::new(photocraft_color::PixelFormat::GRAY8);
+        assert!(empty.content_bounds().is_empty(), "an empty selection selects nothing and shows no ants");
+        assert!(hole(&pl, Some(&empty)).unwrap().iter().any(|v| *v), "the stroke still covers its own pixels");
     }
 }
 #[cfg(test)]

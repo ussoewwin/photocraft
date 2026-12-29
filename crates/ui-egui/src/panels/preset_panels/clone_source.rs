@@ -148,7 +148,16 @@ pub fn panel(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         let shown_linked = slot.linked && keepable;
         let mut linked = shown_linked;
         let out = LinkedFields::new(tl!("Size"), Bind::bound(&mut size), Bind::bound(&mut linked)).captions(["W", "H"]).range(1.0..=400.0).decimals(1).show(ui);
-        if let Some(new) = out.edit.events.landed() {
+        let unkeepable = slot.linked && !keepable;
+        let landed = if unkeepable {
+            out.edit.events.iter().rev().find_map(|event| match event {
+                EditEvent::Commit { after, .. } | EditEvent::Set { after, .. } => Some(after),
+                _ => None,
+            })
+        } else {
+            out.edit.events.landed()
+        };
+        if let Some(new) = landed {
             let gesture = out.edit.events.last().and_then(EditEvent::id);
             if let Some(w) = new[0].same().copied().flatten().filter(|w| (w - slot.scale[0]).abs() > 1e-9) {
                 set = Some((json!({"width": w}), gesture));

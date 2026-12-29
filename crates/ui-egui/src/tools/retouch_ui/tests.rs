@@ -978,11 +978,16 @@ fn an_empty_selection_counts_as_none_for_the_new_to_add_transition() {
     app.run("layer.new.layer", json!({"name": "Patch"})).unwrap();
     app.run("select.rect", json!({"x": 60, "y": 20, "width": 20, "height": 20})).unwrap();
     app.run("edit.fill", json!({"color": "#ff0000"})).unwrap();
-    // Select All followed by Inverse leaves `Some(empty)` when the layer fills the canvas.
+    // Select All followed by Inverse now leaves `None` (#31842); verify both that and an explicit empty `Surface`.
     app.run("select.all", json!({})).unwrap();
     app.run("select.inverse", json!({})).unwrap();
-    let sel_bounds = app.session.active().unwrap().doc.selection.as_ref().map(|s| s.content_bounds());
-    assert_eq!(sel_bounds, Some(photocraft_geom::Rect::EMPTY), "the inverted selection is empty");
+    assert!(app.session.active().unwrap().doc.selection.is_none(), "select.inverse of whole canvas leaves no selection (#31842)");
+    let empty = photocraft_raster::Surface::new(photocraft_color::PixelFormat::GRAY8);
+    assert_eq!(empty.content_bounds(), photocraft_geom::Rect::EMPTY, "the explicit empty selection is empty");
+    app.session.edit("Empty selection", |doc, _| {
+        doc.selection = Some(empty);
+        Ok(())
+    }).unwrap();
     assert!(app.session.active().unwrap().doc.selection.is_some(), "an empty selection is still Some");
 
     // The stroke that makes a selection out of the empty one flips New to Add.
