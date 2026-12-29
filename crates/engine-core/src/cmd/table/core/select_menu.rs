@@ -44,7 +44,10 @@ pub fn specs() -> Vec<CommandSpec> {
             let before_area = s.active().map_or(0, |st| crate::inspect::selection_summary(&st.doc).1);
             s.edit("Select Inverse", |doc, _| {
                 let old = doc.selection.take().unwrap_or_else(|| Surface::new(photocraft_color::PixelFormat::GRAY8));
-                doc.selection = Some(photocraft_algo::selection::inverse_surface(&old, doc.bounds()));
+                let inverted = photocraft_algo::selection::inverse_surface(&old, doc.bounds());
+                // Nothing left selected (the inverse of the whole canvas): leave no selection,
+                // not an invisible empty one that keeps Deselect and Grow enabled (#31842).
+                doc.selection = if has_on_canvas_pixels(&inverted, doc.bounds()) { Some(inverted) } else { None };
                 Ok(())
             })?;
             Ok(crate::inspect::active_selection_delta(s, before_area))
@@ -109,7 +112,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 // Automation reports the same outcomes as the gesture warnings without opening UI
                 // (#18106 empty ellipse, #18125 empty intersect, #33061 empty line, #18107 nothing above 50 %). Every
                 // other result keeps its `null` reply.
-                // Only an ellipse scans the mask for a level above 50 %: a rectangle's result never warns about it.
+                // Only an ellipse and a single line (#33069) scan the mask for a level above 50 %: a rectangle's result never warns about it.
                 // A feathered shape keeps the old selection's off-canvas pixels (`combine_band`); only
                 // pixels inside the document count as a selection here too.
                 let line = p.get("line").and_then(Value::as_str).is_some();
@@ -117,7 +120,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 let selection = s.active().map(|st| {
                     let bounds = st.doc.bounds();
                     let mask = st.doc.selection.as_ref().filter(|mask| !warns_empty || has_on_canvas_pixels(mask, bounds));
-                    mask.map(|mask| ellipse && no_pixels_above_half(mask, bounds))
+                    mask.map(|mask| (ellipse || p.get("line").is_some_and(Value::is_string)) && no_pixels_above_half(mask, bounds))
                 });
                 let summary = crate::inspect::active_selection_delta(s, before_area);
                 match selection {
@@ -195,6 +198,9 @@ pub(crate) fn no_pixels_above_half(mask: &Surface, canvas: Rect) -> bool {
     nonempty
 }
 
+#[cfg(test)]
+#[path = "../../../select_inverse_empty_tests.rs"]
+mod select_inverse_empty_tests;
 #[cfg(test)]
 #[path = "../../../select_inverse_history_name_tests.rs"]
 mod select_inverse_history_name_tests;

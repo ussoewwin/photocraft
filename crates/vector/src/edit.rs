@@ -385,16 +385,23 @@ pub fn delete_anchor_and_segments(path: &mut Path, [s, k]: [usize; 2]) -> Result
     } else if sp.knots.is_empty() {
         sp.knots = after;
     } else if !after.is_empty() {
-        let rest = Subpath { closed: false, knots: after, op: sp.op };
+        let rest = Subpath { closed: false, knots: after, op: split_op(s, sp.op) };
         let at = s.checked_add(1).ok_or_else(|| format!("no subpath after {s}"))?;
         path.subpaths.insert(at, rest);
     }
     Ok(false)
 }
 
+/// The operation of the half split off subpath `s`, which stores `op`. A first subpath stored as
+/// exclude (a traced selection outline) is applied as combine, so its second half combines too.
+fn split_op(s: usize, op: PathOp) -> PathOp {
+    if s == 0 && op == PathOp::Exclude { PathOp::Combine } else { op }
+}
+
 /// [`delete_anchor_and_segments`] for several anchors at once, addressed as `path` has them before the
 /// edit: a subpath keeps each run of anchors left between the removed ones as an open subpath with its
-/// operation, a closed one starting after its last removed anchor, and goes with its last anchor. When a
+/// operation (the runs after the first of the path's first subpath, stored as exclude, combine: see
+/// [`split_op`]), a closed one starting after its last removed anchor, and goes with its last anchor. When a
 /// component loses its whole first subpath, the next one of it takes over the operation instead of
 /// joining the component before. May leave the path empty; a bad index changes nothing. Returns the anchors
 /// left of the subpaths that lost one.
@@ -427,10 +434,13 @@ pub fn delete_anchors_and_segments(path: &mut Path, anchors: &[[usize; 2]]) -> R
         if sp.closed {
             knots.rotate_left(last);
         }
+        let head = left.is_empty();
         let runs = knots.split(|(_, removed)| *removed).filter(|run| !run.is_empty());
-        for run in runs {
+        for (n, run) in runs.enumerate() {
             touched.extend((0..run.len()).map(|k| [left.len(), k]));
-            left.push(Subpath { closed: false, knots: run.iter().map(|(k, _)| *k).collect(), op: sp.op });
+            // The runs after the first of the path's first subpath: see `split_op`.
+            let op = if head && n > 0 { split_op(0, sp.op) } else { sp.op };
+            left.push(Subpath { closed: false, knots: run.iter().map(|(k, _)| *k).collect(), op });
         }
     }
     path.subpaths = left;
@@ -443,7 +453,7 @@ pub fn delete_anchors_and_segments(path: &mut Path, anchors: &[[usize; 2]]) -> R
 /// [`PathOp::Join`] subpath after the first (both halves stay in its component), or a Combine
 /// subpath that is a component of its own and whose halves don't overlap. Not a subpath that
 /// subtracts, intersects or excludes, the first subpath with another stored op (it acts as
-/// Combine, the copy wouldn't), or one a Join subpath after it belongs with. Overlapping halves
+/// Combine, the copy wouldn't; one stored as Exclude can, see [`split_op`]), or one a Join subpath after it belongs with. Overlapping halves
 /// are refused because one component sums their winding numbers while two are each filled on
 /// their own and united: where their windings cancel (a reversed half inside the other) or,
 /// under even-odd, wherever they overlap, the fill would change.
@@ -453,7 +463,7 @@ fn split_refusal(path: &Path, s: usize, end: usize) -> Option<&'static str> {
         return None;
     }
     let next_joins = s.checked_add(1).and_then(|n| path.subpaths.get(n)).is_some_and(|n| n.op == PathOp::Join);
-    if sp.op != PathOp::Combine || next_joins {
+    if split_op(s, sp.op) != PathOp::Combine || next_joins {
         return Some(
             "deleting this segment would split a shape component that subtracts, intersects, excludes or joins other subpaths; that isn't supported yet",
         );
@@ -497,7 +507,7 @@ pub fn delete_segment(path: &mut Path, [s, k]: [usize; 2]) -> Result<(), String>
         return Err(why.into());
     }
     // Open: `end` = `k + 1` < len.
-    let rest = Subpath { closed: false, knots: sp.knots.split_off(end), op: sp.op };
+    let rest = Subpath { closed: false, knots: sp.knots.split_off(end), op: split_op(s, sp.op) };
     let at = s.checked_add(1).ok_or_else(|| format!("no subpath after {s}"))?;
     path.subpaths.insert(at, rest);
     Ok(())
@@ -522,307 +532,15 @@ pub fn anchors_in(path: &Path, [x0, y0, x1, y1]: [f64; 4]) -> Vec<[usize; 2]> {
     out
 }
 
-/// The Curvature Pen's knots, `[anchor, in, out]`, through `anchors`, matching craft-libs'
-/// kappa-curve with circle arcs (`curvature_handles`, photocraft#12698).
-///
-/// `corners[i]` retracts anchor `i`'s handles (a corner point); a missing entry is smooth.
-/// Fewer than three anchors give straight segments. Coincident points give retracted handles, never NaN.
+/// The Curvature Pen's knots, `[anchor, in, out]`, through `anchors`: the handles of
+/// [`crate::curvature::curvature_handles`], the rule the pen overlay draws with, so an edit through the engine gives
+/// the curve the pen shows. `corners[i]` retracts anchor `i`'s handles (a corner
+/// point); a missing entry is smooth. Coincident points give retracted handles, never NaN.
 pub fn curvature_knots(anchors: &[[f64; 2]], corners: &[bool], closed: bool) -> Vec<[[f64; 2]; 3]> {
-    #[derive(Clone, Copy)]
-    struct V {
-        x: f64,
-        y: f64,
-    }
-    impl V {
-        const ZERO: Self = Self { x: 0.0, y: 0.0 };
-        fn new(x: f64, y: f64) -> Self {
-            Self { x, y }
-        }
-        fn add(self, o: Self) -> Self {
-            Self { x: self.x + o.x, y: self.y + o.y }
-        }
-        fn sub(self, o: Self) -> Self {
-            Self { x: self.x - o.x, y: self.y - o.y }
-        }
-        fn scale(self, s: f64) -> Self {
-            Self { x: self.x * s, y: self.y * s }
-        }
-        fn hypot2(self) -> f64 {
-            self.x * self.x + self.y * self.y
-        }
-        fn hypot(self) -> f64 {
-            self.x.hypot(self.y)
-        }
-        fn dot(self, o: Self) -> f64 {
-            self.x * o.x + self.y * o.y
-        }
-        fn cross(self, o: Self) -> f64 {
-            self.x * o.y - self.y * o.x
-        }
-        fn lerp(self, o: Self, t: f64) -> Self {
-            Self { x: self.x + (o.x - self.x) * t, y: self.y + (o.y - self.y) * t }
-        }
-        fn is_finite(self) -> bool {
-            self.x.is_finite() && self.y.is_finite()
-        }
-    }
-    #[derive(Clone, Copy)]
-    struct Frame {
-        tangent: V,
-        curvature: f64,
-    }
-    impl Frame {
-        fn new(dir: V, curvature: f64) -> Option<Self> {
-            let tangent = dir.scale(1.0 / dir.hypot());
-            (tangent.is_finite() && curvature.is_finite()).then_some(Self { tangent, curvature })
-        }
-    }
-    #[derive(Clone, Copy)]
-    struct Arc {
-        center: V,
-        curvature: f64,
-        share: f64,
-    }
-    const FLAT: f64 = 1e-9;
-    let lerp_f = |a: f64, b: f64, t: f64| a + (b - a) * t;
-    let smooth = |t: f64| {
-        let t = t.clamp(0.0, 1.0);
-        t * t * (3.0 - 2.0 * t)
-    };
-    let flat = |a: V, b: V, c: V| {
-        let (u, v) = (a.sub(b), c.sub(b));
-        v.cross(u).abs() <= FLAT * u.hypot() * v.hypot()
-    };
-    let fold = |a: V, b: V, c: V| {
-        let (u, v) = (a.sub(b), c.sub(b));
-        let tangent = V::new(u.y, -u.x).scale(1.0 / u.hypot());
-        (u.dot(v) > 0.0 && tangent.is_finite()).then_some(Frame { tangent, curvature: f64::INFINITY })
-    };
-    let arc_through = |a: V, b: V, c: V| -> Option<Arc> {
-        let (u, v, w) = (a.sub(b), c.sub(b), c.sub(a));
-        let (uu, vv, ww) = (u.hypot2(), v.hypot2(), w.hypot2());
-        let (cross, lengths) = (v.cross(u), u.hypot() * v.hypot());
-        if cross.abs() <= FLAT * lengths || ww <= FLAT * (uu + vv) {
-            return None;
-        }
-        let center = b.add(V::new(v.y * uu - u.y * vv, u.x * vv - v.x * uu).scale(1.0 / (-2.0 * cross)));
-        let even = (1.0 - (uu - vv).abs() / ww).max(0.0);
-        let sharp = if u.dot(v) > 0.0 { (cross / lengths).powi(6) } else { 1.0 };
-        Some(Arc { center, curvature: cross.signum() / center.sub(b).hypot(), share: even * sharp })
-    };
-    let peak = |start: V, anchor: V, end: V| -> f64 {
-        let (chord, back) = (end.sub(start), start.sub(anchor));
-        let (c2, c1, c0) = (3.0 * chord.dot(back), start.scale(3.0).sub(anchor.scale(2.0)).sub(end).dot(back), -back.hypot2());
-        let c3 = chord.hypot2();
-        let (mut low, mut high, mut t) = (0.0, 1.0, 0.5);
-        for _ in 0..48 {
-            let value = ((c3 * t + c2) * t + c1) * t + c0;
-            if value < 0.0 {
-                low = t;
-            } else {
-                high = t;
-            }
-            let next = t - value / ((3.0 * c3 * t + 2.0 * c2) * t + c1);
-            let next = if next > low && next < high { next } else { 0.5 * (low + high) };
-            let settled = (next - t).abs() < 1e-12;
-            t = next;
-            if settled {
-                break;
-            }
-        }
-        t.clamp(1e-3, 1.0 - 1e-3)
-    };
-    let kappa_frame = |run: &[V], slot: usize| -> Option<Frame> {
-        const STEPS: usize = 100;
-        let (first, last) = (*run.first()?, *run.last()?);
-        let inner_a: Vec<V> = run.get(1..run.len() - 1)?.to_vec();
-        let m = inner_a.len();
-        let mut mid = inner_a.clone();
-        let mut split = vec![0.5; m.checked_sub(1)?];
-        let joint = |mid: &[V], split: &[f64], i: usize| match i {
-            0 => first,
-            i if i == m => last,
-            i => mid[i - 1].lerp(mid[i], split[i - 1]),
-        };
-        let mut peaks = vec![0.5; m];
-        let mut pace = vec![(0.7, 0.0); m - 1];
-        for step in 0..STEPS {
-            for (i, t) in peaks.iter_mut().enumerate() {
-                *t = peak(joint(&mid, &split, i), inner_a[i], joint(&mid, &split, i + 1));
-            }
-            let mut upper = vec![0.0; m];
-            for i in 0..m {
-                let t = peaks[i];
-                let (before, after) = ((1.0 - t) * (1.0 - t), t * t);
-                let (mut below, mut on, mut above, mut rhs) = (0.0, 2.0 * t * (1.0 - t), 0.0, inner_a[i]);
-                if i == 0 {
-                    rhs = rhs.sub(first.scale(before));
-                } else {
-                    below = before * (1.0 - split[i - 1]);
-                    on += before * split[i - 1];
-                }
-                if i + 1 == m {
-                    rhs = rhs.sub(last.scale(after));
-                } else {
-                    on += after * (1.0 - split[i]);
-                    above = after * split[i];
-                }
-                if i > 0 {
-                    on -= below * upper[i - 1];
-                    rhs = rhs.sub(mid[i - 1].scale(below));
-                }
-                upper[i] = above / on;
-                mid[i] = rhs.scale(1.0 / on);
-            }
-            for i in (0..m - 1).rev() {
-                let next = mid[i + 1];
-                mid[i] = mid[i].sub(next.scale(upper[i]));
-            }
-            let next: Vec<f64> = (0..m - 1)
-                .map(|i| {
-                    let leg = mid[i + 1].sub(mid[i]);
-                    let before = mid[i].sub(joint(&mid, &split, i)).cross(leg).abs().cbrt();
-                    let after = leg.cross(joint(&mid, &split, i + 2).sub(mid[i + 1])).abs().cbrt();
-                    if before + after > 0.0 { before / (before + after) } else { 0.5 }
-                })
-                .collect();
-            let settled = step > 0 && next.iter().zip(&split).all(|(a, b)| (a - b).abs() < 1e-7);
-            for ((at, to), (rate, last_c)) in split.iter_mut().zip(next).zip(&mut pace) {
-                let change = to - *at;
-                *rate = if change * *last_c < 0.0 { f64::max(*rate * 0.6, 0.02) } else { f64::min(*rate * 1.05, 1.0) };
-                *last_c = change;
-                *at += change * *rate;
-            }
-            if settled {
-                break;
-            }
-        }
-        let i = slot.clamp(1, m) - 1;
-        let (a, b) = (mid[i].sub(joint(&mid, &split, i)), joint(&mid, &split, i + 1).sub(mid[i]));
-        let t = match slot {
-            0 => 0.0,
-            s if s > m => 1.0,
-            _ => peak(joint(&mid, &split, i), inner_a[i], joint(&mid, &split, i + 1)),
-        };
-        let along = a.lerp(b, t);
-        Frame::new(along, 0.5 * a.cross(b) / along.hypot().powi(3))
-    };
-    let segment_lengths = |chord: V, start: Frame, end: Frame| -> (f64, f64) {
-        const LONGEST: f64 = 0.55;
-        const PULL: f64 = 5e-3;
-        const DAMPING: f64 = 1.0;
-        let length = chord.hypot();
-        if !(length > 0.0 && length.is_finite()) {
-            return (0.0, 0.0);
-        }
-        let bend = |k: f64| (1.5 * k * length).clamp(-1e12, 1e12);
-        let (n0, n1) = (bend(start.curvature), bend(end.curvature));
-        let (s0, s1, s2) = (start.tangent.cross(chord) / length, chord.cross(end.tangent) / length, start.tangent.cross(end.tangent));
-        let (turn0, turn1) = (s0.abs(), s1.abs());
-        let turn = (turn0 + turn1).max(1e-9);
-        let ratio = (turn0.min(turn1) / turn0.max(turn1).max(1e-9)).powf(0.466);
-        let shorter = 0.949 * 2.0 * ratio / (1.0 + ratio * ratio);
-        let first_turns_more = smooth((turn0 - turn1) / turn / 0.05 + 0.5);
-        let meeting = |other: f64| (other / s2.abs().max(0.35 * turn)).min(1.0) * 2.0 / 3.0;
-        let even0 = meeting(turn1) * lerp_f(shorter, 1.0, first_turns_more);
-        let even1 = meeting(turn0) * lerp_f(1.0, shorter, first_turns_more);
-        let straight = |turn: f64, n: f64| 1.0 - smooth((turn + n.abs()) / 0.05);
-        let (straight0, straight1) = (straight(turn0, n0), straight(turn1, n1));
-        let either = straight0.max(straight1);
-        let (even0, even1) = (lerp_f(even0, 1.0 / 3.0, either), lerp_f(even1, 1.0 / 3.0, either));
-        let (w0, w1) = ((1.0 - straight0) / (n0.abs() + 0.573), (1.0 - straight1) / (n1.abs() + 0.573));
-        let (mut a, mut b) = (even0, even1);
-        for _ in 0..100 {
-            let (f0, f1) = (n0 * a * a - s0 + b * s2, n1 * b * b - s1 + a * s2);
-            let (j0, j1) = (2.0 * n0 * a, 2.0 * n1 * b);
-            let (g0, g1) = (w0 * j0 * f0 + w1 * s2 * f1 + PULL * (a - even0), w0 * s2 * f0 + w1 * j1 * f1 + PULL * (b - even1));
-            let p = w0 * j0 * j0 + w1 * s2 * s2 + PULL + DAMPING;
-            let q = (w0 * j0 + w1 * j1) * s2;
-            let r = w0 * s2 * s2 + w1 * j1 * j1 + PULL + DAMPING;
-            let det = p * r - q * q;
-            let (da, db) = ((r * g0 - q * g1) / det, (p * g1 - q * g0) / det);
-            if !(da.is_finite() && db.is_finite()) {
-                return (0.0, 0.0);
-            }
-            (a, b) = ((a - da).clamp(0.0, LONGEST), (b - db).clamp(0.0, LONGEST));
-            if da.abs().max(db.abs()) < 1e-9 {
-                break;
-            }
-        }
-        let alone = |s: f64, n: f64, k: f64| {
-            let reach = ((s.abs() + 1e-4) / n.abs().max(1e-12)).sqrt() * if s * n < 0.0 { 2.0 } else { 1.0 };
-            if k.is_finite() { reach } else { 0.0 }
-        };
-        (a.min(alone(s0, n0, start.curvature)) * length, b.min(alone(s1, n1, end.curvature)) * length)
-    };
-
-    let n = anchors.len();
-    let mut knots: Vec<[[f64; 2]; 3]> = anchors.iter().map(|&a| [a; 3]).collect();
-    if n < 3 {
-        return knots;
-    }
-    let pts: Vec<V> = anchors.iter().map(|&[x, y]| V::new(x, y)).collect();
-    let at = |i: usize| pts[i % n];
-    let inner = |i: usize| closed || (i > 0 && i + 1 < n);
-    let arcs: Vec<Option<Arc>> = (0..n).map(|i| inner(i).then(|| arc_through(at(i + n - 1), at(i), at(i + 1))).flatten()).collect();
-    let share = |i: usize, arc: &Arc| {
-        let agree = |j: usize| match arcs[j % n] {
-            _ if !inner(j % n) => 1.0,
-            Some(other) => (other.curvature / arc.curvature).min(arc.curvature / other.curvature).max(0.0),
-            None => 0.0,
-        };
-        arc.share * agree(i + n - 1) * agree(i + 1)
-    };
-    let frames: Vec<Frame> = (0..n)
-        .map(|k| {
-            let i = if closed { k } else { k.clamp(1, n - 2) };
-            let first = if closed { i + n - 2 } else { i.saturating_sub(2) };
-            let last = if closed { i + n + 2 } else { (i + 2).min(n - 1) };
-            let run: Vec<V> = (first..=last).map(at).collect();
-            let slot = if closed { 2 } else { k - first };
-            if k == i
-                && run.windows(3).all(|w| flat(w[0], w[1], w[2]))
-                && let Some(tip) = fold(at(i + n - 1), at(i), at(i + 1))
-            {
-                return tip;
-            }
-            let chord = || Frame::new(at(i + 1).sub(at(i + n - 1)), 0.0).or_else(|| Frame::new(at(i + 1).sub(at(i)), 0.0));
-            let base = kappa_frame(&run, slot).or_else(chord).unwrap_or(Frame { tangent: V::ZERO, curvature: 0.0 });
-            arcs[i].map_or(base, |arc| {
-                let s = share(i, &arc);
-                let r = at(k).sub(arc.center);
-                let t = V::new(-r.y, r.x).scale(arc.curvature);
-                Frame::new(base.tangent.scale(1.0 - s).add(t.scale(s)), base.curvature * (1.0 - s) + arc.curvature * s).unwrap_or(base)
-            })
-        })
-        .collect();
-    let corner = |i: usize| corners.get(i).copied().unwrap_or(false);
-    for i in 0..if closed { n } else { n - 1 } {
-        let j = (i + 1) % n;
-        let chord = pts[j].sub(pts[i]);
-        let straight = !closed && ((i == 0 && corner(j)) || (j + 1 == n && corner(i)));
-        if straight {
-            if !corner(i) {
-                let h = pts[i].add(chord.scale(1.0 / 3.0));
-                knots[i][2] = [h.x, h.y];
-            }
-            if !corner(j) {
-                let h = pts[j].sub(chord.scale(1.0 / 3.0));
-                knots[j][1] = [h.x, h.y];
-            }
-            continue;
-        }
-        let (a, b) = segment_lengths(chord, frames[i], frames[j]);
-        if !corner(i) {
-            let h = pts[i].add(frames[i].tangent.scale(a));
-            knots[i][2] = [h.x, h.y];
-        }
-        if !corner(j) {
-            let h = pts[j].sub(frames[j].tangent.scale(b));
-            knots[j][1] = [h.x, h.y];
-        }
-    }
-    knots
+    use crate::curvature::{V, curvature_handles};
+    let points: Vec<V> = anchors.iter().map(|&[x, y]| V::new(x, y)).collect();
+    let handles = curvature_handles(&points, corners, closed);
+    anchors.iter().zip(handles).map(|(&p, (before, after))| [p, [before.x, before.y], [after.x, after.y]]).collect()
 }
 
 /// The point at parameter `t` of the cubic segment `[anchor, out, in, anchor]`.
@@ -1332,6 +1050,10 @@ mod tests {
             assert_eq!(p.subpaths.iter().map(|sp| sp.op).collect::<Vec<_>>(), [PathOp::Combine, op, op], "{op:?}");
             assert_eq!(p.components().iter().map(|r| r.end).collect::<Vec<_>>(), ends, "{op:?}");
         }
+        // A traced outline stores exclude on its first subpath, which still splits.
+        let mut p = Path::new(vec![line(PathOp::Exclude)]);
+        delete_segment(&mut p, [0, 0]).unwrap();
+        assert_eq!(p.subpaths.iter().map(|sp| sp.op).collect::<Vec<_>>(), [PathOp::Exclude, PathOp::Combine]);
     }
 
     #[test]
@@ -1377,6 +1099,11 @@ mod tests {
         let mut p = line();
         delete_anchor_and_segments(&mut p, [0, 1]).unwrap();
         assert_eq!(p, Path::new(vec![Subpath::polyline(&[(0.0, 0.0)]), Subpath::polyline(&[(20.0, 0.0), (30.0, 0.0)])]));
+        // The half split off a traced outline, which stores exclude on its first subpath, combines.
+        let mut p = line();
+        p.subpaths[0].op = PathOp::Exclude;
+        delete_anchor_and_segments(&mut p, [0, 1]).unwrap();
+        assert_eq!(p.subpaths.iter().map(|sp| sp.op).collect::<Vec<_>>(), [PathOp::Exclude, PathOp::Combine]);
     }
 
     /// #33233: the indices are those before the edit, although the first removal opens and renumbers a closed subpath.
@@ -1401,6 +1128,10 @@ mod tests {
         let mut p = before.clone();
         assert!(delete_anchors_and_segments(&mut p, &[[0, 1], [0, 4]]).is_err());
         assert_eq!(p, before, "a bad index changes nothing");
+        // The runs split off a traced outline, which stores exclude on its first subpath, combine.
+        let mut p = Path::new(vec![Subpath::polyline(&[(0.0, 0.0), (10.0, 0.0), (20.0, 0.0), (30.0, 0.0)]).with_op(PathOp::Exclude)]);
+        delete_anchors_and_segments(&mut p, &[[0, 1]]).unwrap();
+        assert_eq!(p.subpaths.iter().map(|sp| sp.op).collect::<Vec<_>>(), [PathOp::Exclude, PathOp::Combine]);
     }
 
     #[test]
