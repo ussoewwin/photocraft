@@ -1011,17 +1011,15 @@ pub(crate) fn apply_paragraph_events(app: &mut PhotocraftApp, events: &[EditEven
             let target = fallback.unwrap_or_else(|| ParagraphTarget { document, params: paragraph_formatting_params(app) });
             app.ctx().data_mut(|data| data.insert_temp(key, target));
         }
-        let begun = key
-            .and_then(|key| app.ctx().data(|data| data.get_temp::<ParagraphTarget>(key)))
-            .or_else(|| {
-                matches!(event, EditEvent::Set { .. })
-                    .then(|| {
-                        app.ctx()
-                            .data_mut(|data| data.remove_temp::<ParagraphTarget>(canceled_key))
-                            .filter(|saved| saved.document == document && app.ui.text_edit.is_none())
-                    })
-                    .flatten()
-            });
+        let begun = key.and_then(|key| app.ctx().data(|data| data.get_temp::<ParagraphTarget>(key))).or_else(|| {
+            matches!(event, EditEvent::Set { .. })
+                .then(|| {
+                    app.ctx()
+                        .data_mut(|data| data.remove_temp::<ParagraphTarget>(canceled_key))
+                        .filter(|saved| saved.document == document && app.ui.text_edit.is_none())
+                })
+                .flatten()
+        });
         if let Some(props) = applied(event).as_ref().and_then(paragraph_props)
             && begun.as_ref().is_none_or(|begun| begun.document == document)
         {
