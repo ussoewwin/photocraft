@@ -984,10 +984,12 @@ fn an_empty_selection_counts_as_none_for_the_new_to_add_transition() {
     assert!(app.session.active().unwrap().doc.selection.is_none(), "select.inverse of whole canvas leaves no selection (#31842)");
     let empty = photocraft_raster::Surface::new(photocraft_color::PixelFormat::GRAY8);
     assert_eq!(empty.content_bounds(), photocraft_geom::Rect::EMPTY, "the explicit empty selection is empty");
-    app.session.edit("Empty selection", |doc, _| {
-        doc.selection = Some(empty);
-        Ok(())
-    }).unwrap();
+    app.session
+        .edit("Empty selection", |doc, _| {
+            doc.selection = Some(empty);
+            Ok(())
+        })
+        .unwrap();
     assert!(app.session.active().unwrap().doc.selection.is_some(), "an empty selection is still Some");
 
     // The stroke that makes a selection out of the empty one flips New to Add.

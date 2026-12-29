@@ -1004,7 +1004,10 @@ pub(crate) fn apply_paragraph_events(app: &mut PhotocraftApp, events: &[EditEven
         let key = event.id().map(|id| egui::Id::unique("photocraft.paragraph-gesture-target").with(id));
         let document = app.session.active_tracked().map(|st| st.source());
         if let (EditEvent::Begin { .. }, Some(key)) = (event, key) {
-            let fallback = app.ctx().data_mut(|data| data.remove_temp::<ParagraphTarget>(canceled_key)).filter(|saved| saved.document == document && app.ui.text_edit.is_none());
+            let fallback = app
+                .ctx()
+                .data_mut(|data| data.remove_temp::<ParagraphTarget>(canceled_key))
+                .filter(|saved| saved.document == document && app.ui.text_edit.is_none());
             let target = fallback.unwrap_or_else(|| ParagraphTarget { document, params: paragraph_formatting_params(app) });
             app.ctx().data_mut(|data| data.insert_temp(key, target));
         }
