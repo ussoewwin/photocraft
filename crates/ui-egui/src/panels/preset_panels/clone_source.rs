@@ -140,11 +140,14 @@ pub fn panel(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
             offset_edit = Some(([off[0], y], id));
         }
         // The W/H chain: with it on, `cloneSource.set` gives a new W or H to both (#27606).
-        let mut size = Mixed::each([Some(slot.scale[0]), Some(slot.scale[1])]);
         // A slot from before the range can hold a ratio that no pair inside it keeps, such as 800:1. A link is shown off
         // for it, and an edit of W or H turns it off: following that ratio, typing would change nothing.
         let [w, h] = slot.scale;
         let keepable = w / h > 0.0 && (w / h).max(h / w) <= 400.0;
+        // Clamp an unkeepable slot's shown axes into 1..=400 so `LinkedFields` emits the same clamped pair
+        // `cloneSource.set` stores and does not cancel mid-typing on the next keystroke.
+        let shown_size = if slot.linked && !keepable { [w.clamp(1.0, 400.0), h.clamp(1.0, 400.0)] } else { slot.scale };
+        let mut size = Mixed::each([Some(shown_size[0]), Some(shown_size[1])]);
         let shown_linked = slot.linked && keepable;
         let mut linked = shown_linked;
         let out = LinkedFields::new(tl!("Size"), Bind::bound(&mut size), Bind::bound(&mut linked)).captions(["W", "H"]).range(1.0..=400.0).decimals(1).show(ui);
