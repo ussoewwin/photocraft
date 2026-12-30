@@ -24,13 +24,13 @@ Photoshop removes missing entries from the recent list once an open attempt conf
 ```text
 Home screen Grid/List click (home_recent_ui::act -> open_recent_gate -> app.open_path)
   or File > Open Recent menu (menus::invoke "file.openRecent.<i>" -> open_path)
-    └─ PhotocraftApp::open_path_placed (crates/ui-egui/src/file_open.rs:365)
+    └─ PhotocraftApp::open_path_placed (crates/ui-egui/src/file_open.rs:415)
          ├─ [background_jobs == false] photocraft_format::read_file(path) fails
-         │    └─ self.prune_missing_recent(path)                  (file_open.rs:393)
+         │    └─ self.prune_missing_recent(path)                  (file_open.rs:444)
          │         └─ open_failed(...) shows error dialog
          └─ [background_jobs == true]  jobs_ui::start_open -> JobOutcome::Failed
               └─ if let Some(path) = tab.path.as_deref() {
-                     app.prune_missing_recent(path);              (jobs_ui.rs:973)
+                     app.prune_missing_recent(path);              (jobs_ui.rs:1146)
                  }
                  └─ app.open_failed(source, reason) shows error dialog
 ```
@@ -39,7 +39,7 @@ Home screen Grid/List click (home_recent_ui::act -> open_recent_gate -> app.open
 
 1. Checks `self.ui.recent_files.iter().any(|p| p == path)` first so non-recent opens never perform extra filesystem calls or touch preferences.
 2. Checks `std::fs::metadata(path).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)` (gated with `#[cfg(not(target_arch = "wasm32"))]`).
-3. Only when `NotFound` is confirmed, calls `self.remove_recent(path)` (`crates/ui-egui/src/app/files.rs:55-62`), which:
+3. Only when `NotFound` is confirmed, calls `self.remove_recent(path)` (`crates/ui-egui/src/app/files.rs:64-71`), which:
    - removes `path` from `self.ui.recent_files` (immediately updating the Home screen Grid/List and **File › Open Recent** menu),
    - removes `path` from `self.session.prefs` (`file_handling.recent_files`, persisting across restarts), and
    - invalidates `path` in `self.thumbnail_cache`.
@@ -56,7 +56,7 @@ Home screen Grid/List click (home_recent_ui::act -> open_recent_gate -> app.open
 
 ## 3. Guarding Tests
 
-1. `menus::open_recent_tests::opening_a_missing_recent_file_removes_it_from_recent_list` (`crates/ui-egui/src/menus.rs:355-382`):
+1. `menus::open_recent_tests::opening_a_missing_recent_file_removes_it_from_recent_list` (`crates/ui-egui/src/menus.rs:427`):
    - Pushes a real corrupt file and a non-existent file into `recent_files`.
    - Invokes `file.openRecent.0` on the missing file: asserts error return, verifies both `ui.recent_files` and `session.prefs().file_handling.recent_files` drop the missing entry.
    - Invokes `file.openRecent.0` on the remaining existing corrupt file: asserts error return and verifies the existing unreadable file stays listed.

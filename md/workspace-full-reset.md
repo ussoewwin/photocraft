@@ -47,7 +47,7 @@ All changes live in `crates/ui-egui/src/menus/workspace_ui.rs`:
 
 ## 3. Merge Policy
 
-- Enforced as fork marker #26 of 26 (`workspace_full_reset`) in `photocraft_sync` MCP `v2.27.0` (with mechanical `fork_marker_registry_sync` README/MCP 1:1 drift guard; checking `crates/ui-egui/src/menus/workspace_ui.rs` for `Fork feature (\`workspace_full_reset\`)`, always-enabled `WorkspaceCommands::Reset`, `ChromeToggle::ShowPanels`, `set_options_place(app, OptionsBarPlace::default())`, `crate::dock::persist_task_bar(app)`, and `md/workspace-full-reset.md`); `photocraft_targeted_tests` includes `test(workspace_ui) or test(workspace_dock)`.
+- Enforced as fork marker #26 of 26 (`workspace_full_reset`) in `photocraft_sync` MCP `v2.27.1` (with mechanical `fork_marker_registry_sync` README/MCP 1:1 drift guard; checking `crates/ui-egui/src/menus/workspace_ui.rs` for `Fork feature (\`workspace_full_reset\`)`, always-enabled `WorkspaceCommands::Reset`, `ChromeToggle::ShowPanels`, `set_options_place(app, OptionsBarPlace::default())`, `crate::dock::persist_task_bar(app)`, and `md/workspace-full-reset.md`); `photocraft_targeted_tests` includes `test(workspace_ui) or test(workspace_dock)`.
 - During `upstream/main` merges, keep both the `WorkspaceCommands::Reset` override in `states()` and the full UI reset block in `run()` in `crates/ui-egui/src/menus/workspace_ui.rs` until upstream resolves `#29811`.
 - If upstream changes workspace state or chrome-toggle APIs, adapt the reset calls to the new upstream APIs while preserving full UI reset semantics and persistence.
 
@@ -75,7 +75,7 @@ All changes live in `crates/ui-egui/src/menus/workspace_ui.rs`:
 - `photocraft_workspace_tests`: exit `0` (`3,527.05s`; `39,146 passed (1 slow, 1 flaky), 103 skipped, 0 failed`).
 - `photocraft_panic_hunt`: exit `0` (`169.63s`; `8 passed`).
 - `photocraft_test_corpus`: exit `0` (`2,190.27s`; `4,250 passed`).
-- `photocraft_build_release`: exit `0` (`2,529.65s`; `photocraft.exe` `405,473,280 B` `742381B05A5B14BC`, `photocraft.pdb` `45,551,616 B` `BEDFA13A0EA44782`, `photocraft-cli.exe` `180,545,024 B` `25A457BDD4D77E63`, `photocraft_cli.pdb` `13,955,072 B` `49EA76C0DA2E4304`), `photocraft_cleanup` 4/4 match backup (`0` leftovers, `D: free 278.06 GB`), `photocraft_sync_mcp` (`v2.26.3` at release time; `v2.27.0` current) `tools=20`, `fork_e2e` 5/5 OK, `C:\Program Files\PhotoCraft` deploy OK.
+- `photocraft_build_release`: exit `0` (`2,529.65s`; `photocraft.exe` `405,473,280 B` `742381B05A5B14BC`, `photocraft.pdb` `45,551,616 B` `BEDFA13A0EA44782`, `photocraft-cli.exe` `180,545,024 B` `25A457BDD4D77E63`, `photocraft_cli.pdb` `13,955,072 B` `49EA76C0DA2E4304`), `photocraft_cleanup` 4/4 match backup (`0` leftovers, `D: free 278.06 GB`), `photocraft_sync_mcp` (`v2.26.3` at release time; `v2.27.1` current) `tools=20`, `fork_e2e` 5/5 OK, `C:\Program Files\PhotoCraft` deploy OK.
 
 ### `v1.7.7` Full-Suite Verification (`0fd398f87f`, `2026-12-28`)
 
