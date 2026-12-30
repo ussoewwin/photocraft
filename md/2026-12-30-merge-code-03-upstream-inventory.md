@@ -1,0 +1,104 @@
+# 2026-12-30 Merge Record 03 — Upstream Inventory & Fork Markers
+
+- `photocraft` fork markers verified: `26/26`.
+- Dual-modified kept files: `craft-libs` `33`, `photocraft` `61`.
+
+## `craft-libs` kept files
+
+- `.gitattributes`
+- `.github/workflows/workspace.yml`
+- `CHANGELOG.md`
+- `Cargo.lock`
+- `Cargo.toml`
+- `crates/automation/tests/it/control.rs`
+- `crates/font-manager/src/picker/rank.rs`
+- `crates/print/src/lib.rs`
+- `crates/print/src/windows.rs`
+- `crates/raster3d/src/raster.rs`
+- `crates/ui-contract/src/contract/body.rs`
+- `crates/ui-contract/src/contract/body/hooks.rs`
+- `crates/ui-contract/src/contract/body/placement.rs`
+- `crates/ui-contract/src/contract/mod.rs`
+- `crates/ui-contract/src/contract/run.rs`
+- `crates/ui-contract/src/contract/run/typed.rs`
+- `crates/ui-contract/src/layout/body.rs`
+- `crates/ui-contract/src/primitives/mod.rs`
+- `crates/ui-contract/src/runtime/egui/alloc.rs`
+- `crates/ui-contract/src/runtime/egui/memory.rs`
+- `crates/ui-contract/src/runtime/egui/text_edit.rs`
+- `crates/ui-contract/src/runtime/env.rs`
+- `crates/ui-contract/src/runtime/focus/registration.rs`
+- `crates/ui-contract/src/runtime/keys.rs`
+- `crates/ui-contract/src/runtime/keys/input.rs`
+- `crates/ui-contract/src/runtime/keys/route.rs`
+- `crates/ui-contract/src/runtime/layout_memory.rs`
+- `crates/ui-contract/src/runtime/windows/lift.rs`
+- `crates/ui-contract/src/testing/key_trials.rs`
+- `crates/ui-contract/tests/it/runtime/windows.rs`
+- `crates/ui-panels/src/rails/flyout.rs`
+- `crates/ui-widgets/src/buttons/link.rs`
+- `crates/ui-widgets/src/pickers/select.rs`
+
+## `photocraft` kept files
+
+- `ATTRIBUTION.md`
+- `NOTICE`
+- `crates/algo/src/selection.rs`
+- `crates/automation/src/rpc/tests.rs`
+- `crates/automation/src/server.rs`
+- `crates/automation/tests/it/mcp.rs`
+- `crates/engine-core/src/clip_group.rs`
+- `crates/engine-core/src/cmd.rs`
+- `crates/engine-core/src/cmd/edit_cmds.rs`
+- `crates/engine-core/src/cmd/float_cmds.rs`
+- `crates/engine-core/src/cmd/print_cmds.rs`
+- `crates/engine-core/src/cmd/print_cmds/tests.rs`
+- `crates/engine-core/src/cmd/selection_cmds.rs`
+- `crates/engine-core/src/cmd/table/core/select_menu.rs`
+- `crates/engine-core/src/cmd/table/model/layer_menu.rs`
+- `crates/engine-core/src/inspect.rs`
+- `crates/engine-core/src/install.rs`
+- `crates/engine-core/src/lib.rs`
+- `crates/engine-core/src/prefs.rs`
+- `crates/engine-core/src/prefs/saved.rs`
+- `crates/engine-core/src/prefs/tests.rs`
+- `crates/engine-core/src/shell_commands.rs`
+- `crates/engine-paint/src/cmd/paint_cmds.rs`
+- `crates/engine/src/install/command_ids.txt`
+- `crates/engine/tests/global_state/main.rs`
+- `crates/engine/tests/it/main.rs`
+- `crates/io/src/lib.rs`
+- `crates/ui-egui/src/app.rs`
+- `crates/ui-egui/src/app/commands.rs`
+- `crates/ui-egui/src/app/files.rs`
+- `crates/ui-egui/src/canvas.rs`
+- `crates/ui-egui/src/canvas/canvas_tool_menu.rs`
+- `crates/ui-egui/src/canvas/cursor_policy.rs`
+- `crates/ui-egui/src/canvas/document_windows.rs`
+- `crates/ui-egui/src/canvas/move_ui/tests.rs`
+- `crates/ui-egui/src/canvas/tools/mod.rs`
+- `crates/ui-egui/src/canvas/tools/move_tool.rs`
+- `crates/ui-egui/src/dialogs/file_ui/print.rs`
+- `crates/ui-egui/src/dialogs/filter_dialog.rs`
+- `crates/ui-egui/src/dialogs/layer_style/tests.rs`
+- `crates/ui-egui/src/dialogs/smart_filter_dialog/tests.rs`
+- `crates/ui-egui/src/file_dialog/tests.rs`
+- `crates/ui-egui/src/input/hold_keys/tests.rs`
+- `crates/ui-egui/src/jobs_ui.rs`
+- `crates/ui-egui/src/lib.rs`
+- `crates/ui-egui/src/menus.rs`
+- `crates/ui-egui/src/menus/bar.rs`
+- `crates/ui-egui/src/menus/workspace_ui.rs`
+- `crates/ui-egui/src/panels/layer_transfer/tests.rs`
+- `crates/ui-egui/src/panels/layers.rs`
+- `crates/ui-egui/src/state.rs`
+- `crates/ui-egui/src/state/tool_options.rs`
+- `crates/ui-egui/src/tools/brush_cursor.rs`
+- `crates/ui-egui/src/tools/retouch_ui.rs`
+- `crates/ui-egui/src/tools/retouch_ui/bar.rs`
+- `crates/ui-egui/src/tools/retouch_ui/bar/heal.rs`
+- `crates/ui-egui/src/tools/retouch_ui/tests.rs`
+- `crates/ui-egui/src/tools/tool_reset.rs`
+- `crates/ui-egui/tests/it/crop_task_bar.rs`
+- `crates/ui-egui/tests/it/system_locale.rs`
+- `docs/contributing.md`
